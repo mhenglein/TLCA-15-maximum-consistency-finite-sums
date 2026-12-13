@@ -694,3 +694,38 @@ example : ¬ Samples.accepts query := by
 #check Diagrams.fixed_of_diagrams
 #check Diagrams.maximum_of_diagrams
 end GuardExample
+
+namespace ExtensionExample
+open P15.Diagrams
+
+-- One fixed diagram, with a different embedding for each prescribed input.
+example : ∃ (U : World) (d : Diagram 1 U), ∀ r : Diagram 1 (namesOf GuardExample.G),
+    ∃ f : Map (namesOf GuardExample.G) U, d ∘ (keys 1 two).up f = r := by
+  let T : World := ⟨Bool,Coordinates.bool,fun b => if b then GuardExample.H else two⟩
+  obtain ⟨d,h⟩ := Network.universal (keys 1 two) T 1
+  refine ⟨_,d,fun r => h.start ?_ (by decide) r⟩
+  intro A m
+  simp only [GuardExample.G,List.mem_cons,List.not_mem_nil,or_false] at m
+  rcases m with rfl|rfl
+  · exact ⟨false,rfl⟩
+  · exact ⟨true,rfl⟩
+
+-- The empty old world needs no selector slots.
+example : ∃ (U : World) (d : Diagram 0 U), ∀ b : Bool, ∃ x : Key 0 U, d x = b := by
+  obtain ⟨d,h⟩ := Network.universal (keys 0 two) (oneName two) 0
+  refine ⟨_,d,?_⟩
+  intro b
+  obtain ⟨f,a⟩ := h.start (Γ := [two])
+    (by intro A m; obtain rfl := List.mem_singleton.mp m; exact ⟨(),rfl⟩)
+    (by decide) (fun _ => b)
+  let x := pack 0 (assignNames [two] .vz) two ()
+  exact ⟨_,congrFun a x⟩
+
+#check Diagrams.needs_new
+#check Diagrams.Decoder.assemble
+#check Diagrams.Network.universal
+#print Diagrams.Universal
+#check Diagrams.Universal.down
+#check Diagrams.Universal.start
+#check Diagrams.Universal.block
+end ExtensionExample

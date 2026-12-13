@@ -313,12 +313,28 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.Decoder": [],
+ "P15.Diagrams.Decoder.Obeys": [],
+ "P15.Diagrams.Decoder.Works": [],
+ "P15.Diagrams.Decoder.assemble": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Decoder.check": [],
+ "P15.Diagrams.Decoder.one": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Decoder.project": [],
  "P15.Diagrams.Diagram": [
   "Quot.sound",
   "propext"
  ],
  "P15.Diagrams.DiagramAcceptance": [
   "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Domains": [
   "propext"
  ],
  "P15.Diagrams.Env": [],
@@ -493,10 +509,68 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.Needs": [],
+ "P15.Diagrams.Network.Choices": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Network.Node": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Network.Palette": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Network.address": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Network.choose": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Network.decWin": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Network.extend": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Network.look": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Network.net": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Network.palette": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Network.reader": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Network.slotsOf": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Network.template": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Network.universal": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.New": [
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.Offers": [],
  "P15.Diagrams.Onto": [],
  "P15.Diagrams.Onto.push": [
   "Quot.sound",
@@ -556,6 +630,12 @@
   "propext"
  ],
  "P15.Diagrams.Shared": [],
+ "P15.Diagrams.Small": [],
+ "P15.Diagrams.Small.add": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Small.mono": [],
  "P15.Diagrams.Sound": [
   "Quot.sound",
   "propext"
@@ -587,9 +667,32 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.Universal": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Universal.block": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Universal.down": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Universal.start": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Universal.step": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.World": [],
  "P15.Diagrams.World.add": [
   "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.arity": [
   "propext"
  ],
  "P15.Diagrams.assignNames": [
@@ -788,7 +891,15 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.names_small": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.naming": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.needs_new": [
   "Quot.sound",
   "propext"
  ],
@@ -801,6 +912,10 @@
   "propext"
  ],
  "P15.Diagrams.old": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.old_snoc": [
   "Quot.sound",
   "propext"
  ],
@@ -864,6 +979,10 @@
   "propext"
  ],
  "P15.Diagrams.probe_map": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.prune": [
   "Quot.sound",
   "propext"
  ],
@@ -933,6 +1052,10 @@
   "propext"
  ],
  "P15.Diagrams.skip": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.snoc": [
   "Quot.sound",
   "propext"
  ],
