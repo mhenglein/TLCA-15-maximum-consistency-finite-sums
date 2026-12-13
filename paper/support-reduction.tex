@@ -1,19 +1,19 @@
 \documentclass[11pt]{article}
 \usepackage{tlca15}
-\renewcommand{\ProofRef}{bf0f6d8cf27d5f56c376a7d0b8e7ece31b55e91a}
+\renewcommand{\ProofRef}{b5f3bcf174a74f8b37657fb28ad36e7da9955bf2}
 \newcommand{\ACase}{\mathsf{AtomCase}}
 \newcommand{\FRef}{\mathsf{FixedReflection}}
 \newcommand{\agree}{\mathrel{\sim}}
 
 \begin{document}
-\workingpaper{04}{Reduction by support}{Separating the two remaining questions}
+\workingpaper{04}{Reduction by support}{Proving the atom case rule}
 
 \begin{summary}
-\result{Partial solution.} For Simpson's problem \cite{simpson}, Lean
-proves our atom case rule for Boolean results in every context.
-We also prove cancellation of a fresh Boolean predicate at simple types.
-Two questions remain here. Can we discharge a split on $X$ at a different
-result atom $Y$? Can we refute every infeasible path of Boolean calls?
+\result{Partial solution.} We prove the atom case rule in Lean for all
+contexts and result types. The key step cancels a fresh Boolean predicate,
+even when a term extracts a function from an open sum. Simpson's
+problem \cite{simpson} is now equivalent to one question. Can we prove
+that every infeasible path of Boolean calls fails?
 \end{summary}
 
 \section{Splitting on one atom}
@@ -32,7 +32,7 @@ the claim is equivalent to finite completeness, meaning that agreement
 in all these tests implies $E$. It is also equivalent to joint reflection
 of $E$ by all ground substitutions.
 
-\lead{First obligation.} Our proposed rule $\ACase$ is
+\lead{First obligation.} The rule $\ACase$ proved in Section~18 is
 \[
  \frac{\Gamma,x:X\vdash s\beq t\qquad
        \Gamma,n:X\to0\vdash s\beq t}{\Gamma\vdash s\beq t}.
@@ -161,8 +161,8 @@ Lemma~1 and the preceding equivalences give
 \]
 The theorem \lean{Fixed}{maximum\_iff\_fixed} checks both directions.
 Unrestricted higher-order variables and varying finite sizes remain.
-A proof for each signed branch would still need $\ACase$ to recombine
-the resulting equations.
+Section~18 supplies $\ACase$ to recombine the equations, leaving
+only $\FRef$.
 
 \newpage
 \section{Recovering an equation after type substitution}
@@ -260,7 +260,7 @@ empty. Any input of $X$ there proves $0$, so every test agrees.
 See \lean{BranchInstances}{present\_branch} and
 \lean{BranchInstances}{absent\_branch}. Thus $\ACase$ is exactly
 \lean{BranchInstances}{TwoInstances}, the assertion that these two
-substitutions jointly reflect $E$. The equivalences leave that assertion open.
+substitutions jointly reflect $E$. Section~18 therefore proves it too.
 
 \lead{Why keep both?} Substitution is simultaneous and performed once.
 In $1+X$ the new occurrence of $X$ remains untouched. In context
@@ -311,7 +311,7 @@ projection and decode. This proves \lean{ArrowBasis}{fixed\_iff\_arrow}.
 
 \result{Interface reduction.} By \lean{ArrowBasis}{maximum\_iff\_arrow},
 maximum is equivalent to $\mathsf{TwoInstances}$ together with this
-$\mathsf{ArrowReflection}$ statement. Neither follows from the reductions.
+$\mathsf{ArrowReflection}$ statement. Only the latter remains open.
 Even $\lambda f.f^3z$ and $\lambda f.fz$ agree at size two and differ
 on a three-cycle. Both have type $(Z\to Z)\to Z$.
 
@@ -365,7 +365,7 @@ replace a good argument by its long representative and extend the
 neutral application. Apply preservation to the identity substitution.
 See \lean{LongForms}{normalize}.
 
-\result{Remaining question.} By \lean{LongForms}{maximum\_iff\_long},
+\result{Reduction.} By \lean{LongForms}{maximum\_iff\_long},
 maximum is equivalent to $\mathsf{TwoInstances}$ and finite reflection
 for these long forms in $z:Z$. Long forms need not be unique.
 For example, $\lambda b.\,(\ite{b}{\LeftT}{\LeftT})$ and
@@ -481,7 +481,7 @@ one branch hypothesis at $X$, either $\inl()$ or the identity on $0$.
 Thus $Mb\beq\LeftT$. This proves \lean{BooleanCase}{boolean\_atomCase}.
 
 \newpage
-\section{The remaining atomic equation}
+\section{Reducing the rule to distinct atoms}
 
 \result{Theorem.} It suffices to prove $\ACase$ for a split on $X$
 and a result atom $Y\ne X$. We allow all contexts in this statement.
@@ -519,20 +519,20 @@ payload. Both atomic conclusions have type $X$. The occurrences of
 $Y$ are all in argument types. This instance of
 \lean{AtomicTarget}{single\_target} is in the Lean tests.
 
-\result{Exact residual.} Write $\mathsf{OtherAtom}$ for the rule with
+\result{Reduction.} Write $\mathsf{OtherAtom}$ for the rule with
 distinct split and result atoms. By \lean{AtomicTarget}{maximum\_iff\_other},
 \[
  \operatorname{Maximum}(E)\iff
  \mathsf{OtherAtom}\ \land\ \mathsf{LongReflection}.
 \]
 Applying a fresh $k:Y\to\BoolT$ gives $k(s)\beq k(t)$ by Section~9.
-Recovering $s\beq t$ from this observation would need a further argument.
-Neither conjunct is proved in general here.
+Recovering $s\beq t$ from this observation is the key step in
+Sections~14--18.
 
 \lead{Another formulation.} Call the rule taking $k(s)\beq k(t)$ to
 $s\beq t$ for a fresh Boolean predicate \emph{cancellation}. Allow
 arbitrary contexts and result types in this definition. Cancellation
-would prove $\ACase$ by applying Section~9 after adding $k$.
+proves $\ACase$ by applying Section~9 after adding $k$.
 
 Maximum itself would imply cancellation. In a ground model, if the
 values of $s,t$ differ at an environment, give $k$ the characteristic
@@ -697,8 +697,278 @@ Thus \lean{Paths}{maximum\_iff\_paths} gives the exact equivalence
  \operatorname{Maximum}(E)\iff
  \mathsf{OtherAtom}\ \land\ \mathsf{PathReflection}.
 \]
-Both conjuncts remain open here. In particular a syntactically possible
-list of replies would need a model respecting all uses of each function.
+We now discharge the first conjunct. The second still requires a way
+to account for all uses of each function in one finite model.
+
+\newpage
+\section{Comparing payloads of open sums}
+
+\result{Unrestricted cancellation.} In any context $\Gamma$ and at any
+type $A$, if $k(s)\beq k(t)$ with $k:A\to\BoolT$ fresh, then $s\beq t$.
+We prove this in Sections~14--18. The simple proof of Section~12
+explains the idea, but its description of atomic terms no longer works.
+For example, given $u:(X\to Y)+Y$, an atomic result of type $Y$ may
+come from either side of $u$. The left side also needs an argument.
+
+We use $=_p$ and $\sim_p$ from Section~11. Here $p$ can be any Boolean
+term. Write $q\le p$ if $p=_q\LeftT$. Both relations restrict from
+$p$ to $q$. For $=_p$, take the equation $\ite p s t\beq t$ along
+$q$ and use $p=_q\LeftT$. For $\sim_p$ do the same after adding a
+fresh predicate. Both relations also respect applying the same term
+context to their inputs. For $\sim_p$ precompose the predicate with
+that context. See \lean{OnPath}{Along.restrict} and \lean{OnPath}{Seen.use}.
+
+\lead{Selecting a side.} Let $x:A+B$ and $b=\mathsf{tag}(x)$. When
+$b=_p\LeftT$, for every $a:A$ we have
+\[
+              \inl(L(x,a))=_p x .
+\]
+Use $C(\inl(a),x)$ of Section~10. It has the displayed left side as
+its value and agrees with $x$ on matching tags. Consequently, if
+$x=_p y$, then $L(x,a)=_p L(y,a')$ for any two defaults. Apply the
+left projection with default $a'$ to $\inl(L(x,a))=_p y$ and use
+$\beta$. The right side is symmetric. See \lean{Payload}{Along.payloadL}.
+
+\result{Joining the branches.} Write $p_l,p_r$ for the refinements of
+Section~12 at $b$. With implicit weakening, the following rule holds.
+\[
+ \frac{\Gamma,a:A\vdash s=_{p_l} t\qquad
+       \Gamma,d:B\vdash s=_{p_r} t}{\Gamma\vdash s=_p t}
+\]
+The new variables supply defaults that may be missing in $\Gamma$.
+Neither occurs in $s,t,p,x$. To remove $a$, let $z=\ite{p_l}s t$.
+In the extended context $z\beq t$. In $\Gamma$ we obtain
+\[
+   (\ite b z t)
+   \beq \mathsf{case}\ x\ \mathsf{of}\
+              \inl(a)\mapsto z\mid\inr(d)\mapsto t
+   \beq t .
+\]
+The first equality follows by sum $\eta$, the second by the extended
+equation and the constant case law. Along $p_l$, the outer test selects
+$z$ and the inner test selects $s$. Thus $s=_{p_l}t$ in $\Gamma$.
+Remove $d$ on the other side and join the two refinements.
+See \lean{Payload}{Along.popL} and \lean{Payload}{Along.cover}.
+
+\newpage
+\section{A finite description of each atomic term}
+
+Call $(\Delta,q)$ a future of $(\Gamma,p)$ along a renaming $\rho$
+if $q\le p[\rho]$. A renaming sends variables to variables of the
+same type. It can add parameters or identify old variables.
+The two children of a split at $x:A+B$ are the extended contexts
+and refined tests in Section~14. They are futures by weakening.
+
+\lead{Local predicates.} Consider a property $F(p,s)$ of terms, with
+the context implicit. Require stability in every future and under
+replacement by an equal term along $p$. Require it to hold whenever
+$\LeftT=_p\RightT$, and to follow from its two child instances at any
+sum $x$. See \lean{World}{Laws}. Define $G_F(p,s)$ by the type of $s$.
+\begin{itemize}
+\item At atoms require $F(p,s)$. At $0,1$ accept every term.
+At products require the property $G_F$ of both projections.
+\item At arrows require the renamed function to take $G_F$ arguments
+to $G_F$ results in every future.
+\item At sums, in every future where the tag is left along $q$,
+require $G_F$ of the left payload projection for \emph{every} default.
+Use the symmetric condition for the right tag.
+\end{itemize}
+These clauses obey the same laws by induction on type. In particular,
+to join two function proofs, take a future and an argument there.
+Split on the renamed sum, weaken the argument into both children,
+use each proof and join at the result type. The children are futures
+of the original children by lifting $\rho$ over the extra variable.
+For a sum result carry the forced tag and the default into both children
+and join at the selected payload type. See \lean{World}{Next.onLeft}
+and \lean{Computable}{Laws.lift}.
+
+\result{Preservation.} A term substituted with $G_F$ terms satisfies
+$G_F$. Induct on the term. At a case split on the substituted scrutinee.
+In the left child use the fresh $a$ as default. The sum clause supplies
+$G_F$ of the projection $L(x,a)$. Extend the substitution by this
+projection. By Section~14, the scrutinee equals its left injection
+along this test, so $\beta$ and the left branch induction suffice.
+Treat the right child similarly and join. At a lambda extend the
+substitution by any good argument in a future. At empty elimination
+the two tags agree by empty $\eta$. The other constructors follow
+from the clauses and $\beta$. See \lean{Fundamental}{preserve}.
+
+\lead{First use.} An \emph{access} starts at a variable. It can project
+a product, apply a function or project a sum with any default when the
+test forces that side. Say $s$ is covered if a finite tree of child
+splits ends on each branch in either $\LeftT=_q\RightT$ or equality
+along $q$ to an access. Allow arbitrary arguments. Coverage obeys the
+laws by induction on trees. For $F$ equal to coverage, every access
+satisfies $G_F$ by induction on type, appending the requested elimination.
+So variables qualify. Apply preservation to the identity substitution.
+\emph{Every atomic term is covered.} See \lean{Access}{coverage}.
+
+\newpage
+\section{Why it suffices to compare two accesses}
+
+A term $s$ is \emph{robust} along $p$ if in every future $(\Delta,q)$
+along $\rho$, for every term $t$ of its type there,
+\[
+                s[\rho]\sim_q t\quad\Longrightarrow\quad s[\rho]=_q t .
+\]
+This defines a property of the first term only. It obeys the laws of
+Section~15. For the joining law, take a future and a comparison with
+an arbitrary $t$. Split on the renamed sum. Weaken $t$ and the comparison
+into each child and use the corresponding robustness proof. Join the
+resulting equations by Section~14. See \lean{Robust}{robust}.
+
+\lead{The comparison lemma needed.} Suppose $s,t$ are accesses ending
+at the same atom. Require each argument at an application in the first
+access to be robust along $p$. Impose no condition on arguments of
+the second access, or on defaults in either. We need
+\[
+                   s\sim_p t\quad\Longrightarrow\quad s=_p t .
+\]
+Sections~17--18 prove this implication. First we show why it suffices.
+
+An atomic access with robust arguments is then robust against
+\emph{every} term. Take a future and cover the other term there by
+Section~15. Induct on that finite tree. An impossible branch gives
+every equation. At an access leaf, transport the comparison along
+the leaf equation and use the lemma. At a split, the first access
+still has robust arguments in each child. Apply induction and join.
+See \lean{Robust}{compare\_cover}.
+
+\result{Second use of preservation.} Take $F$ to be robustness. Prove
+the following two implications together by induction on $A$.
+\[
+ \text{access with robust arguments}\ \Longrightarrow\
+ G_F(p,s)\ \Longrightarrow\ F(p,s).
+\]
+At atoms use the preceding paragraph and the definition of $G_F$.
+At $0,1$ use uniqueness. At products append projections in the first
+implication. In the second compare both projections using $\sim_p$
+and conclude by product $\eta$.
+
+For the first implication at $A\to B$, move to a future and take a
+$G_F$ argument. The second implication at $A$ gives its robustness.
+Append this application and use the first implication at $B$. Conversely
+apply the function to a fresh variable, which qualifies by the first
+implication at $A$. Use the second implication at $B$ and arrow $\eta$.
+
+At sums append any permitted projection. Conversely, $s\sim_p t$
+gives equality of tags along $p$ by testing with the tag. Split on $s$.
+In each child the selected projections with the fresh default satisfy
+$\sim$ there. The first projection term has $G_F$ by the sum clause,
+so the induction hypothesis equates the two payloads. Restore their
+injections by Section~14 and join. See \lean{Robust}{second\_pass}.
+
+Variables now satisfy $G_F$. Preservation at the identity substitution
+gives $G_F$ for all terms and hence robustness, conditional only on
+the comparison lemma.
+
+\newpage
+\section{Recording a sequence of eliminations}
+
+We prove the comparison lemma without assuming that all terms are
+robust. Extend the labels of Section~11. Keep $MX=X\times\BoolT$,
+the same raw atomic relation and the same decoder $d_A:MA\to A$.
+The type $D_A$ of a label is given by
+\[
+ \begin{aligned}
+ D_X=D_0=D_1&=\BoolT,\\
+ D_{A\times B}=D_{A+B}&=D_A\times D_B,\\
+ D_{A\to B}&=A\to D_B .
+ \end{aligned}
+\]
+A label offers a field for \emph{each} side of a sum. Its function
+arguments have their original types. For $x:A$ and $\ell:D_A$ write
+$r_A(x,\ell):MA$ for the following term. At an atom pair $x,\ell$.
+At $0,1$ return $x$. On a pair recurse on the corresponding projections.
+On a sum split $x$, keep its tag and recurse on its payload with the
+corresponding field of $\ell$. At an arrow put
+\[
+ r_{A\to B}(f,\ell)=
+ \lambda y:MA.\,r_B\bigl(f(d_A(y)),\ell(d_A(y))\bigr).
+\]
+Then $x$ and $r_A(x,\ell)$ satisfy the relation of Section~4. Induct
+on $A$. On a sum expand both test answers by sum $\eta$ on $x$ and
+use the payload result. On a function use $d_A(y)\beq a$ whenever
+$a,y$ are related. In particular for such arguments,
+\[
+            r_{A\to B}(f,\ell)\,y\beq r_B(f(a),\ell(a)).
+\]
+See \lean{Recorder}{record\_match} and \lean{Recorder}{record\_app}.
+
+\lead{Reading a label.} Write an atomic access as a head variable $f$
+and a route $u$ listing its eliminations. Given a substitution $\sigma$
+and label $\ell_f$, follow the route on the label. At a product or sum
+take the indicated field. Ignore payload defaults. At an application
+to $a$ apply the label to $a[\sigma]$. The answer $u^*(\sigma,\ell_f)$
+is Boolean. For example, if $f:(X\to Y)+Y$, then
+$D_{(X\to Y)+Y}=(X\to\BoolT)\times\BoolT$. Taking the left side and
+applying to $a$ reads $(\pi_1\ell_f)(a[\sigma])$. Taking the right
+side reads $\pi_2\ell_f$.
+
+Give every variable $f$ an independent label, setting
+$\tau(Mf)=r(\sigma(f),\ell_f)$. Along $p[\sigma]$, the transformed
+access at every stage equals the recording of its original substituted
+value with the current label. At an application the fundamental lemma
+relates $a[\sigma]$ and $(Ma)[\tau]$, so the displayed equation applies.
+For a sum the required tag is forced. Restore the original injection
+as in Section~14, record it, then project by $\beta$. A product uses
+projection $\beta$ directly. Thus at the endpoint the second projection
+reads $u^*(\sigma,\ell_f)$. See \lean{Route}{Route.observe}.
+
+\newpage
+\section{Unrestricted cancellation and the atom case rule}
+
+Let the accesses $s=u(f)$ and $t=v(g)$ of Section~16 satisfy
+$s\sim_p t$. Instantiate this comparison with $M$, use $\tau$ of
+Section~17 and test with the second projection. The Boolean guard
+is preserved by Section~11. Thus for every substitution and all labels
+\[
+                u^*(\sigma,\ell_f)=_{p[\sigma]}v^*(\sigma,\ell_g).
+\]
+See \lean{Route}{Seen.routes}. Any Boolean can be read uniformly by
+putting it at every leaf and ignoring function inputs. Distinct heads
+can therefore be labelled with opposite tags. Then $\LeftT=_p\RightT$
+and we are done. Equal heads admit every common label.
+
+\lead{Comparing routes from the same head.} Start with the identical
+head values. Maintain equality along $p$ of the current values and
+agreement of the remaining readings for every substitution and label.
+Induct on the first route.
+\begin{itemize}
+\item At a product or sum, different fields allow opposite uniform
+labels. For the same field we can put any label there, filling the other
+field uniformly. Projection preserves equality of values. At a sum
+the defaults can differ by Section~14.
+\item At a function let the two arguments be $a,b$. Return a uniform
+label carrying the result of any predicate of the input. This gives
+$a\sim_p b$. By the assumed robustness of $a$, we have $a=_p b$.
+Application preserves the equality of values. A label ignoring its
+input grants every label for the rest of the route. See
+\lean{Readout}{AgreeOn.input} and \lean{Readout}{AgreeOn.tail}.
+\item At an atom both routes end, so the current equality is the goal.
+\end{itemize}
+This proves \lean{Discharge}{compare\_access}. Section~16 now gives
+robustness for all terms. Take $p=\LeftT$ and the identity renaming
+to obtain \lean{Discharge}{cancellation}. Apply Section~9 to the
+equation observed by a fresh predicate and cancel it. This proves
+\lean{Discharge}{atomCase} without a finite completeness assumption.
+
+\lead{Example.} Let $f:(X\to\BoolT)\to\BoolT$ and
+$g:((X\to0)\to\BoolT)\to\BoolT$. A test passes if the replies to
+constant left and right are left and right respectively. Return $s:Y$
+if both pass and $t:Y$ otherwise. This term equals $t$ even for a
+different atom $Y$. Given $x:X$, the two inputs to $g$ coincide by
+empty $\eta$. Given $n:X\to0$, the same holds for $f$. Each branch
+therefore returns $t$. The rule removes both assumptions.
+
+\result{What remains.} By \lean{Discharge}{maximum\_iff\_fixed} and
+\lean{Discharge}{maximum\_iff\_paths\_only},
+\[
+ \operatorname{Maximum}(E)\iff\FRef\iff\mathsf{PathReflection}.
+\]
+Cancellation starts with a syntactic equation. It cannot turn agreement
+in all finite models into that equation. This is the remaining gap.
+
 
 {\small\begin{thebibliography}{9}
 \simpsonref

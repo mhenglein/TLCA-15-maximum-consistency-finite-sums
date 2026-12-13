@@ -1,5 +1,11 @@
 # State on 13 December 2026
 
+**Current result.** [`Tracking.atomCase`](formal/P15/Discharge.lean)
+proves the atom case rule for every context and result type. The only
+remaining mathematical obligation for maximum in this calculus is
+[`FixedReflection`](formal/P15/Fixed.lean), equivalently
+[`PathReflection`](formal/P15/Paths.lean). No counterexample is known here.
+
 ## Publication tasks
 
 - [x] Published the four [working papers](README.md#working-papers) on public
@@ -70,9 +76,10 @@ of the same type. See [the checked example](formal/P15/Examples.lean).
 | One variable z of type Z and result types built from Z, Booleans and arrows suffice for fixed reflection. | [One atom](formal/P15/SingleAtom.lean), [retractions](formal/P15/LocalRetract.lean), [arrow types](formal/P15/ArrowBasis.lean) |
 | Every term at a simple interface has a βη-equal long form. This removes arbitrary intermediate types from the last question. | [Normalization and the final equivalence](formal/P15/LongForms.lean) |
 | The atom case rule holds for Booleans in every context. | [Conditional equations](formal/P15/GuardEq.lean), [lifts](formal/P15/GuardedLift.lean), [handling subtypes](formal/P15/Activity.lean), [Boolean proof](formal/P15/BooleanCase.lean) |
-| Only a split on X with result a different atom Y remains for this rule. | [Sum recovery](formal/P15/SumRecovery.lean), [induction on results](formal/P15/AtomicTarget.lean) |
+| Splits on X with result a different atom Y suffice for this rule. The unrestricted proof below covers them. | [Sum recovery](formal/P15/SumRecovery.lean), [induction on results](formal/P15/AtomicTarget.lean) |
 | A fresh Boolean predicate cancels on long forms, and hence at simple interfaces. | [Recording](formal/P15/Tracking.lean), [path equations](formal/P15/Along.lean), [predicates](formal/P15/Seen.lean), [calls](formal/P15/Calls.lean), [cancellation](formal/P15/Cancel.lean) |
 | Fixed reflection is equivalent to Boolean reflection in arbitrary contexts and to refuting infeasible paths at simple types. | [Boolean results](formal/P15/BooleanReflection.lean), [path equivalence](formal/P15/Paths.lean) |
+| Fresh predicate cancellation and the atom case rule hold for the entire calculus. Maximum is equivalent to fixed reflection alone. | [Atomic terms](formal/P15/Access.lean), [second induction](formal/P15/Robust.lean), [recording](formal/P15/Recorder.lean), [comparison and conclusion](formal/P15/Discharge.lean) |
 | Context consistency admits a constructive finite witness, allowing empty atoms. | [Support](formal/P15/Support.lean) |
 | A finite search returns a βη proof or an explicit β separator for an open fragment, including covered negations. | [Scope](formal/P15/TwoPoint.lean), [search](formal/P15/Algorithm.lean), [boundary](formal/P15/Boundary.lean) |
 | Two distinct decision trees have βη-equal ordinary terms. The link to the published focusing rules needs a mathematical reading. | [Terms](formal/P15/Probes.lean), [focused fragment](formal/P15/Focused.lean), [erasure](formal/P15/Exchange.lean), [names and selector](formal/P15/Labels.lean) |
@@ -172,15 +179,15 @@ The [support reduction](paper/support-reduction.pdf) proves the exact statement
 Maximum BetaEta ↔ AtomCase ∧ FixedReflection.
 ```
 
-`AtomCase` would allow the removal of separate hypotheses X and X → 0
+`AtomCase` allows the removal of separate hypotheses X and X → 0
 from two proofs of the same equation. `FixedReflection` would settle
 contexts where every atom in the context or result has a term or a
 refutation. In those contexts only the single common size of inhabited
 atoms needs to vary. The other atoms in the interface stay empty. The
-size reduction is unconditional. The two conjuncts remain unproved in
-general.
+size reduction is unconditional. We now have a proof of the first
+conjunct, given below.
 
-## New reduction for the unrestricted problem
+## Reductions for the unrestricted problem
 
 The theorem `SyntaxRel.maximum_iff_arrow` in
 [ArrowBasis](formal/P15/ArrowBasis.lean) gives another exact equivalence.
@@ -271,7 +278,7 @@ extended context at the fixed result type and that the repaired
 `index_inj` no longer uses choice. This was an internal AI review.
 See [the mathematical review and verification](reviews/2026-12-13.md).
 
-Finally [`Tracking.maximum_iff_paths`](formal/P15/Paths.lean) gives
+Combining the earlier reductions, [`Tracking.maximum_iff_paths`](formal/P15/Paths.lean) gives
 
 ```text
 Maximum BetaEta ↔ OtherAtom ∧ PathReflection.
@@ -284,17 +291,49 @@ in all finite interpretations, the path test should be provably right.
 For example, the [tests](formal/Smoke.lean) require `k (f³ z)` to be
 left and `k (f z)` right. This fails at two points and works at three.
 
+## Unrestricted cancellation and AtomCase
+
+[Paper 4](paper/support-reduction.pdf), sections 14–18, proves
+[`Tracking.cancellation` and `Tracking.atomCase`](formal/P15/Discharge.lean).
+The proof has no restriction on the original context or the result.
+It uses two separate inductions.
+
+1. A [path](formal/P15/OnPath.lean) can select a sum tag. Add a fresh
+   variable of that side as a [payload default](formal/P15/Payload.lean).
+   Join the two extended branches by sum η. This works even without
+   a default of either type in the original context. The [laws](formal/P15/World.lean)
+   of this construction [lift through types](formal/P15/Computable.lean)
+   and are [preserved by substitution of good terms](formal/P15/Fundamental.lean).
+   Apply this first to [coverage](formal/P15/Access.lean). Each atomic
+   term has a finite tree of such splits. On each possible leaf it
+   equals a variable followed by applications and projections.
+2. Apply preservation again to [robustness](formal/P15/Robust.lean).
+   This says a fresh predicate can be cancelled against any other term
+   after renaming and refining the path. Cover the other term by step 1.
+   At two variable accesses, [record](formal/P15/Recorder.lean) a
+   separate label for each product or sum field. Follow the
+   [eliminations](formal/P15/Route.lean) and [read the labels](formal/P15/Readout.lean).
+   Different heads or fields make the path impossible. Matching
+   applications allow testing the arguments. Only the arguments
+   on the first side need robustness, supplied by induction on type.
+
+The [Boolean proof](formal/P15/BooleanCase.lean) gives `k s = k t`
+for a fresh predicate after removing the two hypotheses. Cancellation
+recovers `s = t`, including `OtherAtom`. The [tests](formal/Smoke.lean)
+use a result of type Y with two observers whose mixed replies would
+require both X and a refutation of X.
+
 ## Remaining work
 
-We have no proof or counterexample for either conjunct. In `OtherAtom`
-the result is an atom Y distinct from the atom X of the split. A fresh
-predicate `k : Y → 2` gives `k s = k t` by the Boolean proof. Extending
-cancellation to arbitrary interfaces would suffice. The proof for
-long forms only handles variables that return an atom through a series
-of applications. It does not cover a payload extracted from an open sum.
+The [checked conclusion](formal/P15/Discharge.lean) is
 
-For `PathReflection` a possible next step is to separate long forms
-by a finite list of calls, keeping the answers to repeated calls compatible.
+```text
+Maximum BetaEta ↔ FixedReflection ↔ PathReflection
+```
+
+We have neither a proof nor a counterexample for `PathReflection`.
+The new cancellation theorem needs an actual βη equation on the
+observations. Finite agreement alone does not supply such a proof.
 
 Queries can refer to the observer being queried. Even with independent
 arguments, many calls to one observer may require a large finite model.
