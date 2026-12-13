@@ -2531,6 +2531,49 @@
   "propext"
  ],
  "P15.Search": [],
+ "P15.Searching.Result": [],
+ "P15.Searching.Step": [],
+ "P15.Searching.accessible": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Searching.adjust": [],
+ "P15.Searching.check": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Searching.compareRel": [],
+ "P15.Searching.compare_trial": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Searching.first": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Searching.ground": [],
+ "P15.Searching.loop": [],
+ "P15.Searching.section_size": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Searching.separator": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Searching.stage": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Searching.stage_failure": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Searching.success": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Searching.trial": [],
  "P15.Separator": [],
  "P15.Separator.collapse": [
   "Quot.sound",

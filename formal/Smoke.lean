@@ -804,3 +804,36 @@ example {R : Rel} (h : Theory R) (a : Ambiguous R) {Γ A} {s t : Tm Γ A}
 #print axioms P15.Witness.alternative
 #print axioms P15.Witness.positive
 #print axioms P15.Witness.collapse
+
+namespace ExtractExample
+open P15.Searching
+
+theorem emptyDifferent : ¬ BetaEta (yes (Γ := Γ₁)) no := by
+  intro e
+  have h := (candidate_contextual (candidate true) e allZero (fun _ => trivial) emptyCloses)
+  exact different false (emptySeparates.1.symm.trans (h.trans emptySeparates.2))
+
+def empty := separator (yes (Γ := Γ₁)) no emptyDifferent
+def nonempty := separator (yes (Γ := Γ₀)) no differentAtSource
+def iteration := separator thrice once Boundary.distinct
+
+#guard empty.size == 0
+#guard nonempty.size == 1
+#guard (separator first second (variablesSeparated (candidate true))).size == 2
+#guard iteration.size == 3
+
+-- Run both sides in the closing context actually returned by the search.
+def observes {Γ A} (s t : Tm Γ A) (d : Result s t) : Bool :=
+  let M := trial d.size d.mask
+  let k := d.certificate.hole
+  match P15.run (k.plug (s.inst M)), P15.run (k.plug (t.inst M)) with
+  | .inl _, .inr _ => true
+  | _, _ => false
+
+#guard observes _ _ empty
+#guard observes _ _ nonempty
+#guard observes _ _ iteration
+
+#check Searching.separator
+#print axioms P15.Searching.separator
+end ExtractExample
