@@ -837,3 +837,48 @@ def observes {Γ A} (s t : Tm Γ A) (d : Result s t) : Bool :=
 #check Searching.separator
 #print axioms P15.Searching.separator
 end ExtractExample
+
+namespace CategoricalExample
+universe u v
+
+-- Expand the semantic conclusion. No η laws are required of R.
+example (R : Rel) (h : Candidate R) {Γ A} {s t : Tm Γ A} (p : R s t)
+    (C : BCCC.{u,v}) (V : Nat → C.Obj) : C.den V s = C.den V t :=
+  simpson.{u,v}.2 R h p C V
+
+-- Check both universe orders, and disjointness of the Boolean tags.
+example : Categorical.{0,1} = Categorical.{1,0} :=
+  identification.trans identification.symm
+
+example : ¬ Categorical.{u,v} (yes (Γ := [])) no := by
+  rw [identification]
+  exact different true
+
+-- Reuse a computed separator in an arbitrary non-preorder.
+example (C : BCCC) (h : ¬ C.Thin) (V : Nat → C.Obj) :
+    let d := ExtractExample.iteration
+    let U := C.reassign V (Searching.trial d.size d.mask)
+    C.den U thrice ≠ C.den U once :=
+  ExtractExample.iteration.certificate.distinguishes C h V
+
+set_option pp.universes true in
+#print Categorical
+#print BCCC.Valid
+#print BCCC.Thin
+#check BCCC.sound
+#check BCCC.total_iff
+#check BCCC.sets_nonThin
+#check BCCC.completeness
+#check identification
+#check simpson
+#check simpson_maximal
+set_option pp.universes true in
+#check BCCC.exact_theory
+#check Separator.distinguishes
+#check uniform_separation
+#print axioms P15.BCCC.sound
+#print axioms P15.BCCC.completeness
+#print axioms P15.identification
+#print axioms P15.simpson
+#print axioms P15.uniform_separation
+end CategoricalExample

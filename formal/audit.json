@@ -6,6 +6,91 @@
  "P15.AtMasks": [],
  "P15.AtomCase": [],
  "P15.Atoms": [],
+ "P15.BCCC": [],
+ "P15.BCCC.RenSquare": [],
+ "P15.BCCC.SubSquare": [],
+ "P15.BCCC.Thin": [],
+ "P15.BCCC.Valid": [],
+ "P15.BCCC.ambiguous": [
+  "propext"
+ ],
+ "P15.BCCC.applyTo": [],
+ "P15.BCCC.beta": [],
+ "P15.BCCC.branch": [],
+ "P15.BCCC.branch_eta": [],
+ "P15.BCCC.branch_ext": [],
+ "P15.BCCC.branch_left": [],
+ "P15.BCCC.branch_right": [],
+ "P15.BCCC.candidate": [
+  "propext"
+ ],
+ "P15.BCCC.completeness": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.BCCC.context": [],
+ "P15.BCCC.context_inst": [
+  "propext"
+ ],
+ "P15.BCCC.den": [],
+ "P15.BCCC.den_fill": [],
+ "P15.BCCC.den_inst": [
+  "propext"
+ ],
+ "P15.BCCC.den_left": [],
+ "P15.BCCC.den_ren": [],
+ "P15.BCCC.den_right": [],
+ "P15.BCCC.den_sub": [],
+ "P15.BCCC.den_under": [],
+ "P15.BCCC.den_wk": [],
+ "P15.BCCC.exact_theory": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.BCCC.lift": [],
+ "P15.BCCC.lift_branch": [],
+ "P15.BCCC.obj": [],
+ "P15.BCCC.obj_inst": [
+  "propext"
+ ],
+ "P15.BCCC.pair_id": [],
+ "P15.BCCC.pair_lift": [],
+ "P15.BCCC.pair_swap": [],
+ "P15.BCCC.preserve": [
+  "propext"
+ ],
+ "P15.BCCC.proj": [],
+ "P15.BCCC.proj_inst": [
+  "propext"
+ ],
+ "P15.BCCC.reassign": [],
+ "P15.BCCC.ren_up": [],
+ "P15.BCCC.rightMap": [],
+ "P15.BCCC.seq_apply": [],
+ "P15.BCCC.seq_curry": [],
+ "P15.BCCC.seq_pair": [],
+ "P15.BCCC.seq_split": [],
+ "P15.BCCC.sets": [
+  "Quot.sound"
+ ],
+ "P15.BCCC.sets_nonThin": [
+  "Quot.sound"
+ ],
+ "P15.BCCC.sound": [
+  "propext"
+ ],
+ "P15.BCCC.splitAt": [],
+ "P15.BCCC.strict": [],
+ "P15.BCCC.sub_up": [],
+ "P15.BCCC.swap": [],
+ "P15.BCCC.theory": [
+  "propext"
+ ],
+ "P15.BCCC.total_iff": [],
+ "P15.BCCC.transpose": [],
+ "P15.BCCC.transpose_beta": [],
+ "P15.BCCC.transpose_inj": [],
+ "P15.BCCC.transpose_pre": [],
  "P15.Basic": [
   "propext"
  ],
@@ -67,6 +152,7 @@
  "P15.Candidate": [],
  "P15.Candidate.reflectBool": [],
  "P15.Canonical": [],
+ "P15.Categorical": [],
  "P15.Colours.Controls": [],
  "P15.Colours.Dominates": [],
  "P15.Colours.Info": [],
@@ -2579,6 +2665,10 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Separator.distinguishes": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Separator.refute": [
   "Quot.sound",
   "propext"
@@ -4304,6 +4394,10 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.identification": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.inLeft": [],
  "P15.inRight": [],
  "P15.input_ok": [
@@ -4455,6 +4549,14 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.simpson": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.simpson_maximal": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.sound": [
   "Quot.sound",
   "propext"
@@ -4495,6 +4597,10 @@
   "propext"
  ],
  "P15.uncurryOp": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.uniform_separation": [
   "Quot.sound",
   "propext"
  ],

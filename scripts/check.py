@@ -56,6 +56,8 @@ def declarations(folder):
                 require(stack.pop() == (parts[1] if len(parts) > 1 else ""), line)
             elif parts[0] in ("theorem", "def", "structure", "abbrev", "inductive"):
                 names.append(".".join([s for s in stack if s] + [parts[1]]))
+            elif re.fullmatch(r"universe(?: [a-z]+)+", line):
+                continue
             elif parts[0] not in ("import", "variable", "open", "set_option"):
                 raise SystemExit(f"review new top-level syntax in {path.name}: {line}")
         require(not stack, f"unterminated namespace in {path}")
