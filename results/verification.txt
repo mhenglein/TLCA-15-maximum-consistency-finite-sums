@@ -1,5 +1,5 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Clean build passed for 117 modules
+Clean build passed for 121 modules
 P15.Probes.reachable_iff {As : List Ty} (Γ : Cx) (r : Row As) :
   Reachable Γ r ↔ ∀ (a : Tm (r.need Ty.one :: Γ) Ty.zero), False
 P15.Probes.table_iff_rows (Γ : Cx) (As : List Ty) (s t : Table As) :
@@ -349,14 +349,56 @@ P15.finiteSets_ground : finiteSets.Valid = FiniteEq
 'P15.listing_iff_bijection' depends on axioms: [propext, Quot.sound]
 'P15.finiteSets_exact' depends on axioms: [propext, Quot.sound]
 'P15.finiteSets_ground' depends on axioms: [propext, Quot.sound]
-Exact dependency sets passed for 1664 declarations
-  600  none
+structure P15.Closed.Congruence (R : Closed.Relation) : Prop
+number of parameters: 1
+fields:
+  P15.Closed.Congruence.beta : ∀ ⦃A : Ty⦄ ⦃s t : Tm [] A⦄, Beta s t → R s t
+  P15.Closed.Congruence.symm : ∀ ⦃A : Ty⦄ ⦃s t : Tm [] A⦄, R s t → R t s
+  P15.Closed.Congruence.trans : ∀ ⦃A : Ty⦄ ⦃s t r : Tm [] A⦄, R s t → R t r → R s r
+  P15.Closed.Congruence.observe : ∀ ⦃A B : Ty⦄ (f : Tm [] (A.arr B)) ⦃s t : Tm [] A⦄, R s t → R (f.app s) (f.app t)
+constructor:
+  P15.Closed.Congruence.mk {R : Closed.Relation} (beta : ∀ ⦃A : Ty⦄ ⦃s t : Tm [] A⦄, Beta s t → R s t)
+    (symm : ∀ ⦃A : Ty⦄ ⦃s t : Tm [] A⦄, R s t → R t s) (trans : ∀ ⦃A : Ty⦄ ⦃s t r : Tm [] A⦄, R s t → R t r → R s r)
+    (observe : ∀ ⦃A B : Ty⦄ (f : Tm [] (A.arr B)) ⦃s t : Tm [] A⦄, R s t → R (f.app s) (f.app t)) : Closed.Congruence R
+def P15.Closed.Typical : Closed.Relation → Prop :=
+fun R => ∀ (M : Assignment) ⦃A : Ty⦄ ⦃s t : Tm [] A⦄, R s t → R (inst M s) (inst M t)
+def P15.Closed.Consistent : Closed.Relation → Prop :=
+fun R => ∃ A s t, ¬R s t
+def P15.Closed.Maximum : Closed.Relation → Prop :=
+fun E => Closed.Candidate E ∧ ∀ (R : Closed.Relation), Closed.Candidate R → ∀ ⦃A : Ty⦄ ⦃s t : Tm [] A⦄, R s t → E s t
+def P15.Closed.Step : Closed.Relation → Prop :=
+fun R =>
+  ∀ ⦃A : Ty⦄ ⦃s t : Tm [] A⦄,
+    R s t →
+      ∀ (i : Nat), i ∈ Support.names A → ∀ (B : Ty), B.ground → R (inst (replaceAtom i B) s) (inst (replaceAtom i B) t)
+P15.Closed.nontotal_iff {R : Closed.Relation} (h : Closed.Congruence R) :
+  (¬∀ ⦃A : Ty⦄ (s t : Tm [] A), R s t) ↔ Closed.Consistent R
+P15.Closed.absorb {A : Ty} {Γ : Cx} (M : Assignment) (g : GroundMap M) (i : Nat) (w : Tm Γ A) :
+  inst M (inst (replaceAtom i (M i)) w) ≍ inst M w
+P15.Closed.simpson.{u, v} : Closed.Maximum (Closed.restrict Categorical)
+P15.Local.consistency {R : Rel} (h : Theory R) : Consistent R ↔ Closed.Consistent (Closed.restrict R)
+P15.Local.maximum.{u, v} : Local.Admissible Categorical ∧ ∀ (R : Rel), Local.Admissible R → Included R Categorical
+P15.Local.single_atom.{u, v} {R : Rel} (h : Theory R) (m : Closed.Step (Closed.restrict R)) (d : Consistent R) :
+  Included R Categorical
+P15.Local.boundary.{u, v} :
+  Local.Rules Local.exampleRel ∧
+    Ambiguous Local.exampleRel ∧
+      Consistent Local.exampleRel ∧
+        ¬Theory Local.exampleRel ∧ Included Categorical Local.exampleRel ∧ ¬Included Local.exampleRel Categorical
+P15.Reduction.beta_iff {Γ : Cx} {A : Ty} {s t : Tm Γ A} : Beta s t ↔ Reduction.Plain s t
+'P15.Closed.simpson' depends on axioms: [propext, Quot.sound]
+'P15.Local.maximum' depends on axioms: [propext, Quot.sound]
+'P15.Local.single_atom' depends on axioms: [propext, Quot.sound]
+'P15.Local.boundary' depends on axioms: [propext, Quot.sound]
+'P15.Reduction.beta_iff' depends on axioms: [propext, Quot.sound]
+Exact dependency sets passed for 1712 declarations
+  619  none
   3  Classical.choice, Quot.sound, propext
   26  Quot.sound
-  845  Quot.sound, propext
-  190  propext
+  870  Quot.sound, propext
+  194  propext
 Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
-Module kernel replay passed for 117 modules
+Module kernel replay passed for 121 modules
 Fresh kernel replay passed including imports
-Formal input SHA-256 75611cd350d2d2e6bf3ef879c8994b1531cd17a6abc1d7a418570a5f2dd0e0ff
+Formal input SHA-256 d78d7e4e5a69d3f03921c9d22a8f7640cae459ab77c96cac94458903e7362a4d
 PASS
