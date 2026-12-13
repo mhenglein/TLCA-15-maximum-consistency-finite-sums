@@ -8,3 +8,4 @@ import P15.Colours
 import P15.LeastNames
 import P15.BlockTests
 import P15.Representation
+import P15.Accepting

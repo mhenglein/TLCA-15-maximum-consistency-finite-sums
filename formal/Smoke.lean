@@ -619,3 +619,78 @@ def ask (p q : Bool) : Bool := run env exclusive (fun _ => p) (fun _ => q)
 #print Diagrams.Represents
 #print Diagrams.Uniform
 end RepresentationExample
+
+namespace GuardExample
+open P15.Diagrams P15.SyntaxRel P15.LongForms P15.Tm
+
+-- b is true, F (λx. if b then x else false) is true, F (λx. x) is false.
+-- The argument tables agree under the first requirement.
+abbrev H := Ty.arr (.arr two two) two
+abbrev G := [two,H]
+def flag : Tm G two := var .vz
+def f : Tm G H := var (.vs .vz)
+def body : Tm (two :: G) two := iteTm (var .vz) yes no
+def u : Tm G (.arr two two) := lam (iteTm flag.wk body no)
+def v : Tm G (.arr two two) := lam body
+def query : Tm G two :=
+  iteTm flag (iteTm (app f u) (iteTm (app f v) no yes) no) no
+
+def rb : Ranked 0 false body := .test (.inr rfl) (.head .vz .tag) .yes .no
+def ru : Ranked 0 false u := .abs .tag (.test (.inr rfl) (.head (.vs .vz) .tag) rb .no)
+def rv : Ranked 0 false v := .abs .tag rb
+def rf : Ranked 1 true f := .head (.vs .vz) (.arr (.arr .tag .tag) .tag)
+def test : Ranked 1 false query :=
+  .test (.inr rfl) (.head .vz .tag)
+    (.test (.inr rfl) (.arg rf ru) (.test (.inr rfl) (.arg rf rv) .no .yes) .no) .no
+
+theorem blocked (d : Diagram 1 (namesOf G)) : test.read (assignNames G) d = false := by
+  let e := assignNames G
+  let z : Key 0 (namesOf G) := pack 0 (e .vz) two ()
+  let F := keys 0 two
+  let X := oneName two
+  let call := fun (x : (table (keys 0) (.arr two two)).Obj (namesOf G)) =>
+    d (rf.read e d two (x,()))
+  change (if cut d z then
+    (if call (ru.read e (cut d)) then
+      (if call (rv.read e (cut d)) then false else true) else false) else false) = false
+  cases h : cut d z with
+  | false => rfl
+  | true =>
+    have same : ru.read e (cut d) = rv.read e (cut d) := by
+      funext a
+      let d' := attach F (namesOf G) X (cut d) a
+      let y := rb.read (e.push two) d'
+      change (if d' (F.up (old _ X) z) then y else false) = y
+      have b : d' (F.up (old _ X) z) = true := (attach_old F _ X _ a z).trans h
+      rw [b]; rfl
+    rw [same]
+    cases call (rv.read e (cut d)) <;> rfl
+
+theorem names : Naming (assignNames G) := by
+  apply naming
+  intro A x
+  cases x with
+  | vz => exact .tag
+  | vs y =>
+    cases y with
+    | vz => exact .arr (.arr .tag .tag) .tag
+    | vs w => cases w
+
+example : BetaEta query no := reflect_all names test .no blocked
+
+example : ¬ Samples.accepts query := by
+  intro h
+  obtain ⟨d,r⟩ := diagram_of_trace names test h
+  have k : false = true := (blocked d).symm.trans r
+  cases k
+
+#check Diagrams.same_call
+#check Diagrams.cover_sound
+#check Diagrams.reflect_all
+#check Diagrams.equation_or_difference
+#check Diagrams.refute_or_accept
+#check Diagrams.diagram_of_trace
+#print Diagrams.DiagramAcceptance
+#check Diagrams.fixed_of_diagrams
+#check Diagrams.maximum_of_diagrams
+end GuardExample
