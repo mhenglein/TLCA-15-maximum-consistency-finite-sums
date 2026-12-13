@@ -6,9 +6,9 @@ remaining mathematical obligation for maximum in this calculus is
 [`FixedReflection`](formal/P15/Fixed.lean), equivalently
 [`PathReflection`](formal/P15/Paths.lean). [Paper 5](paper/finite-traces.pdf)
 gives a provisional mathematical argument for this implication.
-Lean checks the trace criterion, an abstract table lemma and the
-finite construction for adding a fresh name. We
-have no Lean proof or counterexample for the full implication.
+Lean checks the trace criterion, the finite diagrams and the
+construction for adding a fresh name. We have no Lean proof or
+counterexample for the full implication.
 
 ## Publication tasks
 
@@ -363,6 +363,41 @@ are compatible. This gives an accepting trace whenever a long Boolean
 form evaluates to the left tag. The [tests](formal/Smoke.lean) use two
 rows for the same higher-order variable in a nested call.
 
+## Finite diagrams
+
+[Sections 4–6](paper/finite-traces.pdf) now use keys independent of
+the chosen answers. A diagram assigns one bit to each Boolean key.
+At the atom a key is its own output. A table for a function has
+one entry per string of new bits when we add a formal argument.
+This avoids indexing the type of the table by an earlier diagram.
+
+1. A [world](formal/P15/Faces.lean) has a finite set of typed names.
+   Injections preserve the [distinction](formal/P15/FreeBits.lean)
+   between old and new keys. Bit strings on two faces can be combined
+   when they agree on the common coordinates.
+2. [`lift_shared`](formal/P15/Cubes.lean) discharges the `Join` and
+   `Intersect` requirements of [`Descent.tables`](formal/P15/Descent.lean)
+   for these strings. Function tables therefore preserve intersections.
+   The same proof works for [rank changes](formal/P15/RankLinks.lean).
+3. A [key](formal/P15/TypedKeys.lean) pairs a head name with a tuple
+   of input tables. [`step`](formal/P15/KeyTower.lean) embeds all
+   earlier keys in the next rank, preserving each nullary head.
+   [`Tower.mixed`](formal/P15/MixedRanks.lean) gives the intersection
+   of two faces at the lower rank, even when both names and rank vary.
+4. [`Face.extension`](formal/P15/Amalgamation.lean) combines any finite
+   list of diagrams agreeing on pairwise intersections. The tests cover
+   three inherited answers and a conflicting request. [`least` and
+   `Least.map`](formal/P15/LeastNames.lean) identify the least set of
+   names needed for a key or table. We may require the set to include z.
+   Embedding into a larger world or rank preserves this set.
+5. The [block tests](formal/P15/BlockTests.lean) read nested function
+   tables on a single diagram over all the binders. For any fixed
+   starting diagram, two distinct tables disagree on some extension.
+   Conversely any prescription of outputs on these extensions gives
+   a unique table. Reading a lifted table agrees with restricting the
+   diagram and lifting the output. These statements concern the tables.
+   Representing them by object-language terms remains a separate step.
+
 ## Fresh names
 
 For a bound `k`, [binary tests](formal/P15/Coordinates.lean)
@@ -376,25 +411,18 @@ name can do so. The tests also cover adding the very first name.
 ## Remaining work
 
 `TraceReflection` asks for a βη refutation of a path whenever no
-compatible trace accepts it. The proposed proof in sections 4–11 of
-[paper 5](paper/finite-traces.pdf) uses finite diagrams of bounded
-call depth. Its tables have one entry per extension by fresh variables.
-They do not range over arbitrary functions in a finite model.
+compatible trace accepts it. The proposed argument in sections 7–11
+of [paper 5](paper/finite-traces.pdf) still needs the following Lean proofs.
 
-The following steps still need Lean proofs.
-
-1. Build the diagrams by rank and prove that compatible restrictions
-   can be combined. For [`Descent.tables`](formal/P15/Descent.lean)
-   instantiate the state and output types, the surjections and injections,
-   and the `Join` and `Intersect` hypotheses. These cover different ranks
-   as well as different sets of names.
-2. Read long forms as tables. Represent the auxiliary tables by terms.
+1. Read long forms as tables. Represent the auxiliary tables by terms.
    Prove that splitting on Boolean calls exhausts the required diagram
    extensions and gives the conditional βη equations under binders.
-3. Encode the diagram instructions as finitely many colours. Decode
+2. Encode the diagram instructions as finitely many colours. Decode
    a consistent global diagram and use the fresh name lemma repeatedly
-   to realize prescribed extensions. For each accepting diagram, build
-   compatible rows and derive a trace.
+   to realize prescribed extensions.
+3. For each accepting diagram, build compatible rows and derive a trace.
+   In particular, show that two rows with different outputs require
+   different answers on the same tuple of fresh names.
 
 The sizes depend on the given path. The [size bound](formal/P15/Many.lean)
 rules out a single fixed finite size for all terms.

@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage{tlca15}
-\renewcommand{\ProofRef}{a99e374f6f4d9861c159ad6d72515633dcb341c2}
+\renewcommand{\ProofRef}{2224f50502410de89c064771640f4db401a149eb}
 \newcommand{\Dg}{\mathcal D}
 \newcommand{\Tb}{\mathcal T}
 \newcommand{\Ky}{\mathcal K}
@@ -15,9 +15,9 @@
 \begin{summary}
 \result{Working paper.} When can one finite model give a prescribed
 list of Boolean replies? Sections~1--3 give an exact criterion in
-Lean. Sections~4--11 propose a proof that every path without such a
-model is refutable by $\beta\eta$. This argument is provisional.
-Lean checks its abstract table lemma and finite colouring construction.
+Lean. Sections~4--6 construct finite diagrams and prove how to combine
+them. These results and the finite colouring lemma are checked.
+The argument for $\beta\eta$ refutation in Sections~7--11 is provisional.
 \end{summary}
 
 \section{The last question after the atom case rule}
@@ -168,176 +168,201 @@ $p\beq\RightT$ when no compatible trace gives $\LeftT$. Constructing
 rows from a known model alone cannot prove this.
 
 \newpage
-\section{A proposed proof using finite diagrams}
+\section{A diagram is a string of independent bits}
 
-\result{Status.} From here on we give a candidate argument for the
-missing theorem. The distinction between the auxiliary tables below
-and ordinary functions in a model is essential. We aim to produce
-\emph{one} compatible trace whenever some diagram accepts a path.
-If no diagram accepts it, we aim to derive its refutation in the
-original context.
-
-Fix the finite set of simple types in the problem and close it under
-arrow subexpressions, including the two base types. A world $S$ is a
-finite set of distinct names of these types with distinguished $z:Z$.
-Write $S+X$ for adjoining a fresh ordered tuple $X$ of distinct names
-with prescribed types. The arity of a type is its number of arguments
-before the base result.
+\result{Structural construction, checked.} We use a finite set $S$
+of typed names, called a world. A map of worlds is a type-preserving
+injection. It can rename old variables and leave room for new ones.
+Write $S+x$ for adjoining one fresh name $x:A$. Throughout,
+$S+X$ means iterating these canonical extensions in binder order,
+as in \lean{BlockTests}{finish}. See
+\lean{Faces}{World} and \lean{Faces}{Map}. For the path argument
+we require the embeddings to preserve a chosen $z:Z$.
 
 \lead{Rank.} A tag or nullary call has rank zero. A nonnullary call
 has rank one plus the maximum rank of its arguments. Lambdas keep
 the rank of the body. A conditional takes the maximum of the ranks of
-the test and both branches. No size bound on a tree of tests is needed.
+the test and both branches. This puts no bound on the size of a tree
+of tests.
 
-\lead{Inductive data.} We construct finite sets $\Dg_n(S)$ of diagrams.
-For each diagram $d$ we have two sets of keys $\Ky_n^b(d)$, one for
-each base result $b$. A Boolean key has a bit assigned by $d$.
-The possible outputs at $d$ are
+\lead{Keys.} For each rank $n$ there are two finite sets of keys
+$\Ky^b_n(S)$, one for each base result $b$. A \emph{diagram} is
+an arbitrary function
 \[
-        \out_Z(d)=\Ky_n^Z(d),\qquad \out_{\BoolT}(d)=\lr .
+   d:\Ky^{\BoolT}_n(S)\longrightarrow\lr .
 \]
-Thus distinct atomic keys are distinct formal codes. At rank zero
-the keys are just the base variables of the respective types and the
-Boolean variables receive arbitrary bits.
+At $Z$ the output of a key is the key itself. At $\BoolT$ it is the
+bit given by $d$. Keys and the possible tables used to build them
+are independent of $d$. At rank zero the keys are the individual
+base names of the corresponding types.
 
-For $A=A_1\to\cdots\to A_k\to b$ and $d\in\Dg_n(S)$ define
+\lead{Fresh bits.} Write $N_n(S,x)$ for the Boolean keys of $S+x$
+outside the image of the keys of $S$. An extension of $d$ to $S+x$
+is specified exactly by a string of bits on $N_n(S,x)$. Keep $d$
+on old keys and read the string elsewhere. See \lean{Cubes}{attach},
+\lean{Cubes}{attach\_old}, \lean{Cubes}{attach\_new} and
+\lean{Cubes}{recover}. Define tables recursively by
 \[
-  \Tb_n(A,d)=
-   \prod_{\substack{e\in\Dg_n(S+X)\\ e|_S=d}}\out_b(e),
-   \qquad X=(x_1:A_1,\ldots,x_k:A_k).
+\begin{aligned}
+  \Tb_n(Z,S)&=\Ky^Z_n(S),\qquad \Tb_n(\BoolT,S)=\lr,\\
+  \Tb_n(A\to B,S)&=\big(N_n(S,x)\to\lr\big)\to\Tb_n(B,S+x).
+\end{aligned}
 \]
-A table has one output for each extension by the argument \emph{names}.
-At a base it is simply an output. At $S=\{z\}$ and $A=Z\to Z$ there
-is one extension at every rank, since $z,x:Z$ provide no Boolean
-heads. Its only possible outputs are $z$ and $x$. There is no entry
-for each element of an arbitrary finite carrier, and no test for
-equality at $Z$.
+Each binder reads one new string. At a fixed starting diagram, a
+sequence of strings thus specifies exactly one extension by the whole
+binder block and conversely. In $\{z:Z\}$ a table for $Z\to Z$ has
+one entry, since $z,x:Z$ supply no Boolean keys. Its output is $z$ or $x$.
 
-\lead{Successor.} Over $d\in\Dg_n(S)$ the keys of rank $n+1$ are
+\lead{Successor.} A key of $\Ky^b_{n+1}(S)$ is a tuple
 \[
-  (f,t_1,\ldots,t_k),\qquad
-  f:A_1\to\cdots\to A_k\to b\text{ in } S,\qquad
-  t_i\in\Tb_n(A_i,d).
+     (f,t_1,\ldots,t_k),\qquad
+     f:A_1\to\cdots\to A_k\to b\text{ in }S,\qquad
+     t_i\in\Tb_n(A_i,S).
 \]
-This includes the nullary keys. A successor diagram consists of $d$
-and one bit per Boolean key, retaining the old bits on old keys and
-choosing all others freely. The maps that identify old keys and
-restrict diagrams to subsets are described next.
+This includes every nullary head. See \lean{TypedKeys}{calls},
+\lean{KeyTower}{keys}, \lean{KeyTower}{table} and
+\lean{KeyTower}{Diagram}. Finiteness follows by listing the heads,
+then the finitely many possible tuples for each. Lean lists all typed
+names, so only finitely many head types enter this construction.
+
+\lead{Reading a block.} For several arguments, \lean{BlockTests}{probe}
+restricts the final diagram to the first new name, reads that string
+and repeats on the remaining arguments. Thus one diagram supplies
+all the strings without a separate choice at each intermediate table.
 
 \newpage
-\section{Changing the names or the rank}
+\section{How a table keeps its meaning under extension}
 
-A face of $(n,S)$ is $(r,H)$ with $r\le n$ and $z\in H\subseteq S$.
-Its intersection with $(s,J)$ is $(\min(r,s),H\cap J)$. For a
-diagram $d$ at the top write $d_a$ for its restriction to face $a$.
-We want the following three properties at every rank.
-\begin{enumerate}
-\item Diagrams restrict downwards. Keys, outputs and tables inject
-upwards over a fixed diagram. Both operations compose, identities
-act trivially, and assigned bits are preserved.
-\item Any finite family of diagrams on faces that agree on pairwise
-intersections admits a joint extension to the top. In particular we
-may prescribe the entire preceding rank at the same time.
-\item Inside a fixed top diagram, the images of the keys from two
-faces intersect exactly in the image from their intersection.
-The same holds for outputs and tables of every type.
-\end{enumerate}
+\lead{Two kinds of embedding.} First keep the rank fixed and use an
+injection of names. Second keep the names fixed and raise the rank
+by one. In both cases we want injections on keys and tables. We also
+need the following intersection property. For two embeddings into
+the same world, the common part of their images must be exactly the
+image of the intersection of their domains. For two name maps the
+intersection consists of pairs with equal image. For one name map and
+one rank increase, it uses the smaller world at the lower rank.
 
-\lead{Order of construction.} At rank zero, restrict bit assignments
-and include names. Joining assignments and intersecting sets of
-names give the claims for diagrams and keys. Section~6 then gives
-the table claims at rank zero. Suppose all claims through $n$ hold.
-For the successor work first over a \emph{fixed lower diagram} $d$
-on $S$. The new keys are already defined from it, before adding any
-bits. A key from face $(r,H)$ embeds by keeping its head and lifting
-each input table from $(r-1,H)$ to $(n,S)$, using the corresponding
-restricted lower diagrams. At $r=0$ keep the nullary head alone.
+\lead{Induction.} At rank zero the property for keys follows from
+that for names. At each rank first build the embeddings for tables
+by induction on type. Then for successor keys keep the head, up to
+renaming, and lift each input table, as in \lean{TypedKeys}{Link.calls}.
+For a shared key the head is shared and the input tables descend
+individually to the intersection. From rank zero only nullary heads
+are lifted. At later ranks use the preceding rank change on input
+tables. This is the recursive definition \lean{KeyTower}{step}.
+Consequently a diagram restricts to the preceding rank by reading
+the bits on these lifted keys.
 
-These injections compose by composition for lower tables. A shared
-key has a shared head. For a nonnullary head both source ranks are
-positive, and the input tables come from the intersection of the
-two lower faces, by induction. The resulting tuple gives a key at
-the intersection of the original faces. A shared nullary head already
-belongs to both sets of names. This proves the key claim also for
-mixed ranks. For outputs use the same proof at $Z$ and the identity
-on bits.
+\lead{Fresh coordinates.} A new key of $S+x$ stays new in $T+x$
+for $S\hookrightarrow T$. Otherwise it lies in the image from $T$
+as well as that from $S+x$, so the intersection law puts it in the
+image from $S$. The same argument works for a rise in rank, using
+the name map $S\hookrightarrow S+x$ in the mixed square. Old keys
+stay old by composition. The intersection property now passes to the
+new keys themselves. See \lean{FreeBits}{new\_iff},
+\lean{RankLinks}{Link.new\_iff} and \lean{RankLinks}{Link.fresh}.
 
-\lead{Adding the bits.} To restrict a successor diagram, restrict
-its lower diagram, then read the assigned bit on each included key.
-This preserves old bits by composition. To join compatible diagrams,
-first truncate them to ranks at most $n$ and join these truncations.
-In the resulting set of successor keys, prescribe the old bits from
-this lower diagram and the bits from every specified successor face.
-On a shared key the two prescriptions agree by the intersection claim
-and agreement on the common face. This includes overlaps with the
-whole lower diagram. Fill unused bits arbitrarily.
+\result{Table step.} For an injection $j$ on new coordinates and an
+injection $k$ on the outputs, lift a table $t$ by
+\[
+                         v\longmapsto k(t(v\circ j)).
+\]
+A bit string downstairs extends by putting false elsewhere. Thus the
+lift is injective. Suppose two tables have equal lifts. Fix a string on
+the common coordinates. Extend it independently to strings on the two
+sides. These strings admit a joint extension by agreement on overlaps
+(\lean{FreeBits}{join\_bits}). There the outputs agree, so they come
+from a common output by intersection for outputs. Hold one side fixed
+and vary the other. Injectivity on the fixed side makes this common
+output independent of the change. Thus we get a table downstairs.
+This instantiates \lean{Descent}{tables} in \lean{Cubes}{lift\_shared}.
 
-All constructions commute with bijective renaming. Transport heads by
-the bijection, carry bits with their keys and transport both indices and
-outputs of tables. These recursive instructions preserve identities and
-composition. For fresh tuples use the unique positionwise bijection
-fixing the old names. Thus choices of binder names have no effect.
+The construction commutes with composition and with adding a binder.
+In particular the order of attaching a string and restricting a diagram
+does not matter. See \lean{Cubes}{attach\_natural} for names and
+\lean{RankLinks}{Link.attach} for rank.
+
+\lead{A whole block.} Iterating the lift formula gives
+\lean{BlockTests}{probe\_map} and \lean{BlockTests}{probe\_link}.
+Reading a lifted table on the final diagram gives the included
+answer of the old table on the restricted diagram. At each binder
+both procedures select the same string on the embedded fresh coordinates.
+For a single rank increase take the family of links
+$b\mapsto\mathrm{step}\ n\ b$. Iterate for several increases.
 
 \newpage
-\section{Why tables descend to the intersection}
+\section{Combining diagrams and finding the names a key needs}
 
-We now supply the table step used at each rank of Section~5. At this
-step diagrams, keys and outputs at that rank already have properties
-1--3. Fix a top diagram $d$ at $(n,S)$ and a type ending in $b$.
-For each face $a=(r,H)$ write
+A face in $(n,S)$ consists of a rank $r\le n$ and a map $H\to S$.
+Write $\iota$ for lifting first along the map and then through the
+rank increases. By \lean{MixedRanks}{Tower.up\_seq} the injections
+compose. Restrict a diagram by precomposition with $\iota$.
+
+\result{Mixed intersection.} For faces $(r,H),(s,J)$ inside $(n,S)$,
+if two keys lift to the same key, they both come from a key on
 \[
- E_a=\{e\in\Dg_r(H+X): e|_H=d_a\}.
+                      (\min(r,s), H\cap J).
 \]
-Use the same fresh tuple $X$ for all faces. For $a\le u$, restriction
-$E_u\to E_a$ is onto. Inside $u+X$ join a diagram on $a+X$ to
-the fixed diagram $d_u$ on the old names of $u$. They agree on $a$.
-Lift a table $t$ from $a$ to $u$ by
-\[
-                 t^\uparrow(e)=\iota_e\big(t(e|_{a+X})\big),
-\]
-where $a+X=(r,H+X)$ and $\iota_e$ includes the corresponding outputs.
-These maps compose because restrictions and output inclusions do.
-They are injective by surjectivity of restriction and injectivity of
-the outputs. This map goes from fewer parameters to more. We never
-discard a parameter from an arbitrary table.
+Here we identify the names with their images. Suppose $r\le s$.
+Cancel the common injection from $s$ to $n$. The key at $s$ comes
+from $J$ and from rank $r$ on $S$. Apply the mixed square of
+Section~5 successively to obtain a rank $r$ key on $J$. Now intersect
+the two sets of names at rank $r$. The other order is symmetric.
+See \lean{MixedRanks}{Tower.mixed}. This works for both
+\lean{MixedRanks}{keyTower} and \lean{MixedRanks}{tableTower}.
 
-\result{Intersection lemma.} Suppose tables at $a$ and $c$ have equal
-lifts to the top. Let $i=a\cap c$. For every $w\in E_i$ choose any
-$l\in E_a$ and $r\in E_c$ above $w$. There is a common extension of
-$l,r$ keeping $d$ fixed. Apply property 2 inside $(n,S+X)$ to the
-three faces $a+X$, $c+X$ and $(n,S)$. Their pairwise restrictions
-match on $i+X$, $a$ and $c$, even when the ranks differ.
+\result{Simultaneous extension.} A finite list of diagrams on faces
+has a joint extension if and only if they agree on every pairwise
+intersection. Necessity follows by composition. For sufficiency, set
+a top bit to true if any face requires true there. If a face requires
+false, a competing true prescription would refer to a shared key.
+Mixed intersection and agreement rule that out. With no prescription
+the construction returns false. See \lean{Amalgamation}{Face.glue}
+and \lean{Amalgamation}{Face.extension}. This includes the empty list.
 
-In that common extension the two table outputs agree. By property 3
-for outputs, they come from a single output at $w$. Holding $r$ fixed
-and varying $l$ does not change this output since its inclusion at
-$r$ is injective. The same argument with $l$ fixed handles all $r$.
-Thus the output is independent of both choices. Take these outputs
-for the table at $i$. It lifts to the two original tables. Conversely
-such lifts agree at the top by composition.
+\lead{Example.} Let $S$ have $p:\BoolT$ and $h:\BoolT\to\BoolT$.
+At rank zero prescribe false on $p$. At rank one prescribe true
+only on $h(\mathrm{true})$. These agree and extend to rank two.
+Changing the first prescription to true makes agreement impossible.
+The Lean tests compute the three lifted answers and prove the conflict.
 
-\lead{Lean scope.} The abstract implication is checked by
-\lean{Descent}{Edge.injective} and \lean{Descent}{tables}. There a
-state is a member of $E_a$ and its outputs may depend on the state.
-\lean{Descent}{Join} is the common extension property just used.
-\lean{Descent}{Intersect} concerns individual outputs, with their
-indices transported along equalities. A finite list of bottom states
-suffices to gather the outputs without choice. Instantiating these
-hypotheses with the diagrams of Sections~4--5 remains to be formalized.
+\result{Least set of names.} Fix a rank and require some names, for
+example $z$, to stay. A key or table comes from a least subset
+containing them. Start with the whole world. For each nonrequired
+name, check if the object comes from the world omitting that name.
+If so, intersect the current world with that one. The intersection
+law keeps the object available. If not, every source must contain
+that name, since any map avoiding it factors through the omission.
+This proves \lean{LeastNames}{least}.
 
-\lead{Consequence.} A Boolean key has a unique least face of origin.
-Take the intersection of the finitely many faces whose images contain
-it. When it is included in a larger world or a higher rank, its least
-face is unchanged by the same intersection argument.
+The least set goes to its image under any extension of names or
+increase in rank. Indeed any competing source intersects the lifted
+old world in a source at the old rank and so contains the images of
+all necessary names. See \lean{LeastNames}{Least.map}. Any two least
+maps have the same image by \lean{BlockTests}{Least.unique}. Thus
+the image given by transport is also the image of any least map
+chosen separately upstairs. Ordering that image is a later step.
+
+\result{Testing a whole block.} Fix any starting diagram. Distinct
+nested tables disagree on one extension by the entire block. At an
+arrow, find a fresh string giving different residual tables. Attach
+it and apply induction to the rest. At a base there is nothing to
+add. See \lean{BlockTests}{separate}. Conversely, every prescription
+of final outputs on those extensions determines exactly one table.
+For each first string, apply induction over the resulting diagram.
+Assemble the answers using finite choice, then use separation for
+uniqueness. See \lean{BlockTests}{tabulate} and \lean{BlockTests}{probe\_ext}.
 
 \newpage
 \section{Reading a term and representing a table}
 
-For any long term $t:A$ of rank at most $n$ in $S$ and diagram
-$d\in\Dg_n(S)$, define $\evald{t}{d}\in\Tb_n(A,d)$ as follows.
+\result{Proposed syntax argument.} For a long term $t:A$ of rank
+at most $n$ in $S$ and diagram $d$ at that rank, define
+$\evald{t}{d}\in\Tb_n(A,S)$ as follows.
 \begin{itemize}
-\item For a lambda block, use the fresh formal names $X$ for the
-binders. At each diagram extension evaluate the base body there.
+\item For a lambda, use one fresh formal name. At each string of
+fresh bits, attach it to $d$ and evaluate the body there. Iterate
+for a block $X$.
 \item For a conditional evaluate the Boolean call and follow its
 indicated branch. A tag reads as itself.
 \item A nullary call uses its key. For a nonnullary call $f\,\vec a$
@@ -347,40 +372,45 @@ a $Z$ result and its assigned bit for a Boolean result.
 \end{itemize}
 This evaluation commutes with bijective renaming and with passage to
 a larger face, including increases in rank. Induct on the term.
-For a lambda, restrict an arbitrary extension by $X$ and use the
-induction hypothesis for the body. For a nonnullary call apply induction
+For a lambda, attaching bits commutes with restriction by Section~5.
+Apply induction to the body. For a nonnullary call apply induction
 one rank lower on both sides. The resulting input tuple is exactly
 the lifted key of Section~5. Thus a test keeps its bit. Nullary heads
 use the same name at all ranks. This also proves independence from
 parameters not used by the term.
 
-\result{Representation lemma.} Every table over a \emph{fixed} diagram
-$d$ can be represented there by a long form of rank at most $n$.
-Induct on rank, treating bases before functions at each rank.
-At any world and base result $Z$, a
-key is represented by its head applied to representatives of the input
-tables one rank lower. A nullary key needs only the variable. At a
-Boolean result, a constant represents either bit.
+\result{Uniform representation.} In a world of simple types every
+assignment of one table of type $A$ to each diagram of rank $n$ is
+represented by a single long form of rank at most $n$. In particular,
+we can ask for the same table on every diagram.
 
-For functions consider the finitely many extensions of $d$ by $X$.
-Any two different extensions can be distinguished by a Boolean call
-in $S+X$. Take the first rank $r$ where their truncations differ.
-If $r=0$, a Boolean variable differs. Otherwise the rank $r-1$
-diagrams coincide. A key on which the bits differ must be new and
-nonnullary, since all old bits are retained. Use its head and rank
-$r-1$ representatives for its arguments over the common diagram.
-This call keeps its different bits at rank $n$ by compatibility.
+\lead{First represent keys.} At each rank, represent every key by a
+call that gives that key on \emph{all} diagrams. A Boolean call then
+reads the bit of that key, which may vary. At rank zero use the name.
+At rank $n+1$ use the head and, for each argument table, the rank $n$
+representation of the constant assignment of that table. These
+arguments read correctly on every truncation. This uses the independence
+of the set of keys from the chosen diagram.
 
-Split the extensions into two nonempty groups by such a test and
-repeat on each group until there is just one extension at each leaf.
-There is at least one extension by Section~5. At each leaf return
-a representative for the requested base output at that extension.
-Abstract the tuple. Each split has rank at most $n$ and adds no
-application above its branches, so the rank bound is preserved.
+\lead{Then represent tables.} Work at the same rank and induct on
+the type. At $Z$ or $\BoolT$, test the finitely many Boolean keys
+with the calls just obtained. At each leaf the answers specify the
+whole diagram. Return the required atomic key by its representing call,
+or the required Boolean tag. All tests and leaves have the required
+rank. A conditional adds no application above its branches.
 
-This argument tests only Boolean calls. It never compares two elements
-of $Z$. It represents an auxiliary table on fresh extensions, with
-no claim that all functions in the eventual finite model are definable.
+For $A\to B$, let $f(d)$ be the prescribed table at $d$ and add
+$x:A$. At each diagram $e$ in the larger world prescribe the table
+\[
+       f(e|_S)\big(e|_{N_n(S,x)}\big)
+\]
+of type $B$. By induction on $B$ one term represents this assignment
+for all $e$. Abstract $x$. Reading that lambda at $d$ and a fresh
+string $v$ attaches $v$ to $d$, so the body returns $f(d)(v)$.
+
+The proof compares only Boolean replies. This representation theorem
+concerns the auxiliary tables. It does not assert definability of
+arbitrary functions on a finite carrier.
 
 \newpage
 \section{Recovering an equation from the diagrams}
@@ -407,7 +437,7 @@ at each leaf. This works because old calls keep their bits under
 lifting. Work separately at each such leaf.
 
 \lead{Extending the bits.} At rank $n$ over $e$, keep the bits from
-$e$ and the specified diagram on $H$. Section~5 gives consistency of
+$e$ and the specified diagram on $H$. Section~6 gives consistency of
 these prescriptions. For each still free Boolean key split on its head
 applied to representatives of its arguments at $e$. Keep the indicated
 bit on each side. This finite splitting assigns a diagram to each
@@ -515,25 +545,25 @@ fresh name of a subworld with at most $k$ ordinary names occurs over
 that subworld. The application below is still to be checked in Lean.
 
 For each nonempty set $H$ of at most $k+1$ ordinary names use its
-colour to specify all bits whose least face has underlying set
-$H\cup\{z\}$. Order the dominating name first if present, then the
-others by a fixed total order. A colour gives a bit for every rank
-through $n$, ordered type list, possible preceding diagram and Boolean
-key with that full least face. Rank zero needs no preceding diagram.
-There are finitely many indices. At larger sets take all bits zero.
-With only $z$ there are no bits to choose.
+colour to specify all rank $n$ bits whose least set of names,
+keeping $z$, is $H\cup\{z\}$. Order the dominating name first if
+present, then the others by a fixed total order. For each ordered
+type list of length at most $k+1$ take the corresponding world with
+$z$ added. A colour gives a bit for every Boolean key of rank $n$
+needing that whole world. There are finitely many indices. At larger
+sets take all bits zero. With only $z$ there are no bits to choose.
 
-Decode in increasing rank. For each bit use the instruction at its
-least face, restricting the preceding diagram there. Transport by the
-chosen order of that set. Least faces persist by Section~6 and the
+Read each key at its least set of names by the corresponding
+instruction, using the chosen order to rename the key. Its preimage
+is unique by injectivity. Least sets persist by Section~6 and the
 order depends only on the set, so decoding commutes with restriction.
-For a desired extension prescribe the bits at precisely the faces
-containing the new name, in rank order. Old sets retain their colours.
+For a desired extension prescribe the bits on the sets containing
+the new name. Old sets retain their colours.
 The new name comes first on every new set and the order of the other
 names is known. Thus all required colours can be prescribed before
-choosing the name. The finite extension lemma supplies it. Induction
-on rank verifies the requested diagram. For a lower rank extension,
-first join it with the higher diagram on the old names by Section~5.
+choosing the name. The finite extension lemma supplies it. Each required
+bit now reads the prescribed value. For a lower rank extension first
+join it with the higher diagram on the old names by Section~6.
 
 \newpage
 \section{Turning an accepting diagram into a trace}
@@ -563,11 +593,12 @@ its prescribed code or bit in the eventual valuation.
 \lead{Compatibility.} Compare two rows for the same head on $S,T$.
 Lift both keys to rank $n$ on $S\cup T$. Equal lifted keys give
 equal answers. Different lifted keys must have different input tables
-at one position, now at rank $n-1$. They differ at an extension by
-the corresponding formal tuple. Join that extension with the rank
+at one position, now at rank $n-1$. Section~6 supplies an extension
+by the canonical binders where they differ. Join it with the rank
 $n$ diagram on $S\cup T$. Realize the resulting tuple by successive
 fresh names using Section~10, since $| (S\cup T)\setminus
-\{z\}|+m\le 2s+m$. Both lists test that tuple. Each reads the common
+\{z\}|+m\le 2s+m$. Map the canonical binders to those names in order.
+Both lists test that tuple. Each reads the common
 extension restricted to its own rank and names. By the lift formula
 and injectivity of output inclusion their answers differ, as required.
 
@@ -583,9 +614,9 @@ so $s$ suffices even though different tests may use different names.
 This would give an accepting trace. By Sections~2 and 8, finite
 infeasibility would therefore imply a $\beta\eta$ refutation.
 \textbf{This final implication has not been checked in Lean.} The
-outstanding formal steps are the diagram construction and its laws,
-the syntax arguments, the application of the colouring lemma to
-diagrams and the production of compatible rows and their traces.
+outstanding formal steps are the syntax arguments, the application
+of the colouring lemma to diagrams and the production of compatible
+rows and their traces.
 
 {\small\begin{thebibliography}{9}
 \simpsonref

@@ -9,8 +9,9 @@ under type substitution lies inside βη.
 
 **Status.** Lean proves `AtomCase` in all contexts. We have a
 [candidate proof of `FixedReflection`](paper/finite-traces.pdf),
-the last step for the unrestricted claim. Sections 4–11 are provisional.
-The full proof is still open in Lean.
+the last step for the unrestricted claim. Lean now checks the finite
+diagrams in sections 4–6. The syntax proof and the construction of
+traces from diagrams remain provisional.
 [Gabriel Scherer's Corollary 6](https://arxiv.org/pdf/1610.01213v3)
 would imply it. Our [audit](paper/separation-audit.pdf) challenges two
 steps of the published argument. Neither example refutes the conclusion.
@@ -34,9 +35,13 @@ finite model exactly when it has a compatible [trace](formal/P15/Traces.lean).
 The proof [builds a single model](formal/P15/Realization.lean) even
 when calls repeat and nest. The [exact remaining implication](formal/P15/TraceCriterion.lean)
 asks whether βη can refute the path whenever no trace exists.
+
+The new [diagram construction](formal/P15/KeyTower.lean) assigns
+one bit to each possible Boolean call at a given depth. Lean proves
+that [several diagrams fit together](formal/P15/Amalgamation.lean)
+exactly when they agree on their overlaps, even at different depths.
 Lean also checks [how to add a fresh name](formal/P15/Colours.lean)
-with a prescribed colour on every subset containing it. Applying this
-construction to the paper's diagrams remains open in Lean.
+with prescribed colours. We still need to connect these two constructions.
 
 [`FixedReflection`](formal/P15/Fixed.lean)
 asks for finite completeness when each atom in the context or result
