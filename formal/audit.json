@@ -273,6 +273,346 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.Bits": [],
+ "P15.Diagrams.Block": [],
+ "P15.Diagrams.Calls": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Carries": [],
+ "P15.Diagrams.Data": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Diagram": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Face": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Face.Agree": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Face.Compatible": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Face.Project": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Face.agree_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Face.extension": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Face.glue": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Face.inc": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Face.restrict_glue": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Face.shared": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Family": [],
+ "P15.Diagrams.Family.add": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Family.commute": [],
+ "P15.Diagrams.Family.const": [],
+ "P15.Diagrams.Family.fresh": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Family.pair": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Family.tables": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Hits": [],
+ "P15.Diagrams.Keeps": [],
+ "P15.Diagrams.Key": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Least": [],
+ "P15.Diagrams.Least.map": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Link": [],
+ "P15.Diagrams.Link.add": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Link.attach": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Link.calls": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Link.empty": [],
+ "P15.Diagrams.Link.fresh": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Link.id": [],
+ "P15.Diagrams.Link.new_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Link.pair": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Link.seq": [],
+ "P15.Diagrams.Link.tables": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Map": [],
+ "P15.Diagrams.Map.add": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Map.ext": [
+  "Quot.sound"
+ ],
+ "P15.Diagrams.Map.id": [],
+ "P15.Diagrams.Map.seq": [],
+ "P15.Diagrams.New": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Shared": [],
+ "P15.Diagrams.Square": [],
+ "P15.Diagrams.Square.add": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Tower": [],
+ "P15.Diagrams.Tower.climb": [],
+ "P15.Diagrams.Tower.climb_succ": [],
+ "P15.Diagrams.Tower.compose": [],
+ "P15.Diagrams.Tower.mixed": [
+  "propext"
+ ],
+ "P15.Diagrams.Tower.ordered": [],
+ "P15.Diagrams.Tower.self": [],
+ "P15.Diagrams.Tower.up": [],
+ "P15.Diagrams.Tower.up_inj": [],
+ "P15.Diagrams.Tower.up_self": [],
+ "P15.Diagrams.Tower.up_seq": [],
+ "P15.Diagrams.Typed": [],
+ "P15.Diagrams.World": [],
+ "P15.Diagrams.World.add": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.attach": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.attach_natural": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.attach_new": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.attach_old": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.avoid": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.bottom": [],
+ "P15.Diagrams.callList": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.calls": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.carry_meet": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.cube": [],
+ "P15.Diagrams.cubeMap": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.extend_bits": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.free": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.headMap": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.heads": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.inputMap": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.inputs": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.join_bits": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.keep_meet": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.keyTower": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.keys": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.last": [
+  "propext"
+ ],
+ "P15.Diagrams.least": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.left": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.lift": [],
+ "P15.Diagrams.lift_inj": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.lift_shared": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.meet": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.meet_square": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.named": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.newDec": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.new_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.old": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.old_square": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.onTag": [],
+ "P15.Diagrams.oneName": [
+  "propext"
+ ],
+ "P15.Diagrams.outputMap": [
+  "propext"
+ ],
+ "P15.Diagrams.outputs": [
+  "propext"
+ ],
+ "P15.Diagrams.part": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.present_or_new": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.push": [],
+ "P15.Diagrams.push_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.recover": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.right": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.search": [],
+ "P15.Diagrams.skip": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.step": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.table": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.tableMap": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.tableTower": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.tag_inj": [],
+ "P15.Diagrams.tag_shared": [],
+ "P15.Diagrams.without": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Drop": [],
  "P15.Env": [],
  "P15.Env.nil": [],

@@ -504,3 +504,37 @@ example (d : Listing T) (c : Listing C) (a : T) (f : (Fin 0 → Bool) → C) :
   obtain ⟨v,w,_,b⟩ := Colours.extend d c (Nat.le_refl 0) (fun i => i.elim0)
     (fun i => i.elim0) a f
   exact ⟨v,w,b⟩
+
+namespace DiagramExample
+open P15.Diagrams
+
+-- A Boolean variable p and a test h on Booleans. Rank zero can
+-- ask p. Rank one can also ask h(false) and h(true).
+def W : World := ⟨Bool,Coordinates.bool,fun b => if b then .arr two two else two⟩
+def p : Key 0 W := ⟨two,⟨false,rfl⟩,()⟩
+def test (b : Bool) : Key 1 W := ⟨.arr two two,⟨true,rfl⟩,b,()⟩
+def high : Face 2 W :=
+  ⟨1,by decide,W,Map.id W,fun k => @decide _ (((keys 1 two).list W).eq k (test true))⟩
+def low (b : Bool) : Face 2 W := ⟨0,by decide,W,Map.id W,fun _ => b⟩
+def result := Face.glue [high,low false]
+
+#guard result (high.inc (test true))
+#guard !result (high.inc (test false))
+#guard !result ((low false).inc p)
+
+-- Requiring true at p would contradict the high face.
+example : ¬ Face.Compatible [high,low true] := by
+  intro h
+  have eq := (Face.agree_iff high (low true)).mp
+    (h high (by simp) (low true) (by simp)) ((step 0 two).app W p) p rfl
+  cases eq
+
+#check Diagrams.step
+#check Diagrams.attach_natural
+#check Diagrams.Link.attach
+#check Diagrams.lift_shared
+#check Diagrams.Tower.mixed
+#check Diagrams.Face.extension
+#check Diagrams.least
+#check Diagrams.Least.map
+end DiagramExample
