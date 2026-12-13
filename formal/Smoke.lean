@@ -190,3 +190,22 @@ def checkPair (x y : Tm baseCtx queryType) (v : Tm baseCtx two) : Bool :=
 #check pair_complete
 #check pair_maximum
 #check comparePair
+
+-- The two-point test misses the difference for four queries.
+-- At three points evaluate the specific witness, avoiding enumeration of
+-- the 2^27 possible observer functions.
+def winner (n : Nat) : Bool :=
+  let v := Many.pack (Many.model n) n (Many.code n)
+  let g := Many.env (Many.model_ground n) v
+  Sum.elim (fun _ => true) (fun _ => false) (((Many.test n).inst (Many.model n)).eval g)
+
+#guard (Many.edges 3).length == 3
+#guard testModel bits_ground (Many.test 3) no
+#guard winner 3
+#guard winner 4
+
+#check Many.bitsMissThree
+#check Many.detects_iff
+#check Many.witness
+#check Many.distinct
+#check Many.unbounded

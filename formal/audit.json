@@ -378,6 +378,134 @@
  "P15.Listing.unit": [
   "propext"
  ],
+ "P15.Many.Vec": [],
+ "P15.Many.bitsMissThree": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.changeAt": [
+  "propext"
+ ],
+ "P15.Many.code": [
+  "propext"
+ ],
+ "P15.Many.code_index": [
+  "propext"
+ ],
+ "P15.Many.code_inj": [
+  "propext"
+ ],
+ "P15.Many.context": [],
+ "P15.Many.coord": [
+  "propext"
+ ],
+ "P15.Many.detects": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.detects_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.distinct": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.drop_one": [
+  "propext"
+ ],
+ "P15.Many.edge_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.edges": [],
+ "P15.Many.env": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.eval_change": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.eval_coord": [
+  "propext"
+ ],
+ "P15.Many.eval_reject": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.eval_test": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.eval_tuple": [
+  "propext"
+ ],
+ "P15.Many.get": [
+  "propext"
+ ],
+ "P15.Many.get_pack": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.index": [
+  "propext"
+ ],
+ "P15.Many.index_code": [
+  "propext"
+ ],
+ "P15.Many.length_bound": [
+  "propext"
+ ],
+ "P15.Many.mark": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.mark_success": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.model": [],
+ "P15.Many.model_ground": [],
+ "P15.Many.pack": [
+  "propext"
+ ],
+ "P15.Many.pack_get": [
+  "propext"
+ ],
+ "P15.Many.power": [],
+ "P15.Many.reject": [
+  "propext"
+ ],
+ "P15.Many.replaceAt": [
+  "propext"
+ ],
+ "P15.Many.size": [],
+ "P15.Many.success": [
+  "propext"
+ ],
+ "P15.Many.success.injective": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.test": [
+  "propext"
+ ],
+ "P15.Many.too_small": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.tuple": [
+  "propext"
+ ],
+ "P15.Many.unbounded": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Many.witness": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Maximal": [],
  "P15.Maximum": [],
  "P15.Maximum.maximal": [],
