@@ -1,5 +1,5 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Clean build passed for 32 modules
+Clean build passed for 36 modules
 P15.Probes.table_maximum {R : Rel} (h : Candidate R) (Γ : Cx) (As : List Ty) (s t : Probes.Table As)
   (e : R (Probes.programAt Γ As s) (Probes.programAt Γ As t)) :
   BetaEta (Probes.programAt Γ As s) (Probes.programAt Γ As t)
@@ -42,14 +42,18 @@ P15.Focused.local_failure :
               Contextual (Probes.program Probes.special) (Probes.program Probes.blank)
 P15.Boundary.distinct : ¬BetaEta thrice once
 P15.Examples.lostInNeutralModel : BetaEta yes no
-Exact dependency sets passed for 522 declarations
-  262  none
+P15.maximum_iff_split : Maximum BetaEta ↔ AtomCase ∧ SignedReflection
+P15.Transfer.maximum_iff_fixed : Maximum BetaEta ↔ AtomCase ∧ FixedReflection
+P15.Transfer.uniform_maximum : Maximum Uniform
+P15.Transfer.fixed_iff {Γ : Cx} {A : Ty} {w : Marks} (h : Marked w Γ A) {s t : Tm Γ A} : FixedTests w s t ↔ FiniteEq s t
+Exact dependency sets passed for 570 declarations
+  285  none
   3  Classical.choice, Quot.sound, propext
   15  Quot.sound
-  171  Quot.sound, propext
-  71  propext
+  189  Quot.sound, propext
+  78  propext
 Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
-Module kernel replay passed for 32 modules
+Module kernel replay passed for 36 modules
 Fresh kernel replay passed including imports
-Formal input SHA-256 9ae6bbbbdb09d6d1d33724ba4541625ef08f0881cda649028516a268af48ad18
+Formal input SHA-256 8e3abaab2d0e4af04809a89903cf523bd896972f5e94ee5edf3a660ec599e41e
 PASS

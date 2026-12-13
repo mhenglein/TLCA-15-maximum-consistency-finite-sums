@@ -4,6 +4,7 @@
  "P15.Assignment": [],
  "P15.AtBits": [],
  "P15.AtMasks": [],
+ "P15.AtomCase": [],
  "P15.Atoms": [],
  "P15.Basic": [
   "propext"
@@ -336,6 +337,8 @@
   "propext"
  ],
  "P15.JointReflection": [],
+ "P15.Knows": [],
+ "P15.Knows.weaken": [],
  "P15.Listing": [],
  "P15.Listing.Table": [],
  "P15.Listing.allDec": [],
@@ -348,6 +351,7 @@
  "P15.Listing.funEq": [
   "Quot.sound"
  ],
+ "P15.Listing.pointOrEmpty": [],
  "P15.Listing.prod": [
   "Quot.sound",
   "propext"
@@ -593,6 +597,8 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.SignedInterface": [],
+ "P15.SignedReflection": [],
  "P15.Small": [],
  "P15.Small.arr": [
   "Quot.sound",
@@ -802,6 +808,100 @@
   "propext"
  ],
  "P15.Total": [],
+ "P15.Transfer.FixedReflection": [],
+ "P15.Transfer.FixedTests": [],
+ "P15.Transfer.Lift": [],
+ "P15.Transfer.Marked": [],
+ "P15.Transfer.Marks": [],
+ "P15.Transfer.Relations": [],
+ "P15.Transfer.Section": [],
+ "P15.Transfer.Together": [
+  "propext"
+ ],
+ "P15.Transfer.Together.push": [
+  "propext"
+ ],
+ "P15.Transfer.Uniform": [],
+ "P15.Transfer.UniformSigned": [],
+ "P15.Transfer.V": [],
+ "P15.Transfer.agreeLift": [],
+ "P15.Transfer.agreeRel": [],
+ "P15.Transfer.embed": [
+  "propext"
+ ],
+ "P15.Transfer.expand": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Transfer.expandGround": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Transfer.family": [],
+ "P15.Transfer.familyGround": [],
+ "P15.Transfer.fixed_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Transfer.forced": [
+  "propext"
+ ],
+ "P15.Transfer.fundamental": [
+  "propext"
+ ],
+ "P15.Transfer.graph": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Transfer.graphLift": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Transfer.liftType": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Transfer.link": [
+  "propext"
+ ],
+ "P15.Transfer.markable": [
+  "propext"
+ ],
+ "P15.Transfer.maximum_iff_fixed": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Transfer.maximum_iff_support": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Transfer.pack": [],
+ "P15.Transfer.packGround": [],
+ "P15.Transfer.promote": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Transfer.resize": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Transfer.size": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Transfer.spare": [],
+ "P15.Transfer.transfer": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Transfer.uniform_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Transfer.uniform_maximum": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Ty": [],
  "P15.Ty.Val": [],
  "P15.Ty.ground": [],
@@ -972,6 +1072,10 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.finite_cases": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.finite_contextual": [
   "Quot.sound",
   "propext"
@@ -1104,6 +1208,10 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.maximum_iff_split": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.maximum_of_contextual": [],
  "P15.moveCaseArg": [
   "Quot.sound",
@@ -1165,11 +1273,19 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.signed_cases": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.sound": [
   "Quot.sound",
   "propext"
  ],
  "P15.splitCongr": [],
+ "P15.split_many": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.sum_cases": [
   "Quot.sound",
   "propext"

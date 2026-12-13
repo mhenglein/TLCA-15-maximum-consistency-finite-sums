@@ -6,8 +6,7 @@ Let E denote strong βη, F equality in all closed-type finite models, C
 contextual equivalence, and G βη after every ground type substitution.
 Types include 0, 1, +, ×, → and atoms. Equality is on open judgments.
 A candidate is consistent, closed under all simultaneous type substitutions
-and a typed congruence containing β. Consistency means that some equation
-fails, expressed as the negation of totality.
+and a typed congruence containing β. Consistency is the negation of totality.
 
 Lean proves that E is a candidate, E ⊆ F, C = F = G extensionally, and F is
 greatest among candidates. Consequently the following claims are equivalent.
@@ -59,6 +58,22 @@ C = E in Corollary 6. Two issues affect the route through Theorems 11–13.
   types and background assumptions. It proves βη equality or constructs
   a separator using only 0 and 1 for atoms. It covers the two trees above.
 
+## A stronger reduction
+
+The [support reduction](paper/support-reduction.md) proves the exact statement
+
+```text
+Maximum BetaEta ↔ AtomCase ∧ FixedReflection.
+```
+
+`AtomCase` would allow the removal of separate hypotheses X and X → 0
+from two proofs of the same equation. `FixedReflection` would settle
+contexts where every atom in the context or result has a term or a
+refutation. In those contexts only the single common size of inhabited
+atoms needs to vary. The other atoms in the interface stay empty. The
+size reduction is unconditional. The two conjuncts remain unproved in
+general.
+
 ## Remaining work
 
 General queries can contain nonconstant functions that refer to other
@@ -66,6 +81,10 @@ observations or to the same observer. Their possible responses need a
 joint realization theorem or an equational rule for discarding infeasible
 paths. The current paired-test construction uses a fresh observer and
 two fixed arguments at each step. It does not supply this generalization.
+
+The [mathematical proof](paper/maximum.md), [direct rule comparison](paper/separation-audit.md),
+[constructive proofs](paper/constructive.md) and [review](reviews/2026-12-13.md)
+give the scope of the results.
 
 The source search is bounded. See the [search record](sources/README.md).
 The later categorical notes repeat the finite completeness result.

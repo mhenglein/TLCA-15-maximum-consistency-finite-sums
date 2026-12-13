@@ -1,8 +1,10 @@
 # Sources and search record
 
-Read on 13 December 2026. Local reference copies are excluded from Git.
+Read on 13 December 2026. Third-party PDFs are excluded from Git.
 [SHA-256 digests](SHA256SUMS) identify the exact bytes read.
-Run `shasum -a 256 -c SHA256SUMS` from this directory.
+With the six PDFs saved locally under the listed names, run
+`shasum -a 256 -c SHA256SUMS` from this directory. They are unnecessary
+for the Lean checks.
 
 1. Alex Simpson, [TLCA Problem 15](https://tlca.di.unito.it/opltlca/opltlcasu22.html),
    posed in 1995. [Print version](https://tlca.di.unito.it/opltlca/problem15.pdf)

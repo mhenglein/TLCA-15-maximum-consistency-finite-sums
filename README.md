@@ -9,8 +9,14 @@ requires one implication.
 [Gabriel Scherer, POPL 2017, Corollary 6](https://arxiv.org/pdf/1610.01213v3)
 states the needed implication. If accepted, it settles the **maximum**
 question even for congruences that omit η. I found a problem in the argument
-through saturated forms. The examples below concern that proof. Neither
+through saturated forms. The [audit](paper/separation-audit.md) gives two examples. Neither
 example refutes the conclusion of Corollary 6 or Simpson’s conjecture.
+
+[Mathematical proof](paper/maximum.md) ·
+[Audit of Theorems 11–13](paper/separation-audit.md) ·
+[Constructive algorithms](paper/constructive.md) ·
+[Reduction by support](paper/support-reduction.md) ·
+[Reviews and trust boundary](reviews/2026-12-13.md)
 
 ## A test you can do by hand
 
@@ -27,6 +33,7 @@ of the same type. See [the checked example](formal/P15/Examples.lean).
 | Candidate equations survive closing tests. The candidate needs no η rules. | [Bridge](formal/P15/Bridge.lean), [canonicity](formal/P15/Canonicity.lean), [maximum](formal/P15/Maximum.lean) |
 | Finite equality is greatest. Maximum and maximality of βη are equivalent here. | [Separation](formal/P15/Separation.lean), [characterization](formal/P15/Characterization.lean) |
 | Ground types are complete. The exact remaining step is `JointReflection`. | [Ground](formal/P15/Ground.lean) |
+| One common nonempty size per model suffices. The remaining implication splits into two statements. | [Splitting](formal/P15/Split.lean), [transfer](formal/P15/Transfer.lean), [common size](formal/P15/Uniform.lean), [fixed signs](formal/P15/Fixed.lean) |
 | Context consistency admits a constructive finite witness, allowing empty atoms. | [Support](formal/P15/Support.lean) |
 | A finite search returns a βη proof or an explicit β separator for an open fragment, including covered negations. | [Scope](formal/P15/TwoPoint.lean), [search](formal/P15/Algorithm.lean), [boundary](formal/P15/Boundary.lean) |
 | Two distinct decision trees have βη-equal ordinary terms. The link to the published focusing rules needs a mathematical reading. | [Terms](formal/P15/Probes.lean), [focused fragment](formal/P15/Focused.lean), [erasure](formal/P15/Exchange.lean), [names and selector](formal/P15/Labels.lean) |
@@ -38,6 +45,13 @@ It quantifies over every open judgment. [The Lean equivalence](formal/P15/Ground
 proves this is necessary and sufficient. There is no unconditional Lean
 theorem `Maximum BetaEta` in this project.
 
+[The final reduction](formal/P15/Fixed.lean) separates two issues. Can
+one discharge the two assumptions X and X → 0 when both separately give
+the same equation? When all relevant atoms already have one of those
+witnesses, does agreement for one varying common size of the inhabited
+atoms suffice for βη? The reduction proves both are necessary and
+together sufficient.
+
 ## Reproduce
 
 With Python 3.9+ and elan providing the [pinned Lean 4.33.1](formal/lean-toolchain),
@@ -48,7 +62,7 @@ python3 -B scripts/check.py
 ```
 
 The checker copies the standalone sources into a new local directory,
-builds without external Lean packages, runs [18 executable checks](formal/Smoke.lean),
+builds without external Lean packages, runs [21 executable checks](formal/Smoke.lean),
 compares [exact axiom sets](formal/audit.json) and runs `leanchecker` twice,
 including `--fresh`. See [the recorded result](results/verification.txt).
 This uses Lean’s own kernel. No third-party proof checker is involved.

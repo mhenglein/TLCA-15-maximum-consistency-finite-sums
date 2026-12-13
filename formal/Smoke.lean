@@ -79,3 +79,36 @@ def tableCheck (Γ : Cx) (s t : Probes.Table4) : Bool :=
 #check Focused.local_failure
 #check Boundary.distinct
 #check Examples.lostInNeutralModel
+
+open Transfer
+
+def signsXY : Marks := fun i => i == 0
+theorem signsOK : Marked signsXY [X, neg Y] two := by
+  intro i e
+  simp [Support.names,X,Y,neg] at e
+  rcases e with rfl | rfl
+  · exact ⟨.var .vz⟩
+  · exact ⟨.var (.vs .vz)⟩
+
+example (s t : Tm [X,neg Y] two) : FixedTests signsXY s t ↔ FiniteEq s t :=
+  fixed_iff signsOK
+
+def mixedSize : Assignment := fun i => if i == 0 then two else if i == 1 then .zero else three
+theorem mixedGround : GroundMap mixedSize := by
+  intro i
+  unfold mixedSize
+  split
+  · exact bits_ground 0
+  · split
+    · trivial
+    · exact triple_ground 0
+
+def larger := expand mixedSize mixedGround [0,1,2]
+#guard larger 0 == larger 2
+#guard larger 1 == .zero
+#guard !testModel (expandGround mixedGround [0,1,2]) thrice once
+
+#check maximum_iff_split
+#check maximum_iff_fixed
+#check uniform_maximum
+#check fixed_iff
