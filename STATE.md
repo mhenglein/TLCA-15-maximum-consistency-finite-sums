@@ -2,9 +2,11 @@
 
 ## Publication tasks
 
-- [ ] Publish all four current working papers as editable LaTeX and matching
-  PDFs in `paper/` on public `main`. Build from clean sources, inspect the
-  rendered pages, and verify the remote files and direct README links.
+- [x] Published the four [working papers](README.md#working-papers) on public
+  `main` at [5efb6ca](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/5efb6caedcbeb0420398d85f4dbead65e4d0c1dd).
+  A clean archive reproduced all four PDFs byte for byte. All 17 pages
+  were inspected. The remote tree matched the commit and anonymous downloads
+  matched the README, source files, style, build script and PDFs.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
