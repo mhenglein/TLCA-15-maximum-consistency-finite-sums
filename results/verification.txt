@@ -1,5 +1,5 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Clean build passed for 81 modules
+Clean build passed for 91 modules
 P15.Probes.reachable_iff {As : List Ty} (Γ : Cx) (r : Row As) :
   Reachable Γ r ↔ ∀ (a : Tm (r.need Ty.one :: Γ) Ty.zero), False
 P15.Probes.table_iff_rows (Γ : Cx) (As : List Ty) (s t : Table As) :
@@ -168,14 +168,51 @@ P15.Colours.same_colour {T C : Type} {k n m : Nat} (d : Listing T) (c : Listing 
   Colours.colour d c v xs p = Colours.colour d c v ys q
 P15.Colours.unique {T C : Type} {k : Nat} {s : Colours.Vertex k T C → Prop} {v w : Colours.Vertex k T C} (d : Listing T)
   (c : Listing C) (a : Colours.Controls s v) (b : Colours.Controls s w) : v = w
-Exact dependency sets passed for 1245 declarations
-  476  none
+P15.Diagrams.step (n : Nat) (b : Ty) : Link (keys n b) (keys (n + 1) b)
+P15.Diagrams.attach_natural {S T : World} (F : Diagrams.Family) (f : Map S T) (X : Diagrams.Block) (v : Bits F T)
+  (w : Bits (F.fresh X) T) : attach F T X v w ∘ F.up (f.add X) = attach F S X (v ∘ F.up f) (w ∘ (F.fresh X).up f)
+P15.Diagrams.Link.attach {F G : Diagrams.Family} (p : Link F G) (S : World) (X : Diagrams.Block) (v : Bits G S)
+  (w : Bits (G.fresh X) S) : attach G S X v w ∘ p.app (S.add X) = attach F S X (v ∘ p.app S) (w ∘ (p.fresh X).app S)
+P15.Diagrams.lift_shared {I L R U A B C D : Type} (i : Listing I) (l : Listing L) (r : Listing R) (u : Listing U)
+  {a : I → L} {b : I → R} {c : L → U} {d : R → U} {x : A → B} {y : A → C} {z : B → D} {w : C → D}
+  (ia : Function.Injective a) (ib : Function.Injective b) (ic : Function.Injective c) (id : Function.Injective d)
+  (ix : Function.Injective x) (iy : Function.Injective y) (iz : Function.Injective z) (iw : Function.Injective w)
+  (p : Shared a b c d) (q : Shared x y z w) : Shared (lift a x) (lift b y) (lift c z) (lift d w)
+P15.Diagrams.Tower.mixed (P : Tower) {r s n : Nat} {I L R U : World} {a : Map I L} {b : Map I R} {c : Map L U}
+  {d : Map R U} (h : r ≤ n) (k : s ≤ n) (sq : Square a b c d) : Shared (P.up ⋯ a) (P.up ⋯ b) (P.up h c) (P.up k d)
+P15.Diagrams.Face.extension {U : World} {n : Nat} (fs : List (Face n U)) :
+  Face.Compatible fs ↔ ∃ d, ∀ (f : Face n U), f ∈ fs → Face.Project d f
+P15.Diagrams.least (F : Diagrams.Family) (S : World) (xs : List S.Name) (x : F.Obj S) : ∃ T f, Least F xs x f
+P15.Diagrams.Least.map {I U S : World} {F G : Diagrams.Family} {xs : List S.Name} {x : F.Obj S} {f : Map I S}
+  (h : Least F xs x f) (p : Link F G) (g : Map S U) : Least G (List.map g.act xs) (p.app U (F.up g x)) (f.seq g)
+P15.Diagrams.Least.unique {S T U : World} {F : Diagrams.Family} {xs : List U.Name} {x : F.Obj U} {f : Map S U}
+  {g : Map T U} (p : Least F xs x f) (q : Least F xs x g) (z : U.Name) : Hits f z ↔ Hits g z
+P15.Diagrams.separate (K : Ty → Diagrams.Family) (S : World) (A : Ty) (d : Bits (K two) S) (x y : (table K A).Obj S)
+  (h : x ≠ y) : ∃ e, e ∘ (K two).up (Diagrams.embed S A) = d ∧ Diagrams.probe K S A x e ≠ Diagrams.probe K S A y e
+P15.Diagrams.probe_map {S T : World} (K : Ty → Diagrams.Family) (f : Map S T) (A : Ty) (x : (table K A).Obj S)
+  (e : Bits (K two) (finish T A)) :
+  Diagrams.probe K T A ((table K A).up f x) e =
+    (outputs K (endType A)).up (over f A) (Diagrams.probe K S A x (e ∘ (K two).up (over f A)))
+P15.Diagrams.probe_link {K J : Ty → Diagrams.Family} (p : (a : Ty) → Link (K a) (J a)) (S : World) (A : Ty)
+  (x : (table K A).Obj S) (e : Bits (J two) (finish S A)) :
+  Diagrams.probe J S A ((tableMap p A).app S x) e =
+    (outputMap p (endType A)).app (finish S A) (Diagrams.probe K S A x (e ∘ (p two).app (finish S A)))
+P15.Diagrams.tabulate (K : Ty → Diagrams.Family) (S : World) (A : Ty) (d : Bits (K two) S)
+  (g : (e : Bits (K two) (finish S A)) → e ∘ (K two).up (Diagrams.embed S A) = d → Final K S A) :
+  ∃ x, ∀ (e : Bits (K two) (finish S A)) (h : e ∘ (K two).up (Diagrams.embed S A) = d), Diagrams.probe K S A x e = g e h
+P15.Diagrams.probe_ext (K : Ty → Diagrams.Family) (S : World) (A : Ty) (d : Bits (K two) S) (x y : (table K A).Obj S)
+  (h :
+    ∀ (e : Bits (K two) (finish S A)),
+      e ∘ (K two).up (Diagrams.embed S A) = d → Diagrams.probe K S A x e = Diagrams.probe K S A y e) :
+  x = y
+Exact dependency sets passed for 1374 declarations
+  515  none
   3  Classical.choice, Quot.sound, propext
-  22  Quot.sound
-  586  Quot.sound, propext
-  158  propext
+  24  Quot.sound
+  668  Quot.sound, propext
+  164  propext
 Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
-Module kernel replay passed for 81 modules
+Module kernel replay passed for 91 modules
 Fresh kernel replay passed including imports
-Formal input SHA-256 0d0689ce22f675a3b7e847aacd398e06773a84684962afb54dbfa2d08d1dec81
+Formal input SHA-256 5246ea675d8d3a776f41b88d78e7f84c9166589d7848b25aec17c699b28f90c3
 PASS
