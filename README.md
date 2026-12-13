@@ -1,22 +1,33 @@
 # TLCA 15 · Maximum consistency with finite sums
 
 [Read the main paper](paper/maximum.pdf) · [LaTeX](paper/maximum.tex) ·
-[Lean proof](formal/P15/Solution.lean) · [Reproduce](#reproduce)
+[Lean proof](formal/P15/Simpson.lean) · [Reproduce](#reproduce)
 
 **Yes.** [Alex Simpson’s Problem 15](https://tlca.di.unito.it/opltlca/opltlcasu22.html)
-asks whether βη is the greatest consistent typed congruence containing β
-and closed under type substitution. Lean proves this for strong βη with
-open terms, arbitrary type order, products, sums, 0 and 1. The competing
-congruence need not contain η. This also gives maximality among extensions
-of βη.
+asks whether equality in all bicartesian closed categories is the greatest
+consistent typed congruence containing β and closed under type substitution.
+**[Lean proves this end to end](formal/P15/Simpson.lean)** for open terms,
+arbitrary type order, products, sums, 0 and 1. The competing congruence
+need not contain η. Maximality among extensions follows.
+
+**What changed.** `P15.identification` proves that Simpson’s categorical
+equality is exactly strong βη. `P15.simpson` transfers the previously
+checked syntactic maximum to that equality. Each category that is not a
+preorder already gives the same equations. This includes
+[all finite sets and functions](formal/P15/FiniteSets.lean).
+For each unequal pair, one ground type substitution separates it in
+every such category.
 
 **Prior work.** [Gabriel Scherer’s Corollary 6](https://arxiv.org/pdf/1610.01213v3)
 states the contextual equivalence result that suffices for maximum.
-Our [audit](paper/separation-audit.pdf) questions two steps in that
-argument. Neither example refutes the conclusion. We give a different
-proof without assuming that corollary. We make no claim of priority.
+Simpson also proposed the single-category formulation.
+[Tabatabai’s Corollary 7.2.14](https://arxiv.org/pdf/2408.09488v2#page=97)
+derives it from finite completeness.
+Our [audit](paper/separation-audit.pdf) questions two steps in Scherer’s
+argument. Neither example refutes the conclusion. Our proof uses
+neither corollary. We make no claim of priority.
 
-**What changed.** The proof now covers the unrestricted problem.
+## How the proof works
 
 - [`Tracking.atomCase`](formal/P15/Discharge.lean) removes the two
   extra assumptions X and X → 0 from proofs of the same equation.
@@ -31,9 +42,14 @@ proof without assuming that corollary. We make no claim of priority.
 - [`Searching.separator`](formal/P15/Searching.lean) takes a proof of
   inequivalence and computes the substitution and closing context.
   The tests find separating examples at sizes 0, 1, 2 and 3.
+- [Categorical soundness](formal/P15/CatSound.lean) and
+  [type substitution](formal/P15/Reindex.lean) make the equations of each
+  category a candidate whenever some parallel arrows differ. The
+  syntactic maximum then gives the reverse inclusion.
 
-**Scope.** Lean checks the syntactic theorem. The main paper identifies
-this equality with validity in all bicartesian closed categories.
+**Scope.** The main theorem has no open Lean premise. The categorical
+proof uses [chosen universal properties](formal/P15/Bicartesian.lean)
+and allows separate universe levels for objects and arrows.
 The general disjunction lives in `Prop`. The executable separator
 requires evidence of inequivalence. Paper 3 gives decision procedures
 for restricted inputs. The [proof guide](STATE.md)

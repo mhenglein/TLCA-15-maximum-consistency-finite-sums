@@ -25,3 +25,11 @@ It may not assume that the candidate contains eta or commuting conversions.
    the fully formalized results and the results using published proofs.
 4. Check exact axioms, replay from a fresh build, review the wording,
    quantifiers and proofs independently. Publish checked sources and papers in the project repository.
+5. Interpret open terms as arrows in arbitrary bicartesian closed
+   categories. Prove that each non-preorder gives a candidate. Use the
+   syntactic maximum and soundness to identify the two theories.
+
+The [categorical theorem](../formal/P15/Simpson.lean) proves the
+requested maximum. The [finite-set instance](../formal/P15/FiniteSets.lean)
+also checks Simpson’s finite-set formulation. The [main paper](../paper/maximum.pdf)
+describes the argument and its dependencies.

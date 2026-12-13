@@ -30,7 +30,8 @@ for the Lean checks.
    is in `scherer-talk.pdf`.
 5. Amirhossein Akbar Tabatabai, [An introduction to categorical proof theory](https://arxiv.org/pdf/2408.09488v2#page=95),
    24 March 2025 version in `tabatabai-v2.pdf`. Theorem 7.2.9 credits Scherer
-   with finite completeness. The extension to non-preorders credits Simpson.
+   with finite completeness. Corollary 7.2.14 extends the result to
+   non-preorders via Lemma 7.2.13. The text credits the idea to Simpson.
    Theorem 7.2.9 is invoked without a separate proof of finite completeness.
 6. [FrontierFormal](https://github.com/Linyxus/frontier-formal/tree/2b5b0640169b996ace7b726dc29dade9119e418f/tasks/lean4/sums-finite-completeness),
    revision `2b5b0640169b996ace7b726dc29dade9119e418f`. Its
@@ -60,8 +61,10 @@ pp. 3–5, use selected binary coordinates to distinguish small sets of
 vertices. The finite construction in sections 9–10 of paper 5
 uses this idea with colours on subsets, typed names and a rule for
 choosing which name determines the colour. Lean checks the fresh name
-lemma. Its application to diagrams remains provisional. We consulted the
-linked text online. It is outside the six local PDF digests.
+lemma and its [application to diagrams](../formal/P15/Solution.lean).
+Section 11 of paper 5 keeps an earlier proposal to assemble rows at
+several ranks. Only that alternative remains provisional. We consulted
+the linked text online. It is outside the six local PDF digests.
 
 ## Scope of the checks
 

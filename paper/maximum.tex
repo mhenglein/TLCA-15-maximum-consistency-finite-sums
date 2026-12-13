@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage{tlca15}
-\renewcommand{\ProofRef}{52e63bc05066d983999c24f7cad0c8c1581df54d}
+\renewcommand{\ProofRef}{7cd75a558134ffa320f2c9a511452a3f924adc26}
 
 \begin{document}
 \workingpaper{01}{The maximum question}{Which maximum follows from separation?}
@@ -12,8 +12,9 @@ they are $\beta\eta$-equal or a ground type substitution and one
 closing context give opposite Boolean tags by $\beta$ alone.
 The proof covers open terms, the empty type and arbitrary order.
 We explain why Scherer's Corollary~6 suffices and give an independent
-proof of the implication needed here. Lean checks the full syntactic
-result. We identify the categorical equality on paper.
+proof of the implication needed here. Lean checks the maximum for
+equality in all bicartesian closed categories. One ground substitution
+separates an unequal pair in every such category that is not a preorder.
 \end{summary}
 
 \section{Simpson's question}
@@ -81,7 +82,14 @@ This also gives exchange, contraction and renaming. See
 \section{The categorical interpretation}
 
 Simpson defines equality by all interpretations in bicartesian closed
-categories. We use the presentation in Figure~2 of Scherer \cite{scherer}.
+categories. Write $E_{\mathcal D}$ for equality under every assignment
+$V$ of atoms to objects of one such category $\mathcal D$. Write
+$E_{\mathrm{cat}}$ for validity in every $\mathcal D$. We shall prove
+$E_{\mathrm{cat}}=E$ in Lean after Theorem~\ref{maximum:solution}.
+The argument uses that theorem only in the direction from validity
+to syntax.
+
+We use the presentation in Figure~2 of Scherer \cite{scherer}.
 Besides the function and product $\eta$ rules and uniqueness at $1$,
 it includes the following strong equations:
 \[
@@ -101,22 +109,72 @@ check the two injections and substitute the actual scrutinee. Empty
 $\eta$ gives the second law by taking constant bodies. Conversely, the
 second law gives empty $\eta$.
 
-\begin{proposition}[Soundness]
-The displayed strong equations are sound in every bicartesian closed
-category.
+\begin{proposition}[Soundness]\label{maximum:sound}
+For every bicartesian closed category $\mathcal D$ we have
+$E\subseteq E_{\mathcal D}$.
 \end{proposition}
 \begin{proof}
-In any such category the functor $\Gamma\times(-)$ is a left adjoint. It
-preserves coproducts and the initial object. Consequently the two branches
-determine a map from $\Gamma\times(A+B)$ uniquely. A term
-$\Gamma\to0$ gives a section of the projection
-$\Gamma\times0\to\Gamma$. Any two maps out of $\Gamma$ agree after
-precomposition with this projection, hence agree by the section. The
-other laws follow from the product, terminal and exponential universal
-properties.
+Fix $V$ and suppress it in the notation. A judgment denotes an arrow
+$\den{\Gamma}\to\den{A}$, with
+\[
+ \den{\varnothing}=1,\qquad
+ \den{\Gamma,x:A}=\den{\Gamma}\times\den A .
+\]
+Variables denote projections. Weakening composes with the first
+projection. Substituting $u$ for the last variable composes with
+$\langle 1_{\den\Gamma},\den u\rangle$. Both facts follow by induction,
+extending the substitution arrow $h$ to $h\times 1$ under each binder.
+See \lean{Interpretation}{BCCC.den} and
+\lean{Interpretation}{BCCC.den\_fill}.
+
+Write $X=\den\Gamma$ and use object names for types. For branches
+$l:X\times A\to D$ and $r:X\times B\to D$, transpose in $X$ and take
+the copairing
+\[
+ [\widehat l,\widehat r]:A+B\longrightarrow D^X .
+\]
+Transposing back gives the unique arrow from $X\times(A+B)$ with
+the prescribed restrictions. Precomposing in $X$ preserves those
+restrictions and hence the construction. In particular, restricting
+an arbitrary body to the two injections and reassembling it recovers
+that body. Substitution gives the displayed sum equation.
+
+Likewise $X\times0$ is initial, since arrows to $D$ correspond to
+arrows $0\to D^X$. A term $X\to0$ gives a section of the first
+projection $X\times0\to X$. Any two arrows out of $X$ agree after
+precomposition with the projection, hence agree by the section.
+The other rules follow from the product, terminal and exponential
+universal properties. Lean derives the two contextual laws in
+\lean{Parameters}{BCCC.branch\_eta} and \lean{Parameters}{BCCC.strict}
+and checks all conversions in \lean{CatSound}{BCCC.sound}.
 \end{proof}
 
-\begin{proposition}[Completeness of the presentation]
+\begin{lemma}[The theory of one category]\label{maximum:one-category}
+$E_{\mathcal D}$ is a candidate exactly when $\mathcal D$ is not
+a preorder.
+\end{lemma}
+\begin{proof}
+Equality of arrows is preserved by each constructor, including
+abstraction and both case binders. For a type substitution $M$ put
+$V_M(i)=\den{M(i)}_V$. Induction on types, contexts, variables and
+terms gives $\den{Ms}_V=\den s_{V_M}$ after identifying the endpoints
+of the arrows. This proves typical ambiguity. See
+\lean{Reindex}{BCCC.den\_inst} and \lean{Reindex}{BCCC.ambiguous}.
+
+If all parallel arrows agree, every equation holds. Conversely,
+suppose the theory is total. Interpret two variables of one atom
+at an arbitrary object $Y$. The equation between them gives
+\[
+ \pi_2=\pi_2\circ\pi_1:(1\times Y)\times Y\longrightarrow Y .
+\]
+For any $f,g:X\to Y$ precompose with
+$\langle\langle {!},g\rangle,f\rangle$. Then $f=g$.
+This proves both directions without choosing unequal arrows or
+assuming that $Y$ has a global point. See
+\lean{Reindex}{BCCC.total\_iff} and \lean{Reindex}{BCCC.candidate}.
+\end{proof}
+
+\begin{proposition}[An alternative syntactic argument]
 Every equation valid in all such categories belongs to $E$.
 \end{proposition}
 \begin{proof}
@@ -130,19 +188,19 @@ two restrictions and strong sum $\eta$ gives uniqueness. Abstraction and
 application give the exponential adjunction, using product $\eta$ to pack
 and unpack the source.
 
-Represent a context by its iterated product, ending in $1$. Replacing
+Represent a context by its iterated product, starting at $1$. Replacing
 variables by projections and substituting the nested tuple back are
 inverse operations modulo $E$. Induction on terms identifies the
 interpretation at the generic atoms with the original term class. Thus
 every equation valid in all such categories belongs to $E$.
 \end{proof}
 
-\paragraph{Formal boundary.}
-This categorical argument is on paper. Lean checks the syntactic
-presentation \lean{Conversion}{Conv}, its stability under
-\lean{Instantiation}{ambiguous} type substitution and soundness in sets
-via \lean{Semantics}{sound}. The distinct closed tags have different
-denotations. In particular $E$ is consistent.
+This last construction of a category of term classes is an alternative
+proof on paper. The Lean proof below avoids the construction.
+It starts with \lean{Conversion}{Conv}, checks stability under
+\lean{Instantiation}{ambiguous} type substitution and proves soundness
+in sets via \lean{Semantics}{sound}. The distinct closed tags have
+different denotations. In particular $E$ is consistent.
 
 \section{Why the candidate needs only beta}
 
@@ -217,9 +275,9 @@ arrows by all functions. Every ground type denotes a finite set.
 Conversely a sum of copies of $1$ represents every finite cardinality,
 including zero. Bijections at atoms transport evaluations by induction,
 using conjugation at arrows. For each term pair only finitely many atoms
-require representatives. This last comparison with arbitrary finite sets
-is on paper. In Lean, $F$ uses Scherer's ground assignments
-\cite{scherer}.
+require representatives. In Lean, $F$ uses Scherer's ground assignments
+\cite{scherer}. Corollary~\ref{maximum:finsets} proves equality with the
+theory of arbitrary finite sets by a different route.
 
 \begin{lemma}[Finite contextual equivalence]\label{maximum:finite-contextual}
 $F=C$.
@@ -323,12 +381,12 @@ Thus the exact implication needed for an affirmative answer is
 \]
 See \lean{Ground}{maximum\_iff\_joint}. The theorem
 \lean{Maximum}{maximum} takes $C\subseteq E$ as a hypothesis.
-Scherer's Corollary~6 states this direction. Later notes
-\cite{tabatabai} cite finite completeness. We do not assume it here.
+Scherer's Corollary~6 states $C=E$. Tabatabai \cite{tabatabai}
+cites finite completeness. We do not assume either result.
 
 \section{Maximum for strong beta-eta}
 
-\begin{theorem}[Simpson's maximum]\label{maximum:solution}
+\begin{theorem}[Syntactic maximum]\label{maximum:solution}
 For the full language of Section~1, $E=F=C=G$.
 In particular $E$ is the greatest candidate.
 \end{theorem}
@@ -398,6 +456,53 @@ Thus an infeasible path has a $\beta\eta$ refutation. The reductions
 give $F\subseteq E$. Theorem~\ref{maximum:finite-maximum} and
 Section~5 finish the proof. The formal conclusions are
 \lean{Solution}{fixedReflection} and \lean{Solution}{fullMaximum}.
+\end{proof}
+
+\begin{theorem}[Simpson's categorical maximum]\label{maximum:categorical}
+For every bicartesian closed category $\mathcal D$ that is not a
+preorder,
+\[
+  E_{\mathcal D}=E_{\mathrm{cat}}=E .
+\]
+In particular $E_{\mathrm{cat}}$ is the greatest candidate.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{maximum:one-category} and Theorem~\ref{maximum:solution}
+give $E_{\mathcal D}\subseteq E$. Soundness gives
+$E\subseteq E_{\mathrm{cat}}\subseteq E_{\mathcal D}$. This argument
+uses the syntactic maximum, proved independently of this identification.
+
+For the universal statement we need at least one such $\mathcal D$.
+Take types as codes for sets, interpreting every atom by the empty
+set. Arrows are all functions between the denoted sets. Type
+constructors give the chosen structure. The two injections
+$1\to1+1$ differ at the unique input. Lifting codes and functions
+separately gives the example at every pair of Lean universe levels.
+See \lean{CodeModel}{BCCC.sets\_nonThin}. Thus the equality of
+relations holds at each pair of levels, and the maximum transfers
+along it. See \lean{Simpson}{identification} and
+\lean{Simpson}{simpson}. The weaker statement follows by restricting
+the competitors, as in \lean{Simpson}{simpson\_maximal}.
+\end{proof}
+
+\begin{corollary}[Finite sets]\label{maximum:finsets}
+The theory of all finite sets and functions is $E_{\mathrm{cat}}=F$.
+\end{corollary}
+\begin{proof}
+Here the objects are arbitrary small types admitting a finite covering
+list and decidable equality. This property is equivalent to existence
+of a bijection with $\{i\in\mathbb N\mid i<n\}$ for some $n$, including $0$.
+Remove duplicates and use list indices in one direction. In the other,
+transport the enumeration and test equality of indices. See
+\lean{FiniteSets}{listing\_iff\_bijection}.
+
+With all functions as arrows, the ordinary unit, empty set, products,
+sums and function sets give a bicartesian closed category.
+The listings in Section~4 prove closure without selecting a listing
+for each object. Again the two injections differ. Apply
+Theorem~\ref{maximum:categorical} and Theorem~\ref{maximum:solution}.
+See \lean{FiniteSets}{finiteSets\_exact} and
+\lean{FiniteSets}{finiteSets\_ground}.
 \end{proof}
 
 \section{A constructive separation theorem}
@@ -514,19 +619,74 @@ See \lean{Searching}{accessible}, \lean{Searching}{loop}
 and \lean{Searching}{separator}.
 \end{proof}
 
-\begin{example}
-With $f:X\to X$ and $x:X$, compare $f(f(f(x)))$ and $f(x)$.
+\newpage
+\subsection{Using one certificate in many categories}
+
+Simpson \cite{simpson} already connects maximality with completeness
+in each non-preorder. Tabatabai \cite{tabatabai}, Corollary~7.2.14,
+gives the latter result via a faithful functor from finite sets and
+credits the idea to Simpson. The separator gives a direct way to
+choose a single substitution before choosing the category.
+
+\begin{corollary}[One substitution for every non-preorder]
+If $s,t$ are unequal in $E_{\mathrm{cat}}$, there is one ground $M$
+such that $\den s_{V_M}\ne\den t_{V_M}$ in every bicartesian closed
+category that is not a preorder, for every $V$.
+\end{corollary}
+\begin{proof}
+By soundness and Theorem~\ref{maximum:positive} take $M,K$ giving
+opposite tags. If the arrows agreed, reindexing would give equal
+denotations of $Ms,Mt$. Plugging into $K$ and applying $\beta$
+soundness would equate the two closed tags. Their denotations are
+independent of $V$. Thus the theory of this category would equate
+the tags under every assignment. The collapse argument of Section~3
+and Lemma~\ref{maximum:one-category} give a contradiction. This works
+even when $K$ uses additional atoms. See
+\lean{Simpson}{Separator.distinguishes} and
+\lean{Simpson}{uniform\_separation}.
+\end{proof}
+
+\begin{example}[A three-cycle]
+In the context $x:X,f:X\to X$ compare $s=f(f(f(x)))$ and $t=f(x)$.
 There is no valuation at size zero. On one or two points every
-endomorphism has $f^3=f$. On three points a three-cycle separates
-the two terms. See \lean{Boundary}{distinct}. The search returns
-size three. The Lean tests evaluate both terms in its actual
-closing context and obtain $\LeftT$ and $\RightT$ in that order.
+endomorphism has $f^3=f$. On two points it is either constant or
+a permutation of order at most two. See \lean{Boundary}{cube}.
+
+Substitute $T=1+(1+1)$ for $X$. Name its closed tags
+\[
+ a=\inl(),\qquad b=\inr(\inl()),\qquad c=\inr(\inr()) .
+\]
+Define $r:T\to T$ by cases with values $b,c,a$ respectively.
+Define $p:T\to\BoolT$ by returning $\LeftT$ on the first summand
+and $\RightT$ on the second. A closing context is
+\[
+ K[\,\cdot\,]=p\bigl((\lambda x:T.\,(\lambda f:T\to T.\,[\,\cdot\,])\,r)\,a\bigr).
+\]
+Function and sum $\beta$ suffice for both computations.
+\[
+ \begin{aligned}
+ K[Ms]&\bconv p(r(r(r(a))))\bconv p(a)\bconv\LeftT,\\
+ K[Mt]&\bconv p(r(a))\bconv p(b)\bconv\RightT .
+ \end{aligned}
+\]
+Here $M(X)=T$. In any non-preorder the two arrows interpreting
+$s,t$ at $T$ must therefore differ. We need no enumeration of
+the points of the object interpreting $T$ in that category.
+
+Lean uses this cycle as a valuation in \lean{Boundary}{threeDetect}.
+It constructs a closing context by the general procedure in
+\lean{Boundary}{witness}, proving \lean{Boundary}{distinct}.
+Given that inequivalence, the search finds size three. The tests
+evaluate its returned context on both terms, obtain $\LeftT$ and
+$\RightT$ in that order, and use the returned certificate for an
+arbitrary non-preorder.
 \end{example}
 
 \newpage
 \section{Lean verification}
 
-The Lean 4.33.1 statements \lean{Solution}{fullMaximum} and
+The Lean 4.33.1 statements \lean{Simpson}{simpson},
+\lean{Solution}{fullMaximum} and
 \lean{Witness}{alternative} have no reflection hypothesis.
 Their exact axiom sets are \texttt{propext} and \texttt{Quot.sound}.
 The disjunction is proved in $\mathsf{Prop}$. Given a proof of
@@ -545,7 +705,12 @@ Result & Lean declaration\\
 \midrule
 Atom case rule & \lean{Discharge}{Tracking.atomCase}\\
 Fixed reflection & \lean{Solution}{Diagrams.fixedReflection}\\
-Maximum & \lean{Solution}{Diagrams.fullMaximum}\\
+Syntactic maximum & \lean{Solution}{Diagrams.fullMaximum}\\
+Chosen categorical structure & \lean{Bicartesian}{BCCC}\\
+Categorical identification & \lean{Simpson}{identification}\\
+Simpson's maximum & \lean{Simpson}{simpson}\\
+One non-preorder & \lean{Simpson}{BCCC.exact\_theory}\\
+Finite sets & \lean{FiniteSets}{finiteSets\_exact}\\
 Equation or separator & \lean{Witness}{Witness.alternative}\\
 Collapse & \lean{Witness}{Witness.collapse}\\
 Executable separator & \lean{Searching}{Searching.separator}\\
@@ -556,21 +721,23 @@ The verification script builds from clean sources, checks the
 axiom set of each named library declaration and replays every
 module in Lean's kernel. A second replay includes the imported
 dependencies in a fresh environment. The test file checks
-the conclusion for an arbitrary candidate and evaluates
-the search on examples at sizes zero through three.
+the conclusion for an arbitrary candidate, varies the universe
+levels, evaluates the search at sizes zero through three and
+applies the computed certificate to an arbitrary non-preorder.
 
-The proof uses the syntactic theory of Section~2 and finite
-interpretations by closed types. The categorical identification
-and the transport to arbitrary finite sets are mathematical
-arguments on paper. The development does not formalize Scherer's
-full focusing calculus or assume its canonicity theorem.
+The categorical structure consists of arrows, operations and their
+universal laws. It assumes no equations on terms. Lean compares
+the theories of finite sets and ground assignments as relations.
+The direct transport by bijections and the alternative category of term
+classes are separate arguments on paper. The development does not
+formalize Scherer's full focusing calculus or use its canonicity theorem.
 
 \begin{thebibliography}{9}
 \simpsonref
 \schererref
 \bibitem{tabatabai}Amirhossein Akbar Tabatabai.
 \href{https://arxiv.org/pdf/2408.09488v2}{An introduction to categorical proof theory}.
-2025 version, Theorem 7.2.9.
+2025 version, Theorem 7.2.9 and Corollary 7.2.14.
 \end{thebibliography}
 \paperend
 \end{document}

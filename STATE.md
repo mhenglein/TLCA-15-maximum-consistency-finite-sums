@@ -1,7 +1,10 @@
 # State on 13 December 2026
 
-**Current result.** Lean proves the unrestricted syntactic maximum in
-[`Diagrams.fullMaximum`](formal/P15/Solution.lean). It combines
+**Current result.** [`P15.simpson`](formal/P15/Simpson.lean) proves the
+maximum for equality in all bicartesian closed categories.
+`P15.identification` connects this relation to strong βη. The proof
+uses the unrestricted syntactic maximum
+[`Diagrams.fullMaximum`](formal/P15/Solution.lean), which combines
 [`Tracking.atomCase`](formal/P15/Discharge.lean) with
 `Diagrams.fixedReflection`. The [constructive alternative](formal/P15/Witness.lean)
 proves that every βη-inequivalent pair has a separator. Given an
@@ -83,7 +86,7 @@ The [verification log](results/verification.txt) records both kernel replays.
   release tree. Anonymous downloads of 91 files matched both the
   commit and public `main`. There was only one branch, with no open
   issues or pull requests. No branch or issue needed cleanup.
-  The categorical comparison is on paper. The separator program
+  In that edition the categorical comparison was on paper. The separator program
   requires a proof of inequivalence. See the scope notes below.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
@@ -113,6 +116,9 @@ of the same type. See [the checked example](formal/P15/Examples.lean).
 
 | Result | Location |
 | --- | --- |
+| The strong equations hold in every bicartesian closed category, including at 0 and sums with parameters. | [Category laws](formal/P15/Bicartesian.lean), [parameters](formal/P15/Parameters.lean), [denotation](formal/P15/Interpretation.lean), [soundness](formal/P15/CatSound.lean) |
+| The theory of one category is total exactly when it is a preorder. Otherwise it equals βη. All-category validity is the maximum. | [Type substitution and consistency](formal/P15/Reindex.lean), [nontrivial model](formal/P15/CodeModel.lean), [categorical theorem](formal/P15/Simpson.lean) |
+| All finite sets and functions give the same theory as ground substitutions. | [Finite sets](formal/P15/FiniteSets.lean) |
 | Candidate equations survive closing tests. The candidate needs no η rules. | [Bridge](formal/P15/Bridge.lean), [canonicity](formal/P15/Canonicity.lean), [maximum](formal/P15/Maximum.lean) |
 | Finite equality is greatest. Maximum and maximality of βη are equivalent here. | [Separation](formal/P15/Separation.lean), [characterization](formal/P15/Characterization.lean) |
 | Ground types are complete. The final theorem implies `JointReflection`. | [Ground](formal/P15/Ground.lean) |
@@ -168,9 +174,9 @@ greatest among candidates. Consequently the following claims are equivalent.
 All five statements hold. For `P15.JointReflection`, apply
 `P15.maximum_iff_joint.mp P15.Diagrams.fullMaximum`. The early bridge
 `P15.maximum` has an explicit input `P15.Reflection`. The final theorem
-`P15.Diagrams.fullMaximum` has no such hypothesis. The Lean target uses the ordinary strong sum and empty-type
-equations. The identification of this presentation with equality in all
-bicartesian closed categories is a mathematical argument outside Lean.
+`P15.Diagrams.fullMaximum` has no such hypothesis. It uses the ordinary
+strong sum and empty-type equations. [`P15.identification`](formal/P15/Simpson.lean)
+proves equality with validity in all bicartesian closed categories.
 
 ## Proof audit
 
@@ -579,14 +585,55 @@ need size three. The tests evaluate the returned contexts on both
 terms for the empty, double-negated and iteration examples. Each
 gives the left tag on the first term and the right tag on the second.
 
+## From syntax to Simpson’s categorical equality
+
+The [structure](formal/P15/Bicartesian.lean) specifies a category
+with chosen products, coproducts, terminal and initial objects and
+exponentials. Its fields do not mention the term language.
+An assignment sends each atom to an object. The empty context
+denotes 1. Each new variable extends the product on the right.
+An open term is an arrow from this product to its result object.
+The proof compares arrows directly, without assuming global points
+detect equality.
+
+Fix one category D. Its theory quantifies over **every** assignment
+of objects to atoms. Interpreting a type substitution changes the
+assignment, including in the source context. This gives typical
+ambiguity. If D equates the two variables of an atom interpreted
+as Y, precompose the projections with the tuple `⟨⟨!,g⟩,f⟩` for
+arbitrary arrows f,g from X to Y. This forces f = g. Conversely
+every preorder equates all parallel arrows. So for any non-preorder
+the theory qualifies as a candidate. The previous syntactic maximum
+bounds it from above and categorical soundness bounds it from below.
+
+The small [code model](formal/P15/CodeModel.lean) has all functions on
+the sets denoted by type codes with empty atoms. Its two injections
+differ. Lifting codes and functions independently gives one such
+example at every pair of universe levels. This suffices to identify
+universal validity. The separate [finite-set category](formal/P15/FiniteSets.lean)
+allows arbitrary small types admitting a bijection with some `Fin n`.
+`finiteSets_ground` identifies its theory with `FiniteEq` by comparing
+both to strong βη. The direct transport of each valuation along a
+chosen bijection is a different argument given in the paper.
+
+For an unequal pair, `uniform_separation` gives a ground substitution M
+that works simultaneously in all non-preorders. If the two arrows
+agreed under the assignment interpreting M, substituting and plugging
+the same closing context would equate the closed Boolean tags. Their
+denotations are independent of any auxiliary atoms. This would make
+the entire theory total. `Separator.distinguishes` applies this
+argument to the [actual search certificate](formal/Smoke.lean).
+
 ## Scope and further work
 
-No Lean obligation remains for the stated syntactic maximum.
+No Lean obligation remains for Simpson’s categorical maximum under
+the stated convention on typed congruences.
 A general executable decision procedure returning syntax as data
 would require more work. The [size bound](formal/P15/Many.lean)
-rules out a single fixed finite size for all terms. The categorical
-comparison and the reading of the published focusing rules are on
-paper. We have no external peer review.
+rules out a single fixed finite size for all terms. The alternative
+construction of the category of term classes and the reading of the
+published focusing rules remain on paper. Neither is needed by
+`P15.simpson`. We have no external peer review.
 
 The source search is bounded. See the [search record](sources/README.md).
 The later categorical notes repeat the finite completeness result.
