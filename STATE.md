@@ -144,6 +144,33 @@ The [verification log](results/verification.txt) records both kernel replays.
   anonymous downloads from `main`. We also verified 29 files at the
   publication commit. Only `main` existed, with no open issues, pull
   requests or GitHub Actions workflows. All builds ran locally.
+- [x] Published [the self-contained proof](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/6c0ffe0512dacba01cb04c52a0c4965252f4410a)
+  at `6c0ffe0512dacba01cb04c52a0c4965252f4410a`. The [45-page article](paper/maximum.pdf)
+  and [LaTeX](paper/maximum.tex) give both the short deduction from
+  Scherer’s Corollary 6 and the independent proof of the required
+  implication. The other four articles and Lean sources are unchanged.
+  Two fresh AI readers reviewed the appendices. Their questions led
+  to fuller proofs of guarded transfer, the handling of repeated
+  atoms, and the construction of the common finite model. We also
+  made explicit how Lean passes through a trace to a valuation.
+  No external peer review took place.
+
+  A clean check of the unchanged proof reproduced the
+  [verification log](results/verification.txt) byte for byte, including
+  121 modules, 1712 exact axiom checks and both kernel replays.
+  All 74 executable guards passed. We inspected the main article,
+  validated its 158 internal links and checked 512 Lean citations
+  across the five papers. All five PDFs reproduced from a clean
+  archive. Compiling just the article and style gave the same main
+  PDF, with SHA-256
+  `d56424fff6564d113d82cc28d57f9bc8ccd1b859be3db6c72b352f93bdfdbff2`.
+
+  GitHub's public tree and all 147 downloads from `main` matched the
+  publication. We checked 29 downloads at the pinned commit and all
+  205 distinct GitHub file links in the PDFs at their cited revisions.
+  Eight literature links responded directly. The ACM page returned
+  HTTP 403. Crossref confirmed the DOI and the arXiv copy was accessible.
+  Only `main` was present, with no open issues or pull requests.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
