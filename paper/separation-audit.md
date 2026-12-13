@@ -251,10 +251,13 @@ follows by the easy direction E ⊆ C alone.
 
 ### 3.4 Consequence and scope
 
-At the different leaf, Definition 12 sets both X and Y to 0. Under that
-assignment each observer's two arguments are equal by empty η. In the
-focused replacement that inverts the argument of type 0, both constant
-bodies give the same absurd case. Thus formerly distinct observations can
+Before replacement all four calls are syntactically distinct. The
+original batch satisfies the uniqueness test. At the different leaf,
+Definition 12 sets both X and Y to 0. Now each observer's two arguments
+are equal by empty η. In the focused replacement in section 6.3,
+“Reduction to closed types”, the match at each lambda has zero branches.
+Both constant bodies thus give the same absurd case. This happens
+before the subsequent function elimination in Figure 9. Thus formerly distinct observations can
 coalesce inside a simultaneous group. Figure 8 requires each new
 neutral to be absent from the previous constraint environment Ξ. A
 sequential listing of these duplicate observations would fail this

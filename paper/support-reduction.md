@@ -41,8 +41,9 @@ Finite equality survives weakening. Each branch records a sign and adds
 no other atom. At the end the judgment is signed, and ground completeness
 gives all its ground equations. Use signed reflection and remove the
 splits in reverse order. [`maximum_iff_split`](../formal/P15/Split.lean)
-checks both directions. The same file proves this rule for the
-[open fragment](constructive.md) by its finite completeness result.
+checks both directions. The same file proves a restricted version
+under the `InputsIn` and `OutputIn` hypotheses of the
+[open fragment](constructive.md).
 
 ## 2. Equalizing the sizes of the nonempty atoms
 
@@ -96,8 +97,8 @@ Soundness of the reverse inclusion is immediate by restriction.
 
 [`uniform_maximum`](../formal/P15/Uniform.lean) therefore computes the
 same greatest theory using these simpler tests. The common size is
-chosen separately for each original model. This gives no fixed finite
-bound valid for every term.
+chosen separately for each original model. This construction leaves the
+size unbounded. It supplies no lower-bound theorem.
 
 ## 3. Fixing the support once
 
