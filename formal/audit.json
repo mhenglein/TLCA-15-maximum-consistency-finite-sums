@@ -153,6 +153,74 @@
  "P15.Candidate.reflectBool": [],
  "P15.Canonical": [],
  "P15.Categorical": [],
+ "P15.Closed.Candidate": [],
+ "P15.Closed.Congruence": [],
+ "P15.Closed.Congruence.refl": [],
+ "P15.Closed.Consistent": [],
+ "P15.Closed.Maximum": [],
+ "P15.Closed.Relation": [],
+ "P15.Closed.Step": [],
+ "P15.Closed.Typical": [],
+ "P15.Closed.absorb": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Closed.at_ground": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Closed.collapse": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Closed.compose": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Closed.consistent_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Closed.descend": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Closed.ground_iff": [
+  "propext"
+ ],
+ "P15.Closed.member": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Closed.nontotal_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Closed.observe_ground": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Closed.of_typical": [],
+ "P15.Closed.remaining": [
+  "propext"
+ ],
+ "P15.Closed.restrict": [],
+ "P15.Closed.select": [],
+ "P15.Closed.select_beta": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Closed.simpson": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Closed.unchanged": [
+  "propext"
+ ],
+ "P15.Closed.upper": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Colours.Controls": [],
  "P15.Colours.Dominates": [],
  "P15.Colours.Info": [],
@@ -1864,6 +1932,50 @@
  "P15.Listing.unit": [
   "propext"
  ],
+ "P15.Local.Admissible": [],
+ "P15.Local.Rules": [],
+ "P15.Local.boundary": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Local.consistency": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Local.exampleRel": [],
+ "P15.Local.example_consistent": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Local.example_open": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Local.example_rules": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Local.example_types": [
+  "propext"
+ ],
+ "P15.Local.hole_length": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Local.maximum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Local.of_theory": [],
+ "P15.Local.onClosed": [],
+ "P15.Local.single_atom": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Local.upper": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.LongForms.EnvGood": [],
  "P15.LongForms.EnvGood.cons": [],
  "P15.LongForms.Form": [],
@@ -2343,6 +2455,25 @@
  "P15.Probes.v₃": [],
  "P15.Probes.v₄": [],
  "P15.Reads": [],
+ "P15.Reduction.Plain": [],
+ "P15.Reduction.Redex": [],
+ "P15.Reduction.beta_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Reduction.plain_ren": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Reduction.redex_ren": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Reduction.ren_fill": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Reduction.ren_plug": [],
  "P15.Reflection": [],
  "P15.Rel": [],
  "P15.Ren": [],

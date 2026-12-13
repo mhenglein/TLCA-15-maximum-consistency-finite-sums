@@ -15,3 +15,5 @@ import P15.Witness
 import P15.Searching
 import P15.Simpson
 import P15.FiniteSets
+import P15.LocalRules
+import P15.Reduction

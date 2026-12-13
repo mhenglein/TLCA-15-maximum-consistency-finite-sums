@@ -899,3 +899,63 @@ example : Maximum finiteSets.Valid := by
 #print axioms P15.listing_iff_bijection
 #print axioms P15.finiteSets_exact
 #print axioms P15.finiteSets_ground
+
+namespace RefereeChecks
+universe u v
+
+-- A closed-term competitor is a relation on typed closed pairs only.
+-- Give its hypotheses directly, using plain β and closed functions.
+example (R : Closed.Relation)
+    (b : ∀ ⦃A⦄ ⦃x y : Tm [] A⦄, Reduction.Plain x y → R x y)
+    (r : ∀ ⦃A⦄ ⦃x y : Tm [] A⦄, R x y → R y x)
+    (j : ∀ ⦃A⦄ ⦃x y z : Tm [] A⦄, R x y → R y z → R x z)
+    (o : ∀ ⦃A B⦄ (f : Tm [] (.arr A B)) ⦃x y : Tm [] A⦄, R x y → R (.app f x) (.app f y))
+    (m : ∀ M : Assignment, ∀ ⦃A⦄ ⦃x y : Tm [] A⦄, R x y → R (x.inst M) (y.inst M))
+    (d : ∃ (A : Ty) (x y : Tm [] A), ¬ R x y)
+    {A} {s t : Tm [] A} (e : R s t) (C : BCCC.{u,v}) (V : Nat → C.Obj) :
+    C.den V s = C.den V t := by
+  have c : Closed.Candidate R :=
+    ⟨⟨fun _ _ _ p => b (Reduction.beta_iff.mp p),r,j,o⟩,m,d⟩
+  exact Closed.simpson.{u,v}.2 R c e C V
+
+-- A closed result can hide an atom inside a discarded function.
+-- No request to instantiate that atom is needed.
+def hidden : Tm [] two :=
+  .app (.lam (yes (Γ := [.arr (.atom 7) (.atom 7)]))) (.lam (.var .vz))
+
+theorem hidden_beta : Reduction.Plain hidden yes := .redex (.app _ _)
+
+example (R : Closed.Relation) (h : Closed.Congruence R)
+    (d : ¬ R yes no) : ¬ R hidden no := by
+  intro p
+  have k := beta_subset true (Reduction.beta_iff.mpr hidden_beta)
+  exact different true (k.symm.trans (Closed.at_ground h d p ⟨trivial,trivial⟩))
+
+-- Testing only single replacements in closed equations also bounds open equations.
+example {R : Rel} (h : Theory R) (a : Closed.Step (Closed.restrict R))
+    (d : Consistent R) : Included R (Categorical.{1,0}) :=
+  Local.single_atom h a d
+
+-- Removing both structural weakening and closed nontriviality breaks maximality.
+example : Local.exampleRel (yes (Γ := [])) no ∧ ¬ Local.exampleRel (yes (Γ := [.one])) no :=
+  ⟨.inl rfl,Local.example_open⟩
+
+#print Closed.Congruence
+#print Closed.Typical
+#print Closed.Consistent
+#print Closed.Maximum
+#print Closed.Step
+#check Closed.nontotal_iff
+#check Closed.absorb
+#check Closed.simpson
+#check Local.consistency
+#check Local.maximum
+#check Local.single_atom
+#check Local.boundary
+#check Reduction.beta_iff
+#print axioms P15.Closed.simpson
+#print axioms P15.Local.maximum
+#print axioms P15.Local.single_atom
+#print axioms P15.Local.boundary
+#print axioms P15.Reduction.beta_iff
+end RefereeChecks
