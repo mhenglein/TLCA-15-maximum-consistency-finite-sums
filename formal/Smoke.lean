@@ -562,3 +562,60 @@ example (d : Diagram 1 DiagramExample.W) :
 #check Diagrams.tabulate
 #check Diagrams.probe_ext
 end BlockExample
+
+namespace RepresentationExample
+open P15.Diagrams P15.SyntaxRel
+
+-- On one Boolean name and no other variables, prescribe a function
+-- of both the initial diagram and the new Boolean argument.
+def W := oneName two
+def env : Env [two] W
+  | _, .vz => ⟨(),rfl⟩
+  | _, .vs i => nomatch i
+
+theorem onto : Onto env := by
+  rintro A ⟨⟨⟩,p⟩
+  change two = A at p
+  subst A
+  exact ⟨.vz,rfl⟩
+
+def x : Key 0 W := ⟨two,⟨(),rfl⟩,()⟩
+def y : Key 0 (W.add (oneName two)) := ⟨two,⟨.inr (),rfl⟩,()⟩
+def target (d : Diagram 0 W) : (table (keys 0) (.arr two two)).Obj W :=
+  fun v => d x != attach (keys 0 two) W (oneName two) d v y
+
+example : ∃ p : Program [two] 0 (.arr two two), ∀ d, run env p d = target d :=
+  represent onto (fun _ => Simple.tag) (.arr .tag .tag) target
+
+-- The exclusive-or term has precisely this table even at rank zero.
+def exclusive : Program [two] 0 (.arr two two) :=
+  ⟨_,.abs .tag (.test (.inr rfl) (.head (.vs .vz) .tag)
+      (.test (.inr rfl) (.head .vz .tag) .no .yes)
+      (.test (.inr rfl) (.head .vz .tag) .yes .no))⟩
+
+theorem xor_table (d : Diagram 0 W) : run env exclusive d = target d := by
+  funext v
+  let X := oneName two
+  let F := keys 0 two
+  let a := attach F W X d v
+  change (if a (F.up (old W X) x) then
+            (if a y then false else true) else (if a y then true else false)) = (d x != a y)
+  have h : a (F.up (old W X) x) = d x := attach_old F W X d v x
+  rw [h]
+  cases d x <;> cases a y <;> rfl
+
+def ask (p q : Bool) : Bool := run env exclusive (fun _ => p) (fun _ => q)
+#guard !ask false false
+#guard ask false true
+#guard ask true false
+#guard !ask true true
+
+#check Diagrams.rank_exists
+#check Diagrams.Ranked.form
+#check Diagrams.Ranked.read_map
+#check Diagrams.Ranked.read_raise
+#check Diagrams.uniform
+#check Diagrams.represent
+#print Diagrams.Represents
+#print Diagrams.Uniform
+end RepresentationExample

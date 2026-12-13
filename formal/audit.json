@@ -273,6 +273,23 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.AllKeys": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.AllSimple": [],
+ "P15.Diagrams.AllSimple.add": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Along": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Answer": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.Bits": [],
  "P15.Diagrams.Block": [],
  "P15.Diagrams.Calls": [
@@ -285,6 +302,19 @@
   "propext"
  ],
  "P15.Diagrams.Diagram": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Env": [],
+ "P15.Diagrams.Env.map": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Env.push": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Env.push_map": [
   "Quot.sound",
   "propext"
  ],
@@ -351,6 +381,10 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.Higher": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.Hits": [],
  "P15.Diagrams.Keeps": [],
  "P15.Diagrams.Key": [
@@ -409,9 +443,38 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.Onto": [],
+ "P15.Diagrams.Onto.push": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Program": [],
+ "P15.Diagrams.Ranked": [],
+ "P15.Diagrams.Ranked.form": [],
+ "P15.Diagrams.Ranked.raise": [],
+ "P15.Diagrams.Ranked.read": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Ranked.read_map": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Ranked.read_raise": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Represents": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.Shared": [],
  "P15.Diagrams.Square": [],
  "P15.Diagrams.Square.add": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.Tail": [
   "Quot.sound",
   "propext"
  ],
@@ -429,6 +492,10 @@
  "P15.Diagrams.Tower.up_self": [],
  "P15.Diagrams.Tower.up_seq": [],
  "P15.Diagrams.Typed": [],
+ "P15.Diagrams.Uniform": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.World": [],
  "P15.Diagrams.World.add": [
   "Quot.sound",
@@ -467,8 +534,20 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.complete_head": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.cube": [],
  "P15.Diagrams.cubeMap": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.cut": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.cut_map": [
   "Quot.sound",
   "propext"
  ],
@@ -592,11 +671,27 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.pack": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.part": [
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.patch": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.present_or_new": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.prior": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.priorMap": [
   "Quot.sound",
   "propext"
  ],
@@ -621,11 +716,30 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.rank_exists": [
+  "propext"
+ ],
  "P15.Diagrams.recover": [
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.represent": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.represent_base": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.represent_of_keys": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.right": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.run": [
   "Quot.sound",
   "propext"
  ],
@@ -639,6 +753,10 @@
   "propext"
  ],
  "P15.Diagrams.step": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.switch": [
   "Quot.sound",
   "propext"
  ],
@@ -660,6 +778,10 @@
  ],
  "P15.Diagrams.tag_inj": [],
  "P15.Diagrams.tag_shared": [],
+ "P15.Diagrams.uniform": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.without": [
   "Quot.sound",
   "propext"
