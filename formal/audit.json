@@ -1650,12 +1650,62 @@
   "propext"
  ],
  "P15.Total": [],
+ "P15.Tracking.Access": [],
+ "P15.Tracking.Access.good": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Access.move": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Access.route": [],
+ "P15.Tracking.AccessComparison": [],
+ "P15.Tracking.AgreeOn": [
+  "propext"
+ ],
+ "P15.Tracking.AgreeOn.input": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.AgreeOn.solve": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.AgreeOn.tail": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Along": [],
  "P15.Tracking.Along.abs": [
   "Quot.sound",
   "propext"
  ],
  "P15.Tracking.Along.app": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.asLeft": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.asRight": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.branchL": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.branchR": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.cases": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.cover": [
   "Quot.sound",
   "propext"
  ],
@@ -1667,8 +1717,32 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.Along.getLeft": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.getRight": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Along.guard": [],
+ "P15.Tracking.Along.ifLeft": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.ifRight": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Along.impossible": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.inl": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.inr": [
   "Quot.sound",
   "propext"
  ],
@@ -1684,13 +1758,57 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.Along.litL": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.litR": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Along.mk": [
   "Quot.sound",
   "propext"
  ],
  "P15.Tracking.Along.of": [],
+ "P15.Tracking.Along.pair": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.payloadL": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.payloadR": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.popL": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.popR": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.recording": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Along.refl": [],
+ "P15.Tracking.Along.rename": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.restrict": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Along.right": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Along.split": [
   "Quot.sound",
   "propext"
  ],
@@ -1699,6 +1817,10 @@
   "propext"
  ],
  "P15.Tracking.Along.symm": [],
+ "P15.Tracking.Along.tag": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Along.trans": [],
  "P15.Tracking.Along.use": [
   "Quot.sound",
@@ -1708,6 +1830,7 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.AnyArg": [],
  "P15.Tracking.Args": [],
  "P15.Tracking.Args.all": [],
  "P15.Tracking.Args.call": [],
@@ -1725,9 +1848,38 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.Below": [],
+ "P15.Tracking.Below.le": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Below.meetL": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Below.meetR": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.BooleanReflection": [],
  "P15.Tracking.Cancellation": [],
+ "P15.Tracking.Choices": [
+  "propext"
+ ],
+ "P15.Tracking.Computable": [],
+ "P15.Tracking.Cover": [],
+ "P15.Tracking.Cover.back": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Cover.move": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Env": [],
+ "P15.Tracking.Fields": [
+  "propext"
+ ],
  "P15.Tracking.Forces": [],
  "P15.Tracking.Forces.blocked": [],
  "P15.Tracking.Forces.left": [
@@ -1736,11 +1888,88 @@
  "P15.Tracking.Forces.right": [
   "Quot.sound"
  ],
+ "P15.Tracking.GoodAt": [],
  "P15.Tracking.IsLong": [],
  "P15.Tracking.Label": [
   "propext"
  ],
+ "P15.Tracking.Laws": [],
+ "P15.Tracking.Laws.injectL": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Laws.injectR": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Laws.lift": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Laws.liftBack": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Laws.liftCover": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Laws.liftEmpty": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Laws.liftMove": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Local": [],
+ "P15.Tracking.M": [],
  "P15.Tracking.Match": [],
+ "P15.Tracking.Next": [],
+ "P15.Tracking.Next.chain": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Next.equation": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Next.left": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Next.none": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Next.onLeft": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Next.onRight": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Next.refl": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Next.right": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Next.seen": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Next.shift": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Next.up": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Palette": [
   "propext"
  ],
@@ -1765,7 +1994,49 @@
  "P15.Tracking.Records": [
   "propext"
  ],
+ "P15.Tracking.Robust": [],
+ "P15.Tracking.Robust.arrow": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Robust.atId": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Robust.move": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Robust.prod": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Robust.sum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Route": [],
+ "P15.Tracking.Route.Valid": [],
+ "P15.Tracking.Route.call": [],
+ "P15.Tracking.Route.congr": [
+  "propext"
+ ],
+ "P15.Tracking.Route.observe": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Route.read": [
+  "propext"
+ ],
+ "P15.Tracking.Route.uniform": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Seen": [],
+ "P15.Tracking.Seen.adjust": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Seen.body": [
   "Quot.sound",
   "propext"
@@ -1786,7 +2057,27 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.Seen.distinct": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Seen.equal": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Seen.fn": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Seen.fresh": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Seen.getLeft": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Seen.getRight": [
   "Quot.sound",
   "propext"
  ],
@@ -1806,11 +2097,27 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.Seen.restrict": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Seen.right": [
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.Seen.routes": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.Seen.sub": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Seen.symm": [],
+ "P15.Tracking.Seen.use": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Seen.visible": [
   "Quot.sound",
   "propext"
@@ -1819,6 +2126,12 @@
  "P15.Tracking.Spans": [],
  "P15.Tracking.Spans.start": [],
  "P15.Tracking.Spans.step": [],
+ "P15.Tracking.Stable": [],
+ "P15.Tracking.Supplies": [],
+ "P15.Tracking.Supplies.extend": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.Tracks": [
   "propext"
  ],
@@ -1831,7 +2144,15 @@
   "propext"
  ],
  "P15.Tracking.TreeReflection": [],
+ "P15.Tracking.access_atom": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.atVar": [
+  "propext"
+ ],
+ "P15.Tracking.atomCase": [
+  "Quot.sound",
   "propext"
  ],
  "P15.Tracking.atomLift": [
@@ -1842,6 +2163,7 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.bump": [],
  "P15.Tracking.cancel": [
   "Quot.sound",
   "propext"
@@ -1850,7 +2172,62 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.cancel_of_access": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.cancellation": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.choose_var": [
+  "propext"
+ ],
+ "P15.Tracking.compare_access": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.compare_cover": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.constant": [
+  "propext"
+ ],
+ "P15.Tracking.coverage": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.covers": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.decode": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.decode_match": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.decode_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.elseAt": [],
+ "P15.Tracking.encTy": [],
+ "P15.Tracking.evaluate": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.fieldL": [
+  "propext"
+ ],
+ "P15.Tracking.fieldR": [
+  "propext"
+ ],
+ "P15.Tracking.field_diff": [
+  "Quot.sound",
   "propext"
  ],
  "P15.Tracking.finite_cancel": [
@@ -1882,6 +2259,28 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.getL_inst": [
+  "propext"
+ ],
+ "P15.Tracking.getL_ren": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.getL_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.getR_inst": [
+  "propext"
+ ],
+ "P15.Tracking.getR_ren": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.getR_sub": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.index": [],
  "P15.Tracking.index_inj": [
   "propext"
@@ -1891,7 +2290,15 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.maximum_iff_fixed": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.maximum_iff_paths": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.maximum_iff_paths_only": [
   "Quot.sound",
   "propext"
  ],
@@ -1899,15 +2306,57 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.nextL": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.nextR": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tracking.observe_finite": [
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.onL": [],
+ "P15.Tracking.onR": [],
  "P15.Tracking.path_tree": [
   "Quot.sound",
   "propext"
  ],
  "P15.Tracking.pivot": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.preserve": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.record": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.record_app": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.record_inl": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.record_inr": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.record_match": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.record_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.recording_env": [
   "Quot.sound",
   "propext"
  ],
@@ -1920,6 +2369,23 @@
   "propext"
  ],
  "P15.Tracking.replace_inner": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.rid": [],
+ "P15.Tracking.robust": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.second_pass": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.selectL": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.selectR": [
   "Quot.sound",
   "propext"
  ],
@@ -1948,11 +2414,28 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Tracking.tag_cases": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.tag_id": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.tag_ren": [],
+ "P15.Tracking.thenAt": [],
  "P15.Tracking.track": [
   "Quot.sound",
   "propext"
  ],
  "P15.Tracking.tree_arrow": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tracking.uniform": [
+  "propext"
+ ],
+ "P15.Tracking.uniform_sub": [
   "Quot.sound",
   "propext"
  ],

@@ -350,3 +350,60 @@ example : ¬ BetaEta (observeIter thrice) (observeIter once) := by
 #check Tracking.fixed_iff_tree
 #check Tracking.maximum_iff_cancel
 #check Tracking.maximum_iff_paths
+
+-- The premise of each branch is an ordinary open equation.
+-- No simple type, sign, point, or finite model premise is present.
+example (s t : Tm Γ A) (i : Nat)
+    (hp : BetaEta (s.wk (B := .atom i)) t.wk)
+    (hn : BetaEta (s.wk (B := neg (.atom i))) t.wk) :
+    BetaEta s t := Tracking.atomCase s t i hp hn
+
+example (s t : Tm Γ A)
+    (h : BetaEta (app (var .vz : Tm (.arr A two :: Γ) _) s.wk)
+      (app (var .vz) t.wk)) : BetaEta s t := Tracking.cancellation h
+
+-- Distinct result atom. The mixed reply by f requires X, whereas
+-- the mixed reply by g requires a refutation of X.
+example (f : Tm Γ (Probes.Observer X)) (g : Tm Γ (Probes.Observer (neg X)))
+    (s t : Tm Γ Y) :
+    BetaEta (iteTm (Probes.passes f) (iteTm (Probes.passes g) s t) t) t := by
+  apply Tracking.atomCase _ _ 0
+  · have c : Tm Γ (.arr (neg X) (.arr X .zero)) :=
+      lam (lam (app (var (.vs .vz)) (var .vz)))
+    rw [ite_wk,ite_wk]
+    have h := Probes.firstFails c g
+    exact (LongForms.ite_congr _ ((iteScrut _ _ h).trans (iteRight _ _ _)) (.refl _)).trans
+      (Tracking.stay _ _)
+  · have c : Tm Γ (.arr X (.arr (neg X) .zero)) :=
+      lam (lam (app (var .vz) (var (.vs .vz))))
+    rw [ite_wk]
+    exact (iteScrut _ _ (Probes.firstFails c f)).trans (iteRight _ _ _)
+
+-- The two possible payloads have different types. A route must
+-- project the corresponding field and need not read a fallback.
+abbrev branchesY := Ty.sum (.arr X Y) Y
+abbrev leftRoute : Tracking.Route [X,.arr X Y] 1 branchesY :=
+  .inL (var (.vs .vz)) (.arg (var .vz) .done)
+abbrev rightRoute : Tracking.Route [Y] 1 branchesY := .inR (var .vz) .done
+
+#guard Tracking.Fields branchesY == Ty.prod (.arr X two) two
+#guard Tracking.Fields (Ty.arr Y branchesY) == Ty.arr Y (.prod (.arr X two) two)
+#guard testModel bits_ground
+  (leftRoute.read .ids (pair (lam yes) no)) yes
+#guard testModel bits_ground
+  (rightRoute.read .ids (pair (lam yes) no)) no
+
+#check Tracking.Along.cover
+#check Tracking.preserve
+#check Tracking.coverage
+#check Tracking.second_pass
+#check Tracking.record_match
+#check Tracking.compare_access
+set_option pp.explicit true in
+#print P15.Tracking.Cancellation
+set_option pp.explicit true in
+#print P15.AtomCase
+#check Tracking.cancellation
+#check Tracking.atomCase
+#check Tracking.maximum_iff_fixed
+#check Tracking.maximum_iff_paths_only
