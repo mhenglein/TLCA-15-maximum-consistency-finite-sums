@@ -1,23 +1,54 @@
 \documentclass[11pt]{article}
 \usepackage{tlca15}
 \renewcommand{\ProofRef}{eaab7e27e9f7fedbd859ac1acf065d86fffdd63d}
+\newcommand{\ACase}{\mathsf{AtomCase}}
+\newcommand{\FRef}{\mathsf{FixedReflection}}
+\newcommand{\agree}{\mathrel{\sim}}
+\newcommand{\Dg}{\mathcal D}
+\newcommand{\Tb}{\mathcal T}
+\newcommand{\Ky}{\mathcal K}
+\newcommand{\out}{\mathcal O}
+\newcommand{\lr}{\{\LeftT,\RightT\}}
+\newcommand{\res}[2]{#1|_{#2}}
+\newcommand{\evald}[2]{\langle #1\rangle_{#2}}
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=2}
+\makeatletter
+\renewcommand*{\l@section}{\@dottedtocline{1}{0em}{1.7em}}
+\makeatother
 
 \begin{document}
-\workingpaper{01}{The maximum question}{Which maximum follows from separation?}
+\workingpaper{01}{The maximum question}{Maximum consistency with finite sums}
 
 \begin{summary}
-Strong $\beta\eta$ is the greatest consistent typically ambiguous
-congruence containing $\beta$. For any two parallel terms, either
-they are $\beta\eta$-equal or a ground type substitution and one
-closing context give opposite Boolean tags by $\beta$ alone.
-We treat both structural open equations and relations on closed
-terms alone, including the empty type and arbitrary order.
-We explain why Scherer's Corollary~6 suffices and give an independent
-proof of the implication needed here. Lean checks the maximum for
-equality in all bicartesian closed categories. One ground substitution
-separates an unequal pair in every such category that is not a preorder.
+We give an affirmative answer to Alex Simpson's Problem~15.
+For the simply typed lambda calculus with finite products and sums,
+including $0$ and $1$, equality in all bicartesian closed categories
+is the greatest consistent typically ambiguous congruence containing
+$\beta$. We prove this for open judgments with weakening and for
+relations on closed terms alone.
+
+Scherer's Corollary~6 already states the contextual characterization
+needed for the answer. We show the short deduction and give an independent
+proof using a case rule for atoms and a finite model of higher-order
+calls. For every pair we obtain either a strong $\beta\eta$ equation
+or a ground substitution and a closing context giving opposite
+Boolean tags by $\beta$ alone. The same substitution distinguishes
+the pair in every bicartesian closed category that is not a preorder.
+Lean checks these results at arbitrary type order.
 \end{summary}
 
+\paragraph{How to read the proof.}
+Sections~1--3 give the argument from Scherer's statement.
+For a proof independent of that statement, Sections~4--6 reduce
+the problem to finite completeness and assemble the proof.
+The appendices prove the two steps that take most of the work.
+They explain how to remove hypotheses about empty types and how
+to realize consistent answers to higher-order calls in a finite set.
+Sections~7--8 give the constructive and closed-term results.
+
+{\small\setlength{\parskip}{2pt}\tableofcontents}
+\newpage
 \section{Simpson's question}
 
 Alex Simpson's Problem~15 \cite{simpson} concerns simply typed terms over
@@ -28,14 +59,19 @@ Here $X$ ranges over atoms. A ground type contains no atoms. The empty
 type $0$ and the unit type $1$ are the nullary sum and product. Write
 $\BoolT=1+1$, $\LeftT=\inl()$ and $\RightT=\inr()$.
 
-An equation compares two terms at one judgment $\Gamma\vdash s,t:A$.
+An equation compares two terms at one judgment $\Gamma\vdash s,t:A$,
+where $\Gamma$ is a finite list of typed variables. Simpson defines
+$\beta\eta$ semantically. Write $E_{\mathrm{cat}}$ for equality under
+every interpretation in every bicartesian closed category. We also
+use a syntactic relation $E$, defined in Section~2. Proving that the
+two coincide is part of the argument.
 
 \begin{definition}[Candidate]
 A \emph{candidate} $T$ is an equivalence at every judgment, compatible
 with each constructor, including binding, and stable under adding unused
 variables. It contains the $\beta$ rules for application, projections and
 case analysis. It is consistent, meaning that it is not total.
-\emph{Typical ambiguity} requires that for every simultaneous substitution
+It also satisfies \emph{typical ambiguity}. For every simultaneous substitution
 $M$ of types for atoms,
 \[
   \Gamma\vdash s\ T\ t:A \quad\Longrightarrow\quad
@@ -44,35 +80,115 @@ $M$ of types for atoms,
 The substituted types can themselves contain atoms. The formalization
 uses natural numbers for atoms, de Bruijn indices for variables and
 explicit weakening. Section~8 also treats closed equations alone.
-Simpson credits Richard Statman for typical ambiguity \cite{simpson}.
+Simpson credits Richard Statman for typical ambiguity
+\cite{simpson,statman}.
 \end{definition}
 
-Let $E$ be strong $\beta\eta$ equality. Both questions require $E$ to be a
-candidate. They differ in the range of competitors:
+The answer to Simpson's main question is the following theorem.
+\begin{theorem}[Maximum consistency]\label{maximum:headline}
+$E_{\mathrm{cat}}$ is a candidate. If $T$ is any candidate and
+$\Gamma\vdash s\ T\ t:A$, then $s$ and $t$ denote the same arrow in
+every bicartesian closed category under every assignment of objects
+to the atoms.
+\end{theorem}
+
+For a proposed equality $Q$ both questions require $Q$ to be a
+candidate. They differ in the range of competitors.
 \[
 \begin{aligned}
- \text{Maximum:}\quad&\forall T\text{ a candidate},\quad T\subseteq E.\\
- \text{Maximal:}\quad&\forall T\text{ a candidate},\quad
-                         E\subseteq T\Longrightarrow T\subseteq E .
+ \text{Maximum}\quad&\forall T\text{ a candidate},\quad T\subseteq Q.\\
+ \text{Maximal}\quad&\forall T\text{ a candidate},\quad
+                         Q\subseteq T\Longrightarrow T\subseteq Q .
 \end{aligned}
 \]
-Assuming $\eta$ inside $T$ would limit the proof to the second question.
-We prove the two statements equivalent by identifying an upper bound that
-itself qualifies as a candidate.
+Testing only extensions would miss competitors incomparable with $Q$.
+The main point is to get an upper bound using only the conversions
+available in $T$. The proof of Theorem~\ref{maximum:headline} ends
+at Theorem~\ref{maximum:categorical}, using the lemmas proved in
+the appendices.
+
+\subsection{What follows from Scherer and what we prove here}\label{maximum:prior}
 
 Simpson already relates maximality to completeness for finite sets.
-Scherer discusses Problem~15 in Section~7.1 of \cite{scherer}.
-Our \noteurl{separation-audit}{separation audit} discusses two
-difficulties with the argument for that earlier result. Neither
-example refutes its conclusion. We give a different proof and
-make no priority claim.
+In his POPL paper \cite{scherer}, Gabriel Scherer discusses Problem~15
+in Section~7.1. His Definitions~3--4 test open terms after replacing
+atoms by closed types. They quantify over closing contexts with
+result $1+1$ and compare the results by $\beta$. Write $C$ for this
+relation. His Corollary~6 states $C=E$ for the full language,
+including the empty type. His separation argument already aims
+to build a distinguishing context. Corollary~7 states decidability.
+Corollary~8 identifies the same equations by finite set
+interpretations of the atoms.
+
+The implication to maximum is short. Given $s\ T\ t$, every closed
+Boolean test gives two $T$-related answers. They must compute to the
+same tag, since identifying the tags collapses $T$. Thus $T\subseteq C$.
+Only $C\subseteq E$ from Corollary~6 is needed. Section~3 proves the
+argument, including why the computation uses no $\eta$ in $T$.
+Scherer's corollary compares two fixed relations. The additional
+step for Simpson is to start with an \emph{arbitrary} candidate
+and put it inside one of them. This is why the implication gives
+maximum even if $T$ fails to contain $E$.
+
+\emph{Independent proof.} We prove $C\subseteq E$ without Scherer's
+canonicity theorem for saturated focused forms. In his argument
+the task is to distinguish different saturated forms. Here our
+long forms need not be unique. We prove a rule for removing
+assumptions that an atom is inhabited or empty. We then show
+that a Boolean test on long forms either fails by an equation
+or succeeds in one finite interpretation of all its calls.
+The Lean proof continues through the identification of $E$ with
+$E_{\mathrm{cat}}$.
+
+\emph{Further conclusions.} For each pair we prove a constructive
+disjunction between an equation and a separator. Its substitution
+works at once in all non-preorders. For the upper bound it is enough
+to test replacement of one atom at a time on closed equations.
+For a relation only on closed terms, compatibility with application
+of fixed closed functions suffices.
+
+The contextual characterization, finite model property and question
+about a single category all precede this work. We make no priority
+claim. Our executable search takes a proof of inequivalence as input.
+It does not implement the general decision procedure of Corollary~7.
+
+\subsection{Terms, substitutions and contexts}
+
+Terms are variables, the unit $()$, elimination of a term of type $0$
+at any result type, pairs and projections, injections and case analysis,
+abstractions and applications. In $\mathsf{case}(q;x.l;y.r)$, the
+scrutinee $q$ has type $B+D$, and the two branches have a common type
+in the contexts extended by $x:B$ and $y:D$ respectively. We identify
+terms up to renaming of bound variables. Write $\ite b u v$ for case
+analysis on $b:\BoolT$ with unused payloads.
+
+Write $\bconv$ for equivalence generated under all constructors
+by the following equations, where $i\in\{1,2\}$.
+\[
+\begin{aligned}
+ (\lambda x.s)\,u &\bconv s[u/x],&
+ \pi_i\langle s_1,s_2\rangle &\bconv s_i,\\
+ \mathsf{case}(\inl u;x.l;y.r)&\bconv l[u/x],&
+ \mathsf{case}(\inr v;x.l;y.r)&\bconv r[v/y].
+\end{aligned}
+\]
+Substitution for a variable avoids capture. Type substitution acts
+on every annotation, including types used only inside a term.
+A one-hole context is a term with one subderivation
+missing. Its hole specifies both a variable context and a type.
+Plugging inserts that subderivation exactly there. Enclosing lambdas
+and case binders can therefore bind variables of the inserted term.
+Replacing the distinguished occurrence under a constructor, one
+constructor at a time, proves compatibility with any such hole.
 
 \begin{lemma}[Term substitution]\label{maximum:term-substitution}
-Closure under simultaneous replacement by related terms follows by
-induction on the context.
+If $\Gamma\vdash s\ T\ t:A$ and substitutions $\sigma,\tau$ from
+$\Gamma$ into $\Delta$ give $T$-related terms at each variable,
+then $\Delta\vdash s[\sigma]\ T\ t[\tau]:A$. This uses only the
+structural congruence conditions and $\beta$.
 \end{lemma}
 \begin{proof}
-For a last variable $x:B$, abstract $x$,
+Induct on $\Gamma$. For a last variable $x:B$, abstract $x$,
 substitute into the remaining context, then apply the two abstractions to
 the related arguments and use $\beta$. For an empty context use weakening.
 This also gives exchange, contraction and renaming. See
@@ -81,17 +197,26 @@ This also gives exchange, contraction and renaming. See
 
 \section{The categorical interpretation}
 
-Simpson defines equality by all interpretations in bicartesian closed
-categories. Write $E_{\mathcal D}$ for equality under every assignment
+We use categories with a terminal object $1$, an initial object $0$,
+binary products and coproducts, and exponentials. We fix choices of
+these operations with their universal properties. A category is a
+\emph{preorder} if each pair of objects admits at most one arrow.
+Write $E_{\mathcal D}$ for equality under every assignment
 $V$ of atoms to objects of one such category $\mathcal D$. Write
 $E_{\mathrm{cat}}$ for validity in every $\mathcal D$. We shall prove
 $E_{\mathrm{cat}}=E$ in Lean after Theorem~\ref{maximum:solution}.
 The argument uses that theorem only in the direction from validity
 to syntax.
 
-We use the presentation in Figure~2 of Scherer \cite{scherer}.
-Besides the function and product $\eta$ rules and uniqueness at $1$,
-it includes the following strong equations:
+Take $E$, written $\beq$, to be the least structural congruence
+generated by $\beta$ and the following $\eta$ equations, as in
+Figure~2 of Scherer \cite{scherer}. First take
+\[
+ f\beq\lambda x.f\,x\quad(x\text{ fresh}),\qquad
+ p\beq\langle\pi_1 p,\pi_2 p\rangle,\qquad u\beq()\quad(u:1).
+\]
+For sums we use the strong forms below, with $u:B+D$ and $x:B+D$
+in the first equation.
 \[
 \begin{aligned}
  t[u/x] &\beq
@@ -107,7 +232,11 @@ The body $t$ may use $x$ any number of times. This gives equality by
 splitting on a free sum variable. To commute a case through an operation,
 check the two injections and substitute the actual scrutinee. Empty
 $\eta$ gives the second law by taking constant bodies. Conversely, the
-second law gives empty $\eta$.
+second law gives empty $\eta$. A useful instance of strong sum $\eta$
+is Boolean case reasoning. An equation with a free $b:\BoolT$ follows
+from its two instances at $\LeftT$ and $\RightT$, since the payload
+at $1$ is unique. Thus Boolean truth tables prove equations in $E$,
+which can then be instantiated by arbitrary terms.
 
 \begin{proposition}[Soundness]\label{maximum:sound}
 For every bicartesian closed category $\mathcal D$ we have
@@ -121,7 +250,11 @@ $\den{\Gamma}\to\den{A}$, with
  \den{\Gamma,x:A}=\den{\Gamma}\times\den A .
 \]
 Variables denote projections. Weakening composes with the first
-projection. Substituting $u$ for the last variable composes with
+projection. Unit and empty elimination use the terminal and initial
+arrows. Pairing, projections and injections use the corresponding
+operations. Abstraction transposes the body, and application pairs
+the function and argument and composes with evaluation.
+Substituting $u$ for the last variable composes with
 $\langle 1_{\den\Gamma},\den u\rangle$. Both facts follow by induction,
 extending the substitution arrow $h$ to $h\times 1$ under each binder.
 See \lean{Interpretation}{BCCC.den} and
@@ -195,12 +328,22 @@ interpretation at the generic atoms with the original term class. Thus
 every equation valid in all such categories belongs to $E$.
 \end{proof}
 
-This last construction of a category of term classes is an alternative
-proof on paper. The Lean proof below avoids the construction.
-It starts with \lean{Conversion}{Conv}, checks stability under
-\lean{Instantiation}{ambiguous} type substitution and proves soundness
-in sets via \lean{Semantics}{sound}. The distinct closed tags have
-different denotations. In particular $E$ is consistent.
+This construction of a category of term classes is an alternative
+proof on paper. The Lean proof uses the following fact and proves the
+categorical identification later without forming term classes.
+
+\begin{lemma}[Membership]\label{maximum:member}
+$E$ is a candidate.
+\end{lemma}
+\begin{proof}
+The structural and $\beta$ conditions hold by construction.
+Type substitution preserves each rule, since it commutes with
+renaming and filling a binder. Both commutations follow by induction
+on the term, extending the term substitution under each binder. In
+sets the tags belong to different summands, so soundness rules out
+totality. See \lean{Conversion}{Conv}, \lean{Instantiation}{ambiguous}
+and \lean{Semantics}{sound}.
+\end{proof}
 
 \section{Why the candidate needs only beta}
 
@@ -218,7 +361,7 @@ sum $\beta$ rules give $s\ T\ t$ for any parallel terms. See
 
 \begin{lemma}[Boolean canonicity]\label{maximum:canonicity}
 Every closed term at $\BoolT$ is $\beta$-convertible to one of the two
-tags.
+tags. No term at $0$ is closed.
 \end{lemma}
 \begin{proof}
 Use a logical predicate on terms in a fixed target context. At $0$ the
@@ -233,7 +376,8 @@ the lambda case extend the substitution by the good argument and use
 function $\beta$. In the case rule use the known tag, extend the
 substitution in that branch and use sum $\beta$. Empty elimination has
 an impossible premise. The empty substitution gives the closed result,
-including conversion of the payload at $1$. See
+including conversion of the payload at $1$, and excludes a closed
+term of type $0$. See
 \lean{Canonicity}{boolCanonical}.
 \end{proof}
 
@@ -256,8 +400,8 @@ in $T$ nor a separate confluence theorem.
 \end{proof}
 
 \begin{example}[A closing context]
-In $x:X,y:X$, substitute $\BoolT$ for $X$. One context gives the two
-different answers:
+In $y:X,x:X$, substitute $\BoolT$ for $X$. One context gives the two
+different answers.
 \[
  K[\,\cdot\,]= (\lambda y.\,(\lambda x.\,[\,\cdot\,])\,\LeftT)\,\RightT,
  \qquad K[x]\bconv\LeftT,\qquad K[y]\bconv\RightT.
@@ -267,17 +411,122 @@ abstract atom had to be supplied before type substitution. See
 \lean{Examples}{worked} and \lean{Bridge}{bridge}.
 \end{example}
 
-\section{The unconditional maximum}
+\begin{corollary}[What follows from Scherer's Corollary 6]\label{maximum:short}
+Assume only $C\subseteq E$. Then
+$E=E_{\mathrm{cat}}$ is the greatest candidate.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{maximum:member} the proposed syntactic theory qualifies.
+Lemma~\ref{maximum:contextual} gives $T\subseteq C\subseteq E$ for
+every candidate $T$. By soundness $E\subseteq E_{\mathrm{cat}}$.
+For the reverse inclusion take sets as a non-preorder. Its theory
+is a candidate by Lemma~\ref{maximum:one-category}, so every universally
+valid equation belongs to $E$. Equivalently one can use the term
+category above. The conditional Lean theorem for $E$ is
+\lean{Maximum}{maximum}.
+\end{proof}
 
-Let $F$ mean agreement at every valuation of $M\Gamma$, for every ground
-assignment $M$. Interpret $0$ by the empty set, $1$ by a singleton and
-arrows by all functions. Every ground type denotes a finite set.
+\subsection{Why give another proof?}
+
+The rest of this paper proves the premise of
+Corollary~\ref{maximum:short}. Two examples explain why the choice of
+model matters. Write $\neg X=X\to0$. At
+\[
+ u:\neg\neg X\ \vdash\ \LeftT,\RightT:\BoolT
+\]
+there is no variable of type $X$. Yet interpreting $X$ as $1$
+allows $u=\lambda k.k()$ and the tags differ. Choosing $0$ for $X$
+instead makes $u\,(\lambda z:0.z)$ a term of $0$, so the resulting
+judgment cannot distinguish them. Conversely, $v:\neg X$ rules out
+every inhabited interpretation of $X$. See
+\lean{Examples}{lostInNeutralModel} and \lean{Examples}{needsEmpty}.
+
+Even when a context has a valuation, the answers chosen along a
+path need not hold together. In the context
+\[
+ f:(X\to\BoolT)\to\BoolT,\quad g:(Y\to\BoolT)\to\BoolT,\quad
+ c:X\to Y\to0,\quad z:1
+\]
+ask $f$ and $g$ each to return $\LeftT$ on the constant left
+function and $\RightT$ on the constant right function.
+If $X$ were empty its constant functions would coincide.
+Likewise for $Y$. In finite sets both carriers must therefore be
+inhabited, which contradicts the type of $c$. The context by itself
+has a valuation with both carriers empty. The corresponding
+syntactic refutation is \lean{Probes}{incompatible}.
+
+Definition~12 of \cite{scherer} counts variables of atomic type
+at a disagreement. In the first example that count gives zero for
+$X$ and loses the consistency needed in the proof of Theorem~11.
+In the second, two trees differing only on the impossible row raise
+a question about Theorem~13 that depends on how one reads the
+focused rules. Our \noteurl{separation-audit}{separation audit}
+gives that reading. Neither example refutes Corollary~6. Nothing
+below depends on the outcome of this issue. We split on the atoms
+before asking which paths are possible and prove that all the
+replies on an accepted path have a common interpretation.
+
+\section{The greatest candidate from finite observations}
+
+Let $M$ range over ground assignments, including assignments of $0$.
+Interpret $0$ by the empty set, $1$ by a singleton, sums by disjoint
+unions, products by cartesian products and arrows by all functions.
+Write $D(B)$ for the set interpreting a ground type $B$. A valuation
+$\rho$ of $M\Gamma$ gives each variable $x:A$ a value in $D(MA)$.
+Define
+\[
+ s\ F\ t \quad\Longleftrightarrow\quad
+ \forall M\ \forall \rho\in D(M\Gamma),\qquad
+    \den{Ms}(\rho)=\den{Mt}(\rho).
+\]
+There is no test at $M$ if its context has no valuation.
+Every ground type denotes a finite set.
 Conversely a sum of copies of $1$ represents every finite cardinality,
 including zero. Bijections at atoms transport evaluations by induction,
 using conjugation at arrows. For each term pair only finitely many atoms
 require representatives. In Lean, $F$ uses Scherer's ground assignments
 \cite{scherer}. Corollary~\ref{maximum:finsets} proves equality with the
 theory of arbitrary finite sets by a different route.
+
+\begin{lemma}[Reading and writing a value]\label{maximum:read}
+For every ground $B$ we can list $D(B)$, decide equality on it,
+and write a closed term $w_B(v):B$ denoting any $v\in D(B)$.
+For any $\Gamma\vdash q:B$ and family $\Gamma\vdash k_v:A$
+indexed by these values, there is a term $r_B(q,k):A$ in $\Gamma$
+with
+\[
+ \den{r_B(q,k)}(\rho)=\den{k_v}(\rho)
+ \qquad\text{where } v=\den q(\rho).
+\]
+Any other atoms in these terms may be interpreted by empty sets.
+\end{lemma}
+\begin{proof}
+Construct the operations together by induction on $B$. Use the empty
+list at $0$. There is nothing to write, and the reader eliminates
+$q:0$. At $1$ write $()$ and take the unique continuation. At a sum
+list the two tagged lists, write by injection and read by case analysis,
+reading the bound variable with the appropriate continuations weakened
+under its binder. At a product take all pairs, write componentwise
+and read the first projection followed by the second. Each comparison
+uses only the tag and the component comparisons.
+
+At $B=U\to V$, list the inputs $a_1,\ldots,a_n$ without repetitions.
+All vectors of length $n$ over $D(V)$ give the function table listing.
+Every input has an index, so no default output is needed. Pointwise
+comparison decides equality. The empty domain has one empty table,
+even if $D(V)$ is empty. A nonempty domain and empty codomain give
+no tables. For a function $f$ put
+\[
+ w_B(f)=\lambda x:U.\,r_U(x,a\mapsto w_V(f(a))).
+\]
+Weakening the closed outputs under $x$ is implicit. The equation for
+$r_U$ proves correctness pointwise. To read $q:B$, successively
+read $q\,w_U(a_i)$ at $V$, retaining each output to index the next
+continuation. At the end choose $k_f$ from the resulting vector.
+The equation for $r_V$ proves by induction on the input list that
+this vector is the table of $\den q(\rho)$. See
+\lean{Enumeration}{Listing.arr} and \lean{Presentation}{present}.
+\end{proof}
 
 \begin{lemma}[Finite contextual equivalence]\label{maximum:finite-contextual}
 $F=C$.
@@ -288,25 +537,24 @@ to the closed results. Set soundness rules out different
 tags. Auxiliary atoms used by the closing context can be interpreted by
 empty sets.
 
-For the converse, fix an assignment and valuation. Equality of the
-results is decidable by finite enumeration, even at function types. If
-they differ, we build a separating context. At each ground type construct
-a finite list of values, a term writing any specified value, and a reader
-that takes a term and selects a continuation according to its value. Use
-empty elimination at $0$, a single continuation at $1$, splitting at
-sums and successive projections at products.
-
-To write a function, read the input and write the corresponding output.
-To read a function, apply it to every represented input and read the
-vector of answers. An empty domain gives an empty table. No arbitrary
-default is required in an empty codomain. See
-\lean{Enumeration}{Listing.arr} and \lean{Presentation}{present}.
-
-Abstract the free variables and apply the abstractions to their written
-values. Apply a test function to the resulting single hole. This function
-reads the value and returns $\LeftT$ on the first semantic result and
-$\RightT$ elsewhere. Soundness and Lemma~\ref{maximum:canonicity} give the two
-required $\beta$ conversions. The construction
+Conversely suppose $s\ C\ t$ and fix $M,\rho$. By
+Lemma~\ref{maximum:read} compare the results at $B=MA$.
+If they differ, let $a$ be the first result. Write
+$M\Gamma=(x_1:B_1,\ldots,x_m:B_m)$ and put $k_v=\LeftT$ when $v=a$
+and $k_v=\RightT$ otherwise. Use
+\[
+\begin{aligned}
+ h&=\lambda y:B.\,r_B(y,k),\\
+ K[\,\cdot\,]&=
+ h\bigl((\lambda x_1\ldots x_m.\,[\,\cdot\,])\,
+ w_{B_1}(\rho x_1)\cdots w_{B_m}(\rho x_m)\bigr).
+\end{aligned}
+\]
+The reader may use $y$ several times but $K$ has exactly one hole.
+Its values on the two terms are the left and right tags in that order.
+By Lemma~\ref{maximum:canonicity} each closed result converts by
+$\beta$ to a tag. Soundness forces the indicated tag, contradicting
+$s\ C\ t$. Thus the results agree at every $M,\rho$. The construction
 \lean{Separation}{separate} returns actual syntax for the context.
 \end{proof}
 
@@ -337,29 +585,71 @@ distinct.
 \section{Ground instances and the separation hypothesis}
 
 Let $G$ ask for the syntactic equation $Ms\beq Mt$ under every ground
-substitution. Soundness gives $G\subseteq F$. For the reverse inclusion
-we use \lean{Ground}{ground\_complete}. We give the main steps because
-the difference between ground and open types matters here.
+substitution. Soundness gives $G\subseteq F$. We prove the reverse
+inclusion without assuming any completeness theorem.
 
-\begin{enumerate}
-\item Call a type \emph{dense} if equality after supplying every closed
-argument implies equality in that variable, with arbitrary parameters.
-This holds at $0$ by empty $\eta$ and at $1$ by unit $\eta$. It passes
-to sums by splitting, products by unpacking and retracts by precomposing
-with a retraction and substituting its section.
-\item Every ground type lies in the closure of $0,1$ under these
-operations. For arrows recurse on the construction of the domain. Maps
-out of $0$ reduce to $1$, maps out of $1$ to the codomain, maps out of a
-sum to a pair of maps and maps out of a product to curried maps. A domain
-retraction induces one by precomposition. Only retractions in the
-indicated directions are needed.
-\item Compare closed terms by induction on their ground result type.
-Use projections at products and sum canonicity plus injectivity of
-semantic injections at sums. At arrows abstract a fresh variable, use
-density at its type and apply induction at the codomain. Eliminate ground
-context variables one at a time by density. Internal annotations may
-still contain atoms.
-\end{enumerate}
+\begin{lemma}[Density]\label{maximum:density}
+Let $B$ be ground. If $\Gamma,x:B\vdash u,v:A$ satisfy
+$u[w/x]\beq v[w/x]$ for every closed $w:B$, then $u\beq v$.
+There is no restriction on $\Gamma$ or $A$.
+\end{lemma}
+\begin{proof}
+Call the property density. It holds at $0$ by empty $\eta$ and
+at $1$ by substitution of $()$ and unit $\eta$. For a sum apply
+density on each summand to the equation after injection, then
+use strong sum $\eta$. For a product replace $x$ by a pair of
+independent variables and use density twice, retaining the other
+variable as a parameter. Substitute the projections back.
+
+Write $B\triangleleft D$ for a definable retraction with closed
+$e:B\to D$, $d:D\to B$ and $d(e\,x)\beq x$. If $D$ is dense,
+compare the bodies at $d\,y$ for fresh $y:D$. Every closed value
+of $y$ gives a closed argument at $B$. Density at $D$ yields the
+equation at $d\,y$, and putting $y=e\,x$ proves density at $B$.
+
+Let $\mathcal S$ be the closure of $0,1$ under sums, products and
+retracts. For $U\in\mathcal S$, induction on its construction proves
+$U\to V\in\mathcal S$ for \emph{every} $V\in\mathcal S$. Use
+\[
+\begin{aligned}
+ (0\to V)&\triangleleft 1,&
+ (1\to V)&\triangleleft V,\\
+ (U_1+U_2\to V)&\triangleleft (U_1\to V)\times(U_2\to V),\\
+ (U_1\times U_2\to V)&\triangleleft (U_1\to U_2\to V).
+\end{aligned}
+\]
+Use empty elimination, evaluation at $()$, restriction to injections
+with case analysis, and currying with uncurrying, respectively.
+The round trips are equations by the corresponding $\eta$ rules.
+In the product case first apply the induction hypothesis to $U_2$,
+then to $U_1$. For $U\triangleleft D$ precompose with $d$ to encode
+and with $e$ to decode, obtaining $(U\to V)\triangleleft(D\to V)$.
+Thus $\mathcal S$ contains every ground type and every member is
+dense. See \lean{Retractions}{Small.arr} and
+\lean{Retractions}{ground\_small}.
+\end{proof}
+
+\begin{lemma}[Ground completeness]\label{maximum:ground}
+When the context and result type are ground, agreement at every
+valuation implies $E$. Internal annotations can still contain atoms,
+interpreted by empty sets. In particular $F=G$.
+\end{lemma}
+\begin{proof}
+First compare closed terms by induction on the result type.
+There is no closed term at $0$. At $1$ use uniqueness and at
+products compare projections. At a sum, the predicate in
+Lemma~\ref{maximum:canonicity} converts each term to an injection by
+$\beta$. Its tag and the value of its payload are forced by equality
+in the disjoint union. Induction identifies the payloads. At
+$U\to V$, apply both terms to each closed argument of type $U$.
+The results agree in sets, so induction at $V$ identifies them.
+Lemma~\ref{maximum:density} gives equality on a fresh variable.
+Abstract and use function $\eta$. For a nonempty ground context,
+substitute each closed term for the last variable. The resulting
+equations still hold in sets by substitution. Induction on context
+length and density finish the proof. Apply this to $Ms,Mt$ to
+obtain $F\subseteq G$. See \lean{Ground}{ground\_complete}.
+\end{proof}
 
 \begin{theorem}[Ground-completeness equivalences]\label{maximum:ground-equivalences}
 Without the separation hypothesis we have
@@ -384,22 +674,39 @@ See \lean{Ground}{maximum\_iff\_joint}. The theorem
 Scherer's Corollary~6 states $C=E$. Tabatabai \cite{tabatabai}
 cites finite completeness. We do not assume either result.
 
-\section{Maximum for strong beta-eta}
+\section{Proof of the maximum theorem}\label{maximum:assembly}
+
+We now prove the missing direction $F\subseteq E$. Here is the
+logical structure of the argument. A \emph{simple type} is generated
+from one atom $Z$ and $\BoolT$ by arrows. A \emph{path} tests a
+finite sequence of fully applied variables in a simple context and
+returns $\LeftT$ exactly when every call gives its specified reply.
+Arguments may contain further calls. The syntax is made precise in
+Section~\ref{sup:path}.
+
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item For every such path $p$, either $p\beq\RightT$ or some
+ground assignment and valuation give $p$ the value $\LeftT$.
+The proof begins in Appendix~\ref{dg:start} and concludes at
+Corollary~\ref{dg:paths}.
+\item Given (i), finite agreement at \emph{any} judgment implies
+an equation in $E$. This is the reduction concluding at
+Corollary~\ref{sup:conclusion}. It uses no assumption about arbitrary models
+of higher-order calls beyond (i).
+\end{enumerate}
+The reduction is presented first so the reader can see why the
+particular finite construction in (i) suffices.
 
 \begin{theorem}[Syntactic maximum]\label{maximum:solution}
 For the full language of Section~1, $E=F=C=G$.
 In particular $E$ is the greatest candidate.
 \end{theorem}
 \begin{proof}
-We give the proof with references to the two longer arguments.
-A \emph{sign} for $X$ is a term of $X$ or a term of $X\to0$
-in the current context. A simple type is built from one atom $Z$
-and $\BoolT$ by arrows. A path asks for a specified finite list
-of Boolean replies to fully applied variables at simple types.
-The arguments can themselves contain such calls.
+Suppose $s\ F\ t$. A \emph{sign} for $X$ is a term of $X$ or a
+term of $X\to0$ in the current context.
 
 \emph{Removing signs.}
-The \noteurl{support-reduction}{fourth paper} proves that for any
+Theorem~\ref{sup:cancel} shows that for any
 fresh $k:A\to\BoolT$, an equation $k\,s\beq k\,t$ implies
 $s\beq t$. The proof compares the arguments of calls at a
 fresh predicate, including calls made through a projection or a
@@ -417,7 +724,7 @@ atom already has a sign. Apply it to the finitely many atoms in
 $\Gamma,A$. Finite agreement passes to both premises.
 
 \emph{Fixed signs.}
-By paper~4, in a signed context it suffices to interpret the
+In a signed context it suffices to interpret the
 refuted atoms by $0$ and the inhabited atoms by the same arbitrary
 inhabited ground type. Replace the latter atoms by $Z$, abstract
 the context and work under $z:Z$. The reverse syntactic step uses
@@ -427,13 +734,15 @@ reduce the result to products of simple types or a refuted
 type. Compare products by projections and simple terms by
 a fresh Boolean predicate. Normalize the Boolean test to a finite
 tree. To prove equality it suffices to refute every path to a
-bad leaf. The precise reductions are
+bad leaf. Finite agreement rules out a valuation reaching any such
+leaf. This is precisely where (i) gives an equation. The reductions
+are formalized in
 \lean{Discharge}{maximum\_iff\_fixed} and
 \lean{Discharge}{maximum\_iff\_paths\_only}.
 
 \emph{Paths.}
-The \noteurl{finite-traces}{fifth paper} represents a possible
-history of calls by a diagram. It assigns a bit to every Boolean
+To prove (i) represent a possible history of calls by a diagram.
+It assigns a bit to every Boolean
 call key at a fixed rank. A key records the head name and the
 tables for its arguments one rank lower. At a large enough rank,
 splitting on the calls gives either a proof that the path fails
@@ -449,16 +758,18 @@ Consequently both tables lift to the same table on the large
 world. Each head can now answer consistently on actual semantic
 inputs. Build the values in order of type height, then prove by
 induction on term size that they reproduce the accepting read.
-Paper~5, Section~11, proves the bounds and both inductions.
+The proof of Corollary~\ref{dg:paths} includes the size bounds
+and both inductions.
 See \lean{Solution}{realize} and \lean{Solution}{diagramAcceptance}.
 
-Thus an infeasible path has a $\beta\eta$ refutation. The reductions
-give $F\subseteq E$. Theorem~\ref{maximum:finite-maximum} and
-Section~5 finish the proof. The formal conclusions are
+Thus (i) and (ii) give $s\beq t$. Soundness gives the converse
+inclusion, so $E=F$. Lemmas~\ref{maximum:finite-contextual}
+and~\ref{maximum:ground} identify $C$ and $G$ with $F$. Apply
+Theorem~\ref{maximum:finite-maximum}. The formal conclusions are
 \lean{Solution}{fixedReflection} and \lean{Solution}{fullMaximum}.
 \end{proof}
 
-\begin{theorem}[Simpson's categorical maximum]\label{maximum:categorical}
+\begin{theorem}[Categorical identification]\label{maximum:categorical}
 For every bicartesian closed category $\mathcal D$ that is not a
 preorder,
 \[
@@ -480,7 +791,8 @@ $1\to1+1$ differ at the unique input. Lifting codes and functions
 separately gives the example at every pair of Lean universe levels.
 See \lean{CodeModel}{BCCC.sets\_nonThin}. Thus the equality of
 relations holds at each pair of levels, and the maximum transfers
-along it. See \lean{Simpson}{identification} and
+along it. This proves Theorem~\ref{maximum:headline}. See
+\lean{Simpson}{identification} and
 \lean{Simpson}{simpson}. The weaker statement follows by restricting
 the competitors, as in \lean{Simpson}{simpson\_maximal}.
 \end{proof}
@@ -507,12 +819,12 @@ See \lean{FiniteSets}{finiteSets\_exact} and
 
 \section{A constructive separation theorem}
 
-The negative formulation $F\subseteq E$ alone gives only the
-double negation of a finite countermodel for $s\ne_{\beta\eta} t$ in
-constructive logic. A second argument keeps the witness.
+From $F\subseteq E$ alone, knowing that $s\ne_{\beta\eta} t$ gives
+$\neg(s\ F\ t)$. Constructively this negation of a universal statement
+need not supply a failing instance. A second argument keeps the witness.
 
 \begin{theorem}[Equation or separator]\label{maximum:positive}
-For every $\Gamma\vdash s,t:A$ we have the following disjunction:
+For every $\Gamma\vdash s,t:A$ we have
 \[
  s\beq t\quad\lor\quad
  \exists M,K\quad K[Ms]\bconv\LeftT\quad\land\quad K[Mt]\bconv\RightT .
@@ -534,11 +846,18 @@ return $P$. For a substitution $N$ use the ground instance
 $M\circ N$. See \lean{Witness}{rules} and
 \lean{Witness}{reindex}. We do not assume consistency of $R_P$.
 
-We prove that $u\,R_P\,v$ implies $(u\beq v)\lor P$.
+We prove that $u\,R_P\,v$ implies $(u\beq v)\lor P$. We give the
+steps explicitly since the reduction for $F$ cannot simply be
+applied to $R_P$.
+
+\emph{Boolean results.}
 In a simple context first consider $b\,R_P\,\LeftT$.
-Normalize $\ite b\RightT\LeftT$ to a long form. Apply
-\lean{Accepting}{refute\_or\_accept} and \lean{Solution}{realize}
-from paper~5, Sections~8 and 11. We get either an equation to
+Normalize $\ite b\RightT\LeftT$ to a long form
+by Theorem~\ref{sup:long}. Apply the Boolean alternative
+of Theorem~\ref{dg:boolean}, combining
+\lean{Accepting}{refute\_or\_accept}, \lean{Solution}{realize}
+and \lean{Traces}{Samples.witness}.
+We get either an equation to
 $\RightT$ or a ground model and valuation giving $\LeftT$. In the first
 case Boolean double negation gives $b\beq\LeftT$. This identity
 follows by splitting a single Boolean variable and substituting
@@ -546,19 +865,47 @@ $b$. In the second case inspect $R_P$ at just that model.
 An equation contradicts soundness there, leaving $P$. This is
 \lean{Witness}{boolean}.
 
-For simple $u,v$ under $z:Z$, take $b$ to test equality of
-$k\,u$ and $k\,v$ for a fresh Boolean predicate $k$. Congruence
-gives $b\,R_P\,\LeftT$. A proof of $b\beq\LeftT$ yields the two
-calls equal, so cancellation gives $u\beq v$.
-Products require both components. A refutation of the result type
-gives the equation by empty $\eta$. For a local retraction compare
-the encoded terms and apply the decoder to the equation.
-Abstraction, the one-atom substitution and the atom case rule now
-give the same disjunction for arbitrary $u,v$. At each step pass
-on $P$ immediately if obtained. See \lean{Witness}{simple},
+\emph{Simple results.}
+At a simple type under $z:Z$, take $x=k\,u$, $y=k\,v$ for a fresh
+variable $k$ of the appropriate function type with result $\BoolT$.
+Define
+\[
+   b=\mathsf{same}(x,y)=
+   \ite{x}{y}{(\ite{y}{\RightT}{\LeftT})}.
+\]
+Congruence gives $x\,R_P\,y$. Replace $x$ by $y$ in $b$ and use
+$\mathsf{same}(y,y)\beq\LeftT$ to obtain $b\,R_P\,\LeftT$.
+Pass on $P$ if obtained. Otherwise $b\beq\LeftT$. The truth table
+$\ite{b}{x}{y}\beq y$ then gives $x\beq y$. Cancelling the fresh
+predicate gives $u\beq v$. See \lean{BooleanCase}{equal\_test}
+and \lean{Discharge}{cancellation}.
+
+\emph{General results.}
+Use the reductions of Appendices~\ref{sup:start} and~\ref{sup:rules}
+in the following
+order. Throughout, a proof of $P$ ends the argument immediately.
+\begin{enumerate}[leftmargin=*]
+\item For products project and use both equations. A refutation
+of the result type gives the equation by empty $\eta$.
+For a local retraction, $R_P$ relates the encodings by
+Lemma~\ref{maximum:term-substitution}. Decode only after obtaining
+an equation in $E$. This handles all types over $Z$ under $z:Z$.
+\item With one atom in the context and result, abstract the context
+and weaken to $z:Z$. Use the preceding step, then apply the two
+abstractions to the original variables in the enlarged context.
+\item In a signed judgment, send refuted atoms to $0$ and inhabited
+ones to $Z$. Stability of $R_P$ gives the premise of the preceding
+step. Recover the original equation in $E$ using the signed
+recovery lemma~\ref{sup:signed}, which also discharges $z:Z$.
+\item Split on each atom of the context and result. Weakening
+preserves $R_P$ in both branches. If both branches give equations,
+apply the atom case rule (Theorem~\ref{sup:case}) in $E$.
+\end{enumerate}
+See \lean{Witness}{simple},
 \lean{Witness}{point}, \lean{Witness}{abstract\_all},
 \lean{Witness}{signed} and \lean{Witness}{split\_atoms}.
 
+\emph{Choosing the proposition.}
 Take $P$ to be the separator assertion for the original $s,t$.
 For each ground $M$, \lean{Algorithm}{atModel} tests all valuations
 of $M\Gamma$. If they agree, ground completeness gives $Ms\beq Mt$.
@@ -572,10 +919,14 @@ If a typically ambiguous typed congruence containing $\beta$
 equates a pair outside $E$, it is total.
 \end{corollary}
 \begin{proof}
-Use the substitution and context of Theorem~\ref{maximum:positive}.
-The two $\beta$ conversions identify the tags. Apply
-Lemma~\ref{maximum:collapse}. This gives a second proof of the
-inclusion for every candidate. See \lean{Witness}{collapse}.
+Apply Theorem~\ref{maximum:positive} to any related pair.
+The first alternative gives the equation in $E$. In the second,
+use the substitution and context. The two $\beta$ conversions
+identify the tags, so Lemma~\ref{maximum:collapse} gives totality.
+For a pair outside $E$ only the second alternative remains.
+For a consistent candidate only the first remains. This proves
+the inclusion directly, without double negation elimination.
+See \lean{Witness}{collapse}.
 \end{proof}
 
 \subsection{Computing a context once inequivalence is known}
@@ -603,7 +954,7 @@ Even with repetitions, sending each value to an index at which
 it occurs makes $B$ a retract of the sum of $n$ units.
 See \lean{Searching}{section\_size}.
 
-By the transfer argument of \noteurl{support-reduction}{paper~4},
+By Lemma~\ref{sup:transfer},
 agreement at all trials of stage $n$ implies agreement first for
 the common type $B$, then for the separating substitution.
 Only the atoms of the context and result are needed for transfer.
@@ -619,7 +970,26 @@ See \lean{Searching}{accessible}, \lean{Searching}{loop}
 and \lean{Searching}{separator}.
 \end{proof}
 
-\newpage
+\begin{example}[Why the search varies the size]
+Scherer \cite[Section~7.1]{scherer} recalls that a single finite
+interpretation cannot test all programs. For an exact threshold
+take $v:X^n$ and $f:X^n\to\BoolT$, where $X^0=1$ and
+$X^{n+1}=X\times X^n$. Compare the constant $\RightT$ with the
+program that returns $\LeftT$ just when
+\[
+ f(v)=\LeftT\qquad\text{and}\qquad
+ f(v[i\gets v_j])=\RightT\quad\text{for all }i<j .
+\]
+Here $v[i\gets v_j]$ replaces coordinate $i$ by coordinate $j$.
+Nested cases implement the test. A repeated coordinate would force
+opposite replies at the same argument. Conversely, given $n$ distinct
+values, form their tuple and let $f$ recognize just that tuple.
+Thus the programs differ at some valuation exactly when $X$ has
+at least $n$ elements. Lemma~\ref{maximum:read} turns this valuation
+into a closed test as in Section~4. See \lean{Many}{detects\_iff}
+and \lean{Many}{unbounded}.
+\end{example}
+
 \subsection{Using one certificate in many categories}
 
 Simpson \cite{simpson} already connects maximality with completeness
@@ -682,7 +1052,7 @@ $\RightT$ in that order, and use the returned certificate for an
 arbitrary non-preorder.
 \end{example}
 
-\newpage
+\clearpage
 \section{Which terms must the congruence compare?}
 
 Problem~15 writes an equation without a context. Simpson's earlier
@@ -749,7 +1119,6 @@ annotations by stability of $E$. We never assume that the atoms in
 the result type include all the atoms in the term.
 \end{example}
 
-\newpage
 \subsection{What weakening does}
 
 Suppose now that a relation compares terms at every judgment.
@@ -813,7 +1182,7 @@ all renamings, in particular weakening. The converse inclusion follows
 from the five generating equations. See \lean{Reduction}{Reduction.beta\_iff}.
 \end{proof}
 
-\newpage
+\clearpage
 \section{Lean verification}
 
 The Lean 4.33.1 statements \lean{Simpson}{simpson},
@@ -849,13 +1218,16 @@ Executable separator & \lean{Searching}{Searching.separator}\\
 \bottomrule
 \end{tabular}
 \end{center}
-The verification script builds from clean sources, checks the
-axiom set of each named library declaration and replays every
-module in Lean's kernel. A second replay includes the imported
-dependencies in a fresh environment. The test file checks
-the conclusion for an arbitrary candidate, varies the universe
-levels, evaluates the search at sizes zero through three and
-applies the computed certificate to an arbitrary non-preorder.
+From the repository root run \texttt{python3 -B scripts/check.py}
+with the pinned Lean toolchain. No external Lean packages are needed.
+The script builds 121 modules from clean sources, checks exact axiom
+sets for 1712 named declarations and replays the modules in the kernel.
+A second replay includes the imports in a fresh environment.
+Three auxiliary declarations use classical choice. None is needed
+for the maximum or separator theorems. Tests vary the universe
+levels, instantiate the theorem with an arbitrary candidate, run the
+search at sizes zero through three and apply a computed certificate
+to an arbitrary non-preorder.
 
 The categorical structure consists of arrows, operations and their
 universal laws. It assumes no equations on terms. Lean compares
@@ -864,8 +1236,1991 @@ The direct transport by bijections and the alternative category of term
 classes are separate arguments on paper. The development does not
 formalize Scherer's full focusing calculus or use its canonicity theorem.
 
+All Lean links use a fixed revision. The appendices include the
+arguments needed from the papers on
+\noteurl{support-reduction}{the atom case rule} and
+\noteurl{finite-traces}{finite traces}.
+
+\clearpage
+\appendix
+\section{From finite tests to one atom}\label{sup:start}
+
+We prove step (ii) of Section~\ref{maximum:assembly}. By
+Theorem~\ref{maximum:ground-equivalences}, showing that $F\subseteq E$
+will prove maximum. In this appendix we reduce this inclusion to
+two assertions. One discharges assumptions about the atoms. The other
+requires only one atom with a point. Appendix~\ref{sup:rules} proves
+the first and reduces the second to the path alternative.
+
+\subsection{The two assertions}
+Write $\ACase$ for the following rule.
+\[
+ \frac{\Gamma,x:X\vdash s\beq t\qquad
+       \Gamma,n:X\to0\vdash s\beq t}{\Gamma\vdash s\beq t}.
+\]
+Both terms come from $\Gamma$ and use neither fresh variable.
+The conclusion is an equation. No term of $X+(X\to0)$ is requested.
+Eliminating two contradictory branches alone does not prove this rule
+for general equations.
+
+\begin{definition}[Signed judgment]
+Call a judgment \emph{signed} when each atom $X$ in its context
+$\Gamma$ or result type $A$ has either a term of $X$ in $\Gamma$ or
+a term of $X\to0$ there. Call these atoms the interface. Atoms used
+only in internal annotations require no sign.
+\end{definition}
+
+\begin{lemma}[Reduction by support]\label{sup:split}
+Maximum holds if and only if $\ACase$ holds and
+ground substitutions jointly reflect $E$ for signed judgments.
+\end{lemma}
+
+\begin{proof}
+\emph{Necessity.} In a finite interpretation, inspect the list of
+values of $X$. A nonempty list supplies the first hypothesis. An empty
+list, together with its coverage proof, supplies the second. Either
+equation gives agreement at the original environment. Apply finite
+completeness. Signed reflection is an instance of general reflection.
+
+\emph{Sufficiency.} Start with finite equality and split on each atom of
+the interface. Add either the atom or its refutation to the context.
+Finite equality survives weakening. Every step records a sign and
+introduces no other atom. At the end, ground completeness gives all
+the required ground equations. Apply signed reflection and remove
+the splits in reverse order using $\ACase$.
+See \lean{Split}{maximum\_iff\_split}.
+\end{proof}
+
+\subsection{Equalizing the sizes of nonempty atoms}
+
+\begin{lemma}[Transfer]\label{sup:transfer}
+Compare two ground assignments $M,N$.
+Suppose that for each interface atom $X$ there are maps
+\[
+ e_X:\den{MX}\to\den{NX},\qquad d_X:\den{NX}\to\den{MX},
+ \qquad d_X(e_X(x))=x .
+\]
+Then agreement at $N$ implies agreement at $M$. In particular a
+disagreement at $M$ survives enlargement to $N$. Higher-order variables
+require care because a function may itself receive functions as inputs.
+\end{lemma}
+
+\begin{proof}
+At each interface atom relate $x$ to $e_X(x)$.
+Use any relation at the other atoms. At $0$ use the empty relation,
+at $1$ the total one. Relate pairs componentwise and injections when
+they have the same tag and related payloads. At arrows put
+\[
+ f\agree_{B\to C}g
+ \quad\Longleftrightarrow\quad
+ \forall x,y,\quad x\agree_B y\Longrightarrow f(x)\agree_C g(y).
+\]
+Induction on a term gives related results at related environments.
+A case expression takes the same branch on both sides.
+For a lambda extend the environments by any related pair.
+This argument requires no retractions at internal types.
+
+On types built from interface atoms, lift the maps to satisfy
+\[
+ x\agree_B e_B(x),\qquad x\agree_B y\Longrightarrow d_B(y)=x .
+\]
+At products and sums proceed componentwise. For functions define
+\[
+ \begin{aligned}
+ e_{B\to C}(f)(y)&=e_C(f(d_B(y))),\\
+ d_{B\to C}(g)(x)&=d_C(g(e_B(x))).
+ \end{aligned}
+\]
+For the first property, $x\agree_B y$ implies $d_B(y)=x$.
+For the second apply related functions to $x$ and $e_B(x)$ and
+use recovery at $C$. Lift each $M$-environment this way. The two
+$M$-results are recovered from the same $N$-result, so they agree.
+See \lean{Transfer}{fundamental}, \lean{Transfer}{liftType} and
+\lean{Transfer}{transfer}.
+\end{proof}
+
+\begin{theorem}[Common size]
+It suffices to test every inhabited
+ground type $K$ and all assignments of either $0$ or $K$ to each atom.
+\end{theorem}
+
+\begin{proof}
+Fix $M$. Let $X_1,\ldots,X_k$ list the interface atoms. Form
+\[
+               K=MX_1+\cdots+MX_k+1 .
+\]
+Repetitions are harmless. The final summand supplies a point even
+when the list is empty. Use $K$ for every atom whose $MX$ is inhabited
+and $0$ otherwise. Each inhabited interface type $MX$ embeds into
+its own summand. Project back, using the first point of its finite
+list on the other summands. When $MX$ is empty, both maps to and
+from $0$ exist by elimination. Apply the transfer lemma. The other
+direction follows by restricting the models.
+
+Thus \lean{Uniform}{uniform\_maximum} gives the same greatest theory
+using simpler tests. The common size is chosen separately for each
+original model. This construction leaves the size unbounded.
+It proves no lower bound.
+\end{proof}
+
+\subsection{Fixing the support once}
+
+Mark every atom positive or negative, with a justifying term of $X$
+or $X\to0$ for each interface atom. Such marks exist in a signed
+judgment by induction on the finite list of occurrences. For each
+inhabited ground $K$, take
+\[
+ M_K(X)=
+ \begin{cases}
+ K &\text{if $X$ is marked positive},\\
+ 0 &\text{otherwise}.
+ \end{cases}
+\]
+Every assignment of $0$ or $K$ with a valuation of $\Gamma$ must obey
+the marks on the interface. A positive term cannot evaluate in $0$.
+A negative one cannot refute a chosen point of $K$. Agreement on
+the interface suffices by the transfer lemma with identity maps up
+to type transport. Without a valuation the comparison is vacuous.
+Thus testing precisely this family as $K$ varies is equivalent to
+all finite tests. See \lean{Fixed}{fixed\_iff}.
+
+\begin{theorem}[Fixed reflection]\label{sup:fixed}
+Let $\FRef$ assert that agreement in this
+family implies syntactic equality for every such marked judgment.
+Lemma~\ref{sup:split} and the preceding equivalences give
+\[
+       \operatorname{Maximum}(E)\iff\ACase\ \land\ \FRef .
+\]
+\end{theorem}
+
+The theorem \lean{Fixed}{maximum\_iff\_fixed} checks both directions.
+
+\subsection{Recovering an equation after type substitution}\label{sup:obs}
+
+The two reductions below change the types in a judgment. To undo the
+change, we need a syntactic version of the transfer argument in Lemma~\ref{sup:transfer}.
+Open terms of sum type complicate this step. A variable of type $A+B$
+need not reduce to either injection.
+
+\begin{definition}[Observation and closure]
+Let $P$ relate terms of types $A,B$ in any common
+context. An observation in $\Delta$ consists of two terms
+\[
+        \Delta,x:A\vdash l:C,\qquad \Delta,y:B\vdash r:C
+\]
+with the same answer type. It tests $P$ if, after every substitution
+$\rho$ for $\Delta$, $l[\rho,a]\beq r[\rho,b]$ whenever $P(a,b)$ holds
+in the new context. Write $\overline P(s,t)$ if after every substitution
+for the parameters of $s,t$, every such test gives equal answers on
+the resulting terms. This use of paired observations follows the
+logical relations tradition of Pitts \cite{pitts}. Our observations
+compare open terms by $E$ here. In Appendix~\ref{sup:rules} we use the same argument
+with a conditional equation. The present case has constant guard $\RightT$.
+\end{definition}
+
+Here are three ways to use closure. First, if $P(s[\sigma],t[\sigma])$
+holds after every substitution $\sigma$, then $\overline P(s,t)$
+by testing at the identity after each $\sigma$. Second,
+$\overline P$ is stable under substitution by composition. Third,
+we can replace either member by an $E$-equal term, by congruence of
+the tests. See \lean{Observations}{Close.of},
+\lean{Observations}{Close.sub} and \lean{Observations}{Close.adjust}.
+
+\begin{lemma}[Composition]
+Suppose two open terms $f,g$ send $P$-related
+arguments to $\overline Q$-related results under all substitutions.
+They send $\overline P$-related arguments to $\overline Q$-related
+results as well.
+\end{lemma}
+\begin{proof}
+Precompose any test of $Q$ with $f,g$.
+The assumption makes this a test of $P$. Apply the definition of
+$\overline P$. See \lean{Observations}{Close.bind}.
+\end{proof}
+
+\paragraph{The relation at a type.} Fix an assignment $M$. For each $A$ define
+$P_A$ between terms of types $A$ and $MA$. Write $R_A=\overline{P_A}$.
+Choose any $P_X$ at atoms. Take $P_0$ empty and $P_1$ total.
+At products require $R$ on corresponding projections. At sums require
+the same injection and $R$ on its payloads. At arrows require that
+after any substitution, applying the functions to $R$-related arguments
+gives $R$-related results.
+
+\begin{theorem}[Fundamental lemma]
+Let $\Gamma\vdash s:A$. If $\sigma,\tau$ assign $R$-related terms to
+the variables of $\Gamma,M\Gamma$, then $R_A(s[\sigma],(Ms)[\tau])$.
+\end{theorem}
+
+\begin{proof}
+Induct on $s$. At a lambda extend the environments by related arguments
+and use $\beta$. For application, composition lets us first handle the
+functions at $P$ and then apply the arrow clause. For case elimination
+use composition on the scrutinees. At $P$ they have matching tags,
+so $\beta$ and the induction hypothesis on the selected branch suffice.
+For a pair use projection $\beta$ and stability of closure under
+substitution to get the raw product clause after every substitution.
+For a projection compose with the projection test. Injections give
+the raw sum clause directly after substitution. Variables use the
+environment hypothesis and the unit uses the total relation.
+In a context proving $0$, all observations agree by empty $\eta$.
+See \lean{Parametricity}{fundamental}.
+\end{proof}
+
+\subsection{Lifting a retraction through syntax}\label{sup:lift}
+
+\lead{Lifting maps.} In a context $\Delta$, suppose we have maps
+$e_X:X\to MX$ and $d_X:MX\to X$ at each interface atom. Require,
+also after every substitution for $\Delta$,
+\[
+  R_X(x,e_X(x)),\qquad P_X(x,y)\ \Longrightarrow\ d_X(y)\beq x.
+\]
+The second implication holds for $R_X$ too, by testing with the identity
+and $d_X$. For an injection defined without parameters and a left inverse
+using $\Delta$, take $P_X(x,y)$ to mean $e_X(x)\beq y$.
+
+Lift the maps through products, sums and arrows by the formulas of
+Lemma~\ref{sup:transfer}. At an arrow, recovery on the domain proves that the encoded
+function respects related arguments. Conversely, apply two related
+functions to $x,e(x)$ and use recovery on the codomain and arrow $\eta$.
+At a sum, to relate $s$ and its encoding, take any observation.
+Expand both answers by strong sum $\eta$ on the same input. The two
+injection cases follow from the payload clauses. For recovery, first
+check the two matching injections by $\beta$, then test with the
+identity and the decoder. This works even for a neutral $s$.
+
+\begin{theorem}[Syntactic transfer]\label{sup:transfer-syntax}
+If $Ms\beq Mt$, then $s[\sigma]\beq t[\sigma]$
+for any $\sigma$ assigning terms in $\Delta$ to $\Gamma$, given the
+above maps for the interface.
+\end{theorem}
+
+\begin{proof}
+Encode the values of $\sigma$ to get
+a related environment for $M\Gamma$. Apply the fundamental lemma to
+both terms. Decoding their equal results recovers each original term.
+See \lean{ChangeTypes}{reflect}. The types used only inside the terms
+need no maps.
+\end{proof}
+
+\begin{proposition}[The two branches]
+Keep all atoms other than $X$ unchanged.
+For $s,t$ from $\Gamma$ we have the following equivalences, with
+substitution throughout the judgment.
+\[
+\begin{aligned}
+ \Gamma,x:X\vdash s\beq t
+   &\iff s[1+X/X]\beq t[1+X/X],\\
+ \Gamma,n:X\to0\vdash s\beq t
+   &\iff s[0/X]\beq t[0/X].
+\end{aligned}
+\]
+\end{proposition}
+
+\begin{proof}
+Forward, use $\inl()$ or the identity on $0$ for the new assumption.
+Backward, in the first context use $\inr$ and project with default $x$.
+In the second use $n$ and empty elimination, taking the raw relation
+empty. Any input of $X$ there proves $0$, so every test agrees.
+See \lean{BranchInstances}{present\_branch} and
+\lean{BranchInstances}{absent\_branch}. Thus $\ACase$ is exactly
+\lean{BranchInstances}{TwoInstances}, the assertion that these two
+substitutions jointly reflect $E$. We shall prove this in Appendix~\ref{sup:rules}.
+\end{proof}
+
+\lead{Why keep both?} Substitution is simultaneous and performed once.
+In $1+X$ the new occurrence of $X$ remains untouched. In context
+$n:X\to0$ this substitution makes $\LeftT\beq\RightT$ provable,
+although the two tags differ at $X=0$. In context $u:(X\to0)\to0$,
+substituting $0$ has the same effect, although the tags differ at $X=1$.
+
+\subsection{One pointed atom and two base types}\label{sup:one}
+
+\begin{lemma}[Recovery of a signed judgment]\label{sup:signed}
+In a signed judgment choose marks as above. Let $N$ send the
+positive atoms to $Z$ and the negative ones to $0$. Then
+\[
+ N\Gamma,z:Z\vdash Ns\beq Nt:NA\quad\Longrightarrow\quad
+ \Gamma\vdash s\beq t:A ,
+\]
+where $z$ is a fresh variable.
+\end{lemma}
+\begin{proof}
+In the premise replace $Z$ by the type
+$B=X_1+\cdots+X_k+1$ listing the original interface atoms.
+Substitute the last injection for $z$. Now the equation is at
+the composite substitution sending positive atoms to $B$ and
+negative atoms to $0$. Each positive interface atom embeds in its
+own summand. Its decoder uses the given term of that atom on all
+other summands. At each negative atom use the given refutation and
+empty elimination, as in the second branch above. Apply
+Theorem~\ref{sup:transfer-syntax} with the identity environment
+of $\Gamma$. See \lean{SingleAtom}{unbundle}.
+\end{proof}
+
+\begin{theorem}[One pointed atom]\label{sup:point}
+$\FRef$ is equivalent to the following statement.
+For $z:Z\vdash s,t:A$, with
+\[
+                A ::= Z\mid \BoolT\mid A\to A,
+                \qquad \BoolT=1+1 ,
+\]
+agreement in every finite interpretation implies $s\beq t$.
+Only the interface is restricted. Terms may still use the full calculus.
+There is no bound on arrow order.
+\end{theorem}
+
+\begin{proof}
+\lead{One atom.} First allow any result built from $Z,0,1,+,\times,\to$.
+This case follows from $\FRef$ since $z$ supplies the only positive
+witness. Conversely, take a marked judgment with finite agreement,
+using \lean{Fixed}{fixed\_iff}. Send atoms marked positive to $Z$ and
+those marked negative to $0$. Add $z:Z$ and abstract all other parameters.
+Finite agreement survives both operations. The one-atom assertion
+gives an equation. Apply both sides to the parameters again.
+
+Apply Lemma~\ref{sup:signed} to recover the original equation.
+This proves \lean{SingleAtom}{fixed\_iff\_point}.
+
+\lead{Removing the remaining type constructors.} Work under $z:Z$.
+By induction, each result type either has a refutation, or has a
+point and a retraction into a product of simple types. All maps
+may use $z$. A refutation applied to $s$ proves $0$, so in that
+case any equation follows.
+\begin{itemize}
+\item At $Z$ take $z$ and the identity. At $0$ the identity
+refutes the type. The unit retracts into $\BoolT$.
+\item A projection refutes a product with a refuted factor.
+Otherwise combine the points and retractions componentwise.
+\item Refute a sum with both sides refuted by cases. With one
+side refuted, eliminate it into the other side. With both
+inhabited, store a tag and both payloads, using a chosen point in
+the unused slot. The decoder selects the indicated payload.
+Its composite with the encoder is the identity on each injection
+by $\beta$, hence everywhere by strong sum $\eta$.
+\item For a refuted domain, all functions agree by empty and
+arrow $\eta$, and empty elimination gives a function. For a
+pointed domain and refuted codomain, application at the point
+refutes the function type. Otherwise take a constant function
+at the codomain point and lift retractions through arrows using
+the formulas of Lemma~\ref{sup:transfer}.
+\end{itemize}
+Finally,
+\[
+ ((A\times B)\to C)\simeq (A\to B\to C),\qquad
+ (A\to B\times C)\simeq (A\to B)\times(A\to C)
+\]
+by pairing, projection, currying and $\beta\eta$. Thus an arrow
+between two products of simple types retracts into a product of
+simple types. See \lean{LocalRetract}{withTag} and
+\lean{ArrowBasis}{classify}. Finite agreement is preserved by the
+encoding and each projection. Apply the simple-type assertion to
+each component, reassemble by product $\eta$ and decode. This
+proves \lean{ArrowBasis}{fixed\_iff\_arrow}.
+\end{proof}
+
+\begin{example}[The encoding]
+For $(Z+0)\to(Z+\BoolT)$, discard
+the impossible input tag. Store an output as a tag and two payloads.
+Use $z$ and $\LeftT$ to fill unused fields. Projecting the encoded
+function gives three comparisons, at $Z\to\BoolT$, $Z\to Z$ and
+$Z\to\BoolT$. Decoding reads the tag and uses just the selected field.
+\end{example}
+
+\subsection{Removing internal uses of other types}
+
+Call the types generated by the grammar of Theorem~\ref{sup:point} simple. A \emph{neutral} is a variable of
+simple type applied to zero or more long arguments. Define \emph{long
+forms} by the following rules.
+\begin{itemize}
+\item At an arrow use a lambda with a long body.
+\item At $Z$ use a neutral of type $Z$. At $\BoolT$ use a tag.
+\item At either base type one may also test a neutral of type
+$\BoolT$ and give a long form for each answer.
+\end{itemize}
+The Boolean operations abbreviate injections of $()$ and case expressions
+ignoring their unit arguments. The grammar allows nested calls to the
+same variable.
+
+\begin{theorem}[Normalization]\label{sup:long}
+In a simple context at a simple result type,
+every term of the full calculus is $E$-equal to a long form.
+For background on normalization with sums see \cite{adhs}. Here we
+only need existence.
+\end{theorem}
+
+\begin{proof}
+Write $G_A$ for the following property of terms.
+
+At $Z$ require a long representative. At all other atoms and $0$
+use the empty predicate. At $1$ accept every term. At a product require
+both projections to satisfy their predicates. At an arrow require
+preservation of $G$ on arguments after every renaming. At a sum allow
+a finite tree of neutral Boolean tests with injections of good payloads
+at the leaves, up to $E$.
+
+The predicates respect renaming and $E$. They are closed under testing
+a neutral Boolean by induction on type. At arrows move application
+through the test. At products move the projections through it. At sums
+join the trees. Induction on terms now proves preservation by good
+substitutions. For case elimination, induct on the scrutinee tree.
+At a leaf apply $\beta$. At a test move the case into each branch
+and use closure under testing. See \lean{LongForms}{good\_split}.
+
+Finally, at simple types prove together that neutrals are good and
+good terms have long representatives. A Boolean neutral tests itself
+with the two tags as leaves. At an arrow apply a good function to a
+fresh variable and abstract again by $\eta$. In the other direction,
+replace a good argument by its long representative and extend the
+neutral application. Apply preservation to the identity substitution.
+See \lean{LongForms}{normalize}. We need no uniqueness of
+representatives.
+\end{proof}
+
+\clearpage
+\section{The atom case rule and the path reduction}\label{sup:rules}
+
+We first prove $\ACase$ at Boolean results. Applying that rule
+to $k(s),k(t)$ for a fresh variable $k:A\to\BoolT$ gives a
+Boolean equation. Getting back to $s\beq t$ is the main difficulty.
+We prove that this cancellation works for every $A$ by recording
+how an atomic result was computed. At the end we use the same
+cancellation to reduce $\FRef$ to paths.
+
+\subsection{Discharging the split for Boolean results}
+
+\begin{theorem}[Boolean atom case]\label{sup:boolean}
+$\ACase$ holds for $s,t:\BoolT$ in every context.
+The context can include arbitrary higher-order variables and types
+involving $0$. We also prove a stronger test for a single Boolean $b$.
+Suppose that $Mb\beq\LeftT$ for every simultaneous substitution with
+\[
+                MX\in\{0,1+X\}\qquad\text{for every atom }X .
+\]
+Then $b\beq\LeftT$.
+\end{theorem}
+
+The proof is constructive. We explain how it works without first deciding
+whether each type has a term.
+
+\begin{definition}[Conditional equations]
+For $c:\BoolT$ in $\Omega$, write
+$u\equiv_c v$ for terms of type $A$ in any common context $\Gamma$ if
+\[
+  (\ite{c[\rho]}{z}{u[\sigma]})\beq
+  (\ite{c[\rho]}{z}{v[\sigma]})
+\]
+for every $\Delta$, independent substitutions $\rho,\sigma$ assigning
+terms in $\Delta$ to $\Omega,\Gamma$, and every $\Delta\vdash z:A$.
+With the closed guard $\RightT$ this is just $E$.
+\end{definition}
+The relation has the following two elementary properties.
+\begin{enumerate}
+\item If $\Omega,a:D\vdash c\beq\LeftT$ and $\Gamma$ has a term of
+type $D$, then $u\equiv_c v$ for any $u,v$. Substitute this term,
+transported along $\sigma$, for $a$.
+\item If $c\equiv_c\LeftT$, then $c\beq\LeftT$. Take both substitutions
+to be identities and $z=\LeftT$. The left side reduces by the Boolean
+laws to $c$ and the right side to $\LeftT$.
+\end{enumerate}
+See \lean{GuardEq}{EqAt.dead} and \lean{GuardEq}{close\_guard}.
+
+The relation is stable under substitution and under applying any
+one-input term $f$. To see the latter, insert a second test of $c$
+around the input, with a common left branch. Move $f$ through the
+inner test by \lean{TermOps}{observe}. In the outer right branch
+only the inner right branch matters. This repeated-test law follows
+by the two cases of sum $\eta$. Apply the hypothesis to the inner
+test. Function extensionality follows by applying both sides to a
+fresh variable, moving application through the test and using arrow
+$\eta$. For a sum variable check both injections with arbitrary payloads
+by sum $\eta$. See \lean{GuardEq}{EqAt.use}, \lean{GuardEq}{EqAt.ext}
+and \lean{GuardEq}{EqAt.bySum}.
+
+\begin{lemma}[Guarded transfer]\label{sup:guarded}
+In Section~\ref{sup:obs} use $\equiv_c$ in the answers of a test
+and in the conclusion of closure. Write $R_A^c$ for the resulting
+closed relation, using the same type clauses with this closure.
+The fundamental lemma still holds. The lifts in
+Section~\ref{sup:lift} still satisfy
+\[
+ R_A^c(x,e_A(x)),\qquad R_A^c(x,y)\Longrightarrow x\equiv_c d_A(y)
+\]
+if the corresponding obligations hold at atoms. These statements
+include all substitutions for the parameters of the maps.
+\end{lemma}
+\begin{proof}
+Fix $c$ in every test, even when the context of its inputs changes.
+Substitution and replacement under a one-input term prove stability
+and replacement for closure. Precomposing the two tests proves
+composition as before. The raw sum clause still requires matching
+injections. Each $\beta$ computation in the fundamental lemma is
+valid since $E$ implies $\equiv_c$.
+
+For recovery, test the raw relation with the identity and decoder.
+At a product use the two projection tests and pair their answers.
+At a sum the two raw cases reduce to recovery at the payload.
+For encoding an arbitrary sum term, compare the answers to a
+test first on a fresh sum variable. Check both injections by
+the payload hypothesis, use conditional sum case reasoning and
+substitute the given term. See \lean{ChangeTypes}{sum\_up}.
+
+At an arrow $A\to B$, related inputs $a,y$ satisfy
+$a\equiv_c d_A(y)$. Thus $f(a)\equiv_c f(d_A(y))$.
+Encoding the latter result at $B$ and replacing the first
+member gives the required relation to $e_{A\to B}(f)(y)$.
+For raw related functions $f,g$, use $a,e_A(a)$ at a fresh $a$.
+Recovery at $B$ gives
+$f(a)\equiv_c d_B(g(e_A(a)))$. Conditional extensionality gives
+the result. See \lean{ChangeTypes}{liftArr} and
+\lean{ChangeTypes}{Lift.recover}.
+\end{proof}
+
+\begin{definition}[Handled type]
+Say $D$ is handled if there is a term
+of $D$ or if $c\beq\LeftT$ after adding $a:D$. The latter condition
+does not require a term of $D\to0$. Both alternatives survive substitution.
+\end{definition}
+
+\begin{lemma}[Finite list reduction]
+To prove $c\beq\LeftT$, it suffices to do so after any substitution
+when each type of a given finite list is handled.
+\end{lemma}
+
+\begin{proof}
+Indeed, induct on the list. Once the tail is handled, run the proposed
+proof first in the context extended by the head type $D$. The new
+variable handles $D$. The equation just obtained is precisely the second
+alternative for $D$ in the smaller context. Run the proposed proof
+there. The empty list uses the identity substitution.
+See \lean{Activity}{explore}.
+\end{proof}
+
+\subsection{A support lemma without the atom case rule}
+
+The \emph{support} of a
+model is the set of atoms with nonempty interpretation. For every atom
+$X$ prescribe an inhabited ground type $K(X)$ with a chosen value.
+
+\begin{lemma}[Support]\label{sup:witness}
+For every finite context $\Gamma$ we can construct either a term
+$\Gamma\vdash q:0$ or a ground substitution $M$ with
+$M(X)\in\{0,K(X)\}$ at every atom and a valuation of $M\Gamma$.
+\end{lemma}
+\begin{proof}
+Branch on the finitely many atom occurrences in $\Gamma$. In the
+positive branch add a variable of $X$ and interpret $X$ by $K(X)$. In the
+negative branch add a variable of $X\to0$ and interpret $X$ by $0$. A
+positive sign supplies a term and a semantic witness. A negative one
+supplies a refutation and a proof of semantic emptiness.
+
+At each node retain the original variables in the enlarged context
+and a single assignment $M$. For every atom processed so far the
+current sign must have a term in that context and agree with the
+current $M$. On a repeated occurrence update the assignment and the
+witness for that atom together, weakening all others. Earlier
+hypotheses stay available but need no semantic witnesses. The
+valuation we seek is only for the original context. This is the
+invariant in \lean{Support}{Support.push} and
+\lean{Support}{Support.branch}.
+
+Propagate signs through types. A product is positive if both factors are
+positive, a sum if either is. For $A\to B$, a negative $A$ gives the
+empty eliminator after applying its refutation. A positive $B$ gives a
+constant function. Otherwise an inhabitant of $A$ and a refutation of
+$B$ refute the arrow by application. Each construction works for terms
+and for the semantic values after substitution.
+
+At a leaf a negative entry of $\Gamma$ contradicts its original variable.
+If all entries are positive return the values. If both branches at $X$
+give contradictions, abstract them to $n:X\to0$ and
+$m:(X\to0)\to0$. Then $m\,n$ refutes the unsplit context. There is no
+appeal to excluded middle in the object calculus. See
+\lean{Support}{Support.find}.
+\end{proof}
+
+\subsection{Lifting only the types that have terms}
+
+Apply the list argument to $b$ and all proper subexpressions of the
+types in $\Gamma$. Write $\sigma$ for the resulting substitution into
+$\Delta$ and $c=b[\sigma]$. For $\Delta$ apply Lemma~\ref{sup:witness}
+with each $K(X)=1$. It gives either a term of
+$0$, which finishes the proof, or an assignment $mX\in\{0,1\}$ with
+a valuation. Expand this assignment to $M$ by keeping $0$ and replacing
+$1$ at $X$ by $1+X$.
+
+\lead{Defaults.} Given $x:D$ in $\Delta$, we have a term of $MD$.
+Indeed, induction on $D$ gives either a term of $MD$ and a value of
+$mD$, or a refutation of $MD$ and a proof that $mD$ has no value.
+The cases use the usual rules for inhabited products, sums and functions.
+For example, an empty domain gives a function by empty elimination.
+The second alternative contradicts the value of $mx$
+at the chosen valuation. See \lean{Activity}{defaultAt}.
+
+\begin{lemma}[Conditional lifting]
+Given $x:D$ with all proper subexpressions handled, we can
+construct maps between $D$ and $MD$ satisfying both conclusions
+of Lemma~\ref{sup:guarded}. At an expanded atom relate $a$ to $\inr(a)$ up to
+$E$. At an atom sent to $0$ take the empty relation.
+\end{lemma}
+
+\begin{proof}
+\begin{itemize}
+\item A term of $X$ forces $mX=1$. Use $\inr$ and decode the other
+tag using the given term. The cases $0,1$ use the ordinary lifts.
+At a product the projections give both terms needed for recursion.
+\item For $D=A\to B$, a term of $A$ supplies a term of $B$ by
+application. Recurse on both. Otherwise use the second alternative for
+$A$. Encode constantly at the default for $MD$ and decode constantly at
+$x$. Any related arguments supply an $A$, so all conditional answers
+agree. For recovery apply both functions to a fresh $A$ and use the
+same argument. See \lean{GuardedLift}{ignoredDomain}.
+\item At $A+B$ handle each side separately. If a term of the side
+is supplied, lift its payload and restore the tag. In the other case
+use the defaults for the whole sum in both directions. Any original
+payload then makes every conditional equation hold. Use the sum
+argument of Section~\ref{sup:lift}. See \lean{GuardedLift}{bySides}.
+\end{itemize}
+This proves \lean{Activity}{liveLift}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{sup:boolean}]
+Apply conditional lifting to the terms of $\sigma$
+to obtain a related environment $\tau$. The fundamental lemma and the
+ordinary Boolean decoder recover $c$ and $\LeftT$ up to $\equiv_c$.
+The two encoded results are equal since $(Mb)[\tau]\beq\LeftT$.
+Hence $c\equiv_c\LeftT$, giving the required equation by the second elementary property above.
+See \lean{BooleanCase}{reflect\_yes}.
+
+For two Booleans $s,t$, take $b$ to test equality of the tags. By
+the four Boolean cases, $b\beq\LeftT$ iff $s\beq t$. Every $M$ supplies
+one branch hypothesis at $X$, either $\inl()$ or the identity on $0$.
+Thus $Mb\beq\LeftT$. This proves \lean{BooleanCase}{boolean\_atomCase}.
+\end{proof}
+
+\subsection{Observing a result under a Boolean condition}\label{sup:along}
+
+\begin{theorem}[Unrestricted cancellation]\label{sup:cancel}
+In any context $\Gamma$ and at any
+type $A$, if $k(s)\beq k(t)$ with $k:A\to\BoolT$ fresh, then $s\beq t$.
+\end{theorem}
+
+We will prove this theorem in the next few subsections.
+We must allow the result of a call to come through a sum or product.
+For example, given $u:(X\to Y)+Y$, an atomic result of type $Y$ may
+come from either side of $u$. The left side also needs an argument.
+
+\begin{definition}[Equality along a path]
+For $p:\BoolT$ in $\Gamma$ write
+$s=_p t$ if for every $z$ of the same type,
+\[
+     (\ite p s z)\beq(\ite p t z).
+\]
+Here $p,s,t$ share one substitution. Taking $z=t$ gives
+$(\ite p s t)\beq t$. The converse follows by the repeated-test law.
+It is stable under substitution and application. It also permits
+abstraction when the test comes from the outer context.
+See \lean{Along}{Along.mk} and \lean{Along}{Along.abs}.
+\end{definition}
+
+\begin{definition}[Predicate observation along a path]
+Write $s\sim_p t$ if $k(s)=_p k(t)$ for a fresh Boolean predicate $k$.
+Equivalently, this holds after every substitution, for every predicate
+in the new context. One direction substitutes for the fresh variable,
+the other weakens by it. This condition survives type substitution by
+the fresh-variable formulation. See \lean{Seen}{Seen.inst}.
+\end{definition}
+
+The guard in $=_p$ selects the left branch and is substituted
+together with the inputs. The earlier relation $\equiv_c$ selects
+the right branch and allows the guard an independent substitution.
+We shall use only $=_p$ and $\sim_p$ from now on.
+
+Write $q\le p$ if $p=_q\LeftT$. Both relations restrict from
+$p$ to $q$. For $=_p$, take the equation $\ite p s t\beq t$ along
+$q$ and use $p=_q\LeftT$. For $\sim_p$ do the same after adding a
+fresh predicate. Both relations also respect applying the same term
+context to their inputs. For $\sim_p$ precompose the predicate with
+that context. See \lean{OnPath}{Along.restrict} and \lean{OnPath}{Seen.use}.
+
+Given a Boolean test $b$, put
+\[
+       p_l=\ite b p \RightT,\qquad p_r=\ite b \RightT p .
+\]
+Both refine $p$ and force $b$ to be $\LeftT$ and $\RightT$,
+respectively. An equation along both holds along $p$. Indeed, split
+the expression $\ite p s t$ on $b$ by Boolean $\eta$. In the
+left branch replace the guard by $p_l$, in the right by $p_r$.
+Both replacements follow from the repeated-test law. Now use
+the two equations. If $\LeftT=_p\RightT$, every equation holds
+along $p$ by the case expression in Lemma~\ref{maximum:collapse}.
+See \lean{Along}{Along.join} and \lean{Along}{Along.impossible}.
+
+\subsection{Comparing payloads of open sums}\label{sup:sum}
+\lead{Recovering a sum.} Write $\mathsf{tag}:A+B\to\BoolT$ for the
+case that reports the side and ignores the payload.
+For $s,t:A+B$ compare their Boolean tags.
+Also compare their left projections using a fresh default $a:A$, and
+their right projections using a fresh default $b:B$. For example,
+$L(s,a)$ returns the left payload of $s$ when present and $a$ otherwise.
+No default in the original context is required.
+
+Form $C(s,t)$ by cases on $s$. On $\inl(a)$ return $\inl(L(t,a))$.
+On $\inr(b)$ return $\inr(R(t,b))$. By the four cases of sum $\eta$,
+\[
+ C(s,t)\beq\ite{\mathsf{same}(\mathsf{tag}(s),\mathsf{tag}(t))}{t}{s}.
+\]
+Thus $C(s,s)\beq s$, and when the tags agree $C(s,t)\beq t$.
+If $L(s,a)\beq L(t,a)$ and $R(s,b)\beq R(t,b)$ for fresh
+defaults, then $C(s,s)\beq C(s,t)$ by congruence in the branches.
+See \lean{SumRecovery}{recover\_sum}.
+
+\begin{lemma}[Selecting a side]
+Let $x:A+B$ and $b=\mathsf{tag}(x)$. When
+$b=_p\LeftT$, for every $a:A$ we have
+\[
+              \inl(L(x,a))=_p x .
+\]
+\end{lemma}
+
+\begin{proof}
+Use $C(\inl(a),x)$ of the preceding construction. It has the displayed left side as
+its value and agrees with $x$ on matching tags. Consequently, if
+$x=_p y$, then $L(x,a)=_p L(y,a')$ for any two defaults. Apply the
+left projection with default $a'$ to $\inl(L(x,a))=_p y$ and use
+$\beta$. The right side is symmetric. See \lean{Payload}{Along.payloadL}.
+\end{proof}
+
+\begin{lemma}[Joining the branches]
+For $x:A+B$ in $\Gamma$ put $b=\mathsf{tag}(x)$.
+Write $p_l,p_r$ for the refinements of
+Section~\ref{sup:along} at $b$. With implicit weakening, the following rule holds.
+\[
+ \frac{\Gamma,a:A\vdash s=_{p_l} t\qquad
+       \Gamma,d:B\vdash s=_{p_r} t}{\Gamma\vdash s=_p t}
+\]
+\end{lemma}
+
+\begin{proof}
+The new variables supply defaults that may be missing in $\Gamma$.
+Neither occurs in $s,t,p,x$. To remove $a$, let $z=\ite{p_l}s t$.
+In the extended context $z\beq t$. In $\Gamma$ we obtain
+\[
+   (\ite b z t)
+   \beq \mathsf{case}\ x\ \mathsf{of}\
+              \inl(a)\mapsto z\mid\inr(d)\mapsto t
+   \beq t .
+\]
+The first equality follows by sum $\eta$, the second by the extended
+equation and the constant case law. Along $p_l$, the outer test selects
+$z$ and the inner test selects $s$. Thus $s=_{p_l}t$ in $\Gamma$.
+Remove $d$ on the other side and join the two refinements.
+See \lean{Payload}{Along.popL} and \lean{Payload}{Along.cover}.
+\end{proof}
+
+\subsection{A finite description of each atomic term}\label{sup:access}
+
+Call $(\Delta,q)$ a future of $(\Gamma,p)$ along a renaming $\rho$
+if $q\le p[\rho]$. A renaming sends variables to variables of the
+same type. It can add parameters or identify old variables.
+The two children of a split at $x:A+B$ are the extended contexts
+and refined tests in Section~\ref{sup:sum}. They are futures by weakening.
+
+\begin{definition}[Local predicates]
+Consider a property $F(p,s)$ of terms, with
+the context implicit. Require stability in every future and under
+replacement by an equal term along $p$. Require it to hold whenever
+$\LeftT=_p\RightT$, and to follow from its two child instances at any
+sum $x$. See \lean{World}{Laws}. Define $G_F(p,s)$ by the type of $s$.
+\begin{itemize}
+\item At atoms require $F(p,s)$. At $0,1$ accept every term.
+At products require the property $G_F$ of both projections.
+\item At arrows require the renamed function to take $G_F$ arguments
+to $G_F$ results in every future.
+\item At sums, in every future where the tag is left along $q$,
+require $G_F$ of the left payload projection for \emph{every} default.
+Use the symmetric condition for the right tag.
+\end{itemize}
+\end{definition}
+
+These clauses obey the same laws by induction on type. In particular,
+to join two function proofs, take a future and an argument there.
+Split on the renamed sum, weaken the argument into both children,
+use each proof and join at the result type. The children are futures
+of the original children by lifting $\rho$ over the extra variable.
+For a sum result carry the forced tag and the default into both children
+and join at the selected payload type. See \lean{World}{Next.onLeft}
+and \lean{Computable}{Laws.lift}.
+
+\begin{theorem}[Preservation]
+A term substituted with $G_F$ terms satisfies
+$G_F$.
+\end{theorem}
+
+\begin{proof}
+Induct on the term. At a case split on the substituted scrutinee.
+In the left child use the fresh $a$ as default. The sum clause supplies
+$G_F$ of the projection $L(x,a)$. Extend the substitution by this
+projection. By Section~\ref{sup:sum}, the scrutinee equals its left injection
+along this test, so $\beta$ and the left branch induction suffice.
+Treat the right child similarly and join. At a lambda extend the
+substitution by any good argument in a future. At empty elimination
+the two tags agree by empty $\eta$. The other constructors follow
+from the clauses and $\beta$. See \lean{Fundamental}{preserve}.
+\end{proof}
+
+\lead{First use.} An \emph{access} starts at a variable. It can project
+a product, apply a function or project a sum with any default when the
+test forces that side. Say $s$ is covered if a finite tree of child
+splits ends on each branch in either $\LeftT=_q\RightT$ or equality
+along $q$ to an access. Allow arbitrary arguments. Coverage obeys the
+laws by induction on trees. For $F$ equal to coverage, every access
+satisfies $G_F$ by induction on type, appending the requested elimination.
+So variables qualify. Apply preservation to the identity substitution.
+\emph{Every atomic term is covered.} See \lean{Access}{coverage}.
+
+\subsection{Why it suffices to compare two accesses}\label{sup:robust}
+
+\begin{definition}[Robustness]
+A term $s$ is \emph{robust} along $p$ if in every future $(\Delta,q)$
+along $\rho$, for every term $t$ of its type there,
+\[
+                s[\rho]\sim_q t\quad\Longrightarrow\quad s[\rho]=_q t .
+\]
+\end{definition}
+
+This defines a property of the first term only. It obeys the laws of
+Section~\ref{sup:access}. For the joining law, take a future and a comparison with
+an arbitrary $t$. Split on the renamed sum. Weaken $t$ and the comparison
+into each child and use the corresponding robustness proof. Join the
+resulting equations by Section~\ref{sup:sum}. See \lean{Robust}{robust}.
+
+\lead{The comparison lemma needed.} Suppose $s,t$ are accesses ending
+at the same atom. Require each argument at an application in the first
+access to be robust along $p$. Impose no condition on arguments of
+the second access, or on defaults in either. We need
+\[
+                   s\sim_p t\quad\Longrightarrow\quad s=_p t .
+\]
+The next two subsections prove this implication. First we show why it suffices.
+
+An atomic access with robust arguments is then robust against
+\emph{every} term. Take a future and cover the other term there by
+Section~\ref{sup:access}. Induct on that finite tree. An impossible branch gives
+every equation. At an access leaf, transport the comparison along
+the leaf equation and use the lemma. At a split, the first access
+still has robust arguments in each child. Apply induction and join.
+See \lean{Robust}{compare\_cover}.
+
+\begin{theorem}[Second use of preservation]
+Take $F$ to be robustness. For each type $A$ we have
+\[
+ \text{access with robust arguments}\ \Longrightarrow\
+ G_F(p,s)\ \Longrightarrow\ F(p,s).
+\]
+\end{theorem}
+
+\begin{proof}
+Prove both implications together by induction on $A$.
+At atoms use the preceding paragraph and the definition of $G_F$.
+At $0,1$ use uniqueness. At products append projections in the first
+implication. In the second compare both projections using $\sim_p$
+and conclude by product $\eta$.
+
+For the first implication at $A\to B$, move to a future and take a
+$G_F$ argument. The second implication at $A$ gives its robustness.
+Append this application and use the first implication at $B$. Conversely
+apply the function to a fresh variable, which qualifies by the first
+implication at $A$. Use the second implication at $B$ and arrow $\eta$.
+
+At sums append any permitted projection. Conversely, $s\sim_p t$
+gives equality of tags along $p$ by testing with the tag. Split on $s$.
+In each child the selected projections with the fresh default satisfy
+$\sim$ there. The first projection term has $G_F$ by the sum clause,
+so the induction hypothesis equates the two payloads. Restore their
+injections by Section~\ref{sup:sum} and join. See \lean{Robust}{second\_pass}.
+
+Variables now satisfy $G_F$. Preservation at the identity substitution
+gives $G_F$ for all terms and hence robustness, conditional only on
+the comparison lemma.
+\end{proof}
+
+\subsection{Recording a sequence of eliminations}\label{sup:record}
+
+We now prove the comparison lemma without assuming that all terms
+are robust. Let $M$ send every atom $X$ to $X\times\BoolT$.
+In Section~\ref{sup:obs} use the raw atomic relation
+$x\beq\pi_1 y$. Pairing with $\LeftT$ and taking the first
+projection give the maps of Section~\ref{sup:lift}. Thus we can
+decode any related argument, with decoder $d_A:MA\to A$.
+Also, if $\sigma,\tau$ are related environments then
+$p[\sigma]\beq(Mp)[\tau]$ for any Boolean $p$. Indeed, the
+fundamental lemma gives related results. The two identities test
+the raw relation at $\BoolT$ by matching tags and unit $\eta$.
+
+The type $D_A$ of a label is given by
+\[
+ \begin{aligned}
+ D_X=D_0=D_1&=\BoolT,\\
+ D_{A\times B}=D_{A+B}&=D_A\times D_B,\\
+ D_{A\to B}&=A\to D_B .
+ \end{aligned}
+\]
+A label offers a field for \emph{each} side of a sum. Its function
+arguments have their original types. For $x:A$ and $\ell:D_A$ write
+$r_A(x,\ell):MA$ for the following term. At an atom pair $x,\ell$.
+At $0,1$ return $x$. On a pair recurse on the corresponding projections.
+On a sum split $x$, keep its tag and recurse on its payload with the
+corresponding field of $\ell$. At an arrow put
+\[
+ r_{A\to B}(f,\ell)=
+ \lambda y:MA.\,r_B\bigl(f(d_A(y)),\ell(d_A(y))\bigr).
+\]
+Then $x$ and $r_A(x,\ell)$ satisfy the relation of Section~\ref{sup:obs}. Induct
+on $A$. On a sum expand both test answers by sum $\eta$ on $x$ and
+use the payload result. On a function use $d_A(y)\beq a$ whenever
+$a,y$ are related. In particular for such arguments,
+\[
+            r_{A\to B}(f,\ell)\,y\beq r_B(f(a),\ell(a)).
+\]
+See \lean{Recorder}{record\_match} and \lean{Recorder}{record\_app}.
+
+\lead{Reading a label.} Write an atomic access as a head variable $f$
+and a route $u$ listing its eliminations. Given a substitution $\sigma$
+and label $\ell_f$, follow the route on the label. At a product or sum
+take the indicated field. Ignore payload defaults. At an application
+to $a$ apply the label to $a[\sigma]$. The answer $u^*(\sigma,\ell_f)$
+is Boolean. For example, if $f:(X\to Y)+Y$, then
+$D_{(X\to Y)+Y}=(X\to\BoolT)\times\BoolT$. Taking the left side and
+applying to $a$ reads $(\pi_1\ell_f)(a[\sigma])$. Taking the right
+side reads $\pi_2\ell_f$.
+
+Give every variable $f$ an independent label, setting
+$\tau(Mf)=r(\sigma(f),\ell_f)$. Along $p[\sigma]$, the transformed
+access at every stage equals the recording of its original substituted
+value with the current label. At an application the fundamental lemma
+relates $a[\sigma]$ and $(Ma)[\tau]$, so the displayed equation applies.
+For a sum the required tag is forced. Restore the original injection
+as in Section~\ref{sup:sum}, record it, then project by $\beta$. A product uses
+projection $\beta$ directly. Thus at the endpoint the second projection
+reads $u^*(\sigma,\ell_f)$. See \lean{Route}{Route.observe}.
+
+\subsection{Unrestricted cancellation and the atom case rule}
+
+\begin{theorem}[Atom case rule]\label{sup:case}
+The rule $\ACase$ holds in every context and at every result type.
+\end{theorem}
+
+\begin{proof}[Proof of Theorems~\ref{sup:cancel} and~\ref{sup:case}]
+Let the accesses $s=u(f)$ and $t=v(g)$ of Section~\ref{sup:robust} satisfy
+$s\sim_p t$. Instantiate this comparison with $M$, use $\tau$ of
+Section~\ref{sup:record} and test with the second projection. The Boolean guard
+is preserved by Section~\ref{sup:record}. Thus for every substitution and all labels
+\[
+                u^*(\sigma,\ell_f)=_{p[\sigma]}v^*(\sigma,\ell_g).
+\]
+See \lean{Route}{Seen.routes}. Any Boolean can be read uniformly by
+putting it at every leaf and ignoring function inputs. Distinct heads
+can therefore be labelled with opposite tags. Then $\LeftT=_p\RightT$
+and we are done. Equal heads admit every common label.
+
+\lead{Comparing routes from the same head.} Start with the identical
+head values. Maintain equality along $p$ of the current values and
+agreement of the remaining readings for every substitution and label.
+Induct on the first route.
+\begin{itemize}
+\item At a product or sum, different fields allow opposite uniform
+labels. For the same field we can put any label there, filling the other
+field uniformly. Projection preserves equality of values. At a sum
+the defaults can differ by Section~\ref{sup:sum}.
+\item At a function let the two arguments be $a,b$. Return a uniform
+label carrying the result of any predicate of the input. This gives
+$a\sim_p b$. By the assumed robustness of $a$, we have $a=_p b$.
+Application preserves the equality of values. A label ignoring its
+input grants every label for the rest of the route. See
+\lean{Readout}{AgreeOn.input} and \lean{Readout}{AgreeOn.tail}.
+\item At an atom both routes end, so the current equality is the goal.
+\end{itemize}
+This proves \lean{Discharge}{compare\_access}. Section~\ref{sup:robust} now gives
+robustness for all terms. Take $p=\LeftT$ and the identity renaming
+to obtain \lean{Discharge}{cancellation}. Apply Theorem~\ref{sup:boolean} to the
+equation observed by a fresh predicate and cancel it. This proves
+\lean{Discharge}{atomCase} without a finite completeness assumption.
+\end{proof}
+
+\begin{example}[Removing both assumptions]
+Let $f:(X\to\BoolT)\to\BoolT$ and
+$g:((X\to0)\to\BoolT)\to\BoolT$. A test passes if the replies to
+constant left and right are left and right respectively. Return $s:Y$
+if both pass and $t:Y$ otherwise. This term equals $t$ even for a
+different atom $Y$. Given $x:X$, the two inputs to $g$ coincide by
+empty $\eta$. Given $n:X\to0$, the same holds for $f$. Each branch
+therefore returns $t$. The rule removes both assumptions.
+\end{example}
+
+\clearpage
+\subsection{Reduction to paths}\label{sup:path}
+
+A \emph{path} starts at $\LeftT$. Given a neutral Boolean call $b$
+in a simple context, require the answer $\LeftT$ by replacing the
+current path $p$ by $p_l$, or require $\RightT$ by replacing it by
+$p_r$, as in Section~\ref{sup:along}. Thus a path returns $\LeftT$
+exactly when all its requirements hold. Calls may be repeated and
+their long arguments may contain other calls. For instance, require
+$k(f^3z)$ to be left and $k(fz)$ to be right. On two points this
+is impossible. On three points take the cycle in Section~7 and
+choose $k$ left only at $z$.
+
+\begin{corollary}[Reduction to paths]\label{sup:conclusion}
+Let $\mathsf{PathReflection}$ assert that in any simple context
+with a term of $Z$, a path that is right in every finite test
+is provably right. Then
+\[
+ \operatorname{Maximum}(E)\iff\FRef\iff\mathsf{PathReflection}.
+\]
+\end{corollary}
+\begin{proof}
+Theorems~\ref{sup:fixed} and~\ref{sup:case} give the first
+equivalence. By Theorem~\ref{maximum:ground-equivalences},
+maximum implies reflection for paths. For the remaining direction,
+assume reflection for paths.
+
+Suppose a long Boolean tree is left in every finite test. We show
+that it equals $\LeftT$ by descending the tree from the initial
+path. Maintain that in every finite test satisfying the current
+path $p$, the current subtree evaluates to left. Prove by induction
+that the subtree equals $\LeftT$ along $p$. At a left leaf this
+is immediate. At a right leaf the path is impossible, so path
+reflection gives $p\beq\RightT$. Every equation then holds
+along $p$. At a test the two refined paths force the corresponding
+branches. Apply induction to these branches, replace each by the
+whole test on its refinement and join. At the root equality along
+$\LeftT$ is just $E$.
+
+Now consider the simple comparison $z:Z\vdash s,t:A$ in
+Theorem~\ref{sup:point}. Assume $s\ F\ t$ and add a fresh
+$k:A\to\BoolT$. Normalize $\mathsf{same}(k(s),k(t))$
+by Theorem~\ref{sup:long}. By soundness the tree is left in
+every finite test. The preceding paragraph proves the syntactic
+equation to $\LeftT$. The Boolean truth table gives
+$k(s)\beq k(t)$ and Theorem~\ref{sup:cancel} gives $s\beq t$.
+This proves $\FRef$. See \lean{Paths}{fixed\_iff\_paths},
+\lean{Discharge}{maximum\_iff\_fixed} and
+\lean{Discharge}{maximum\_iff\_paths\_only}.
+\end{proof}
+
+\clearpage
+\section{Recognizing equality by finite diagrams}\label{dg:start}
+
+It remains to prove step (i) of Section~\ref{maximum:assembly}. In fact, for
+\emph{every} long Boolean form in a simple context we will
+derive an equation to $\RightT$ or construct a finite valuation
+giving $\LeftT$. We do not assume a point of $Z$.
+
+A diagram records one bit for each possible Boolean call at a
+given rank. We identify calls by their head variable and the
+tables of their arguments. Defining the tables first lets us
+reason about all diagrams by finite case analysis. The result of
+this appendix is a syntactic equation or an accepting diagram.
+Appendix~\ref{dg:finite} turns the latter into one finite model.
+
+\subsection{A diagram is a string of independent bits}
+
+\begin{definition}[Worlds] We use a finite set $S$
+of typed names, called a world. A map of worlds is a type-preserving
+injection. It can rename old variables and leave room for new ones.
+Write $S+x$ for adjoining one fresh name $x:A$. Throughout,
+$S+X$ means iterating these canonical extensions in binder order,
+as in \lean{BlockTests}{finish}. See
+\lean{Faces}{World} and \lean{Faces}{Map}. A variable $z:Z$, when present, is treated as one of the names.
+\end{definition}
+
+\lead{Rank.} A tag or nullary call has rank zero. A nonnullary call
+has rank one plus the maximum rank of its arguments. Lambdas keep
+the rank of the body. A conditional takes the maximum of the ranks of
+the test and both branches. This puts no bound on the size of a tree
+of tests.
+
+\lead{Keys.} For each rank $n$ there are two finite sets of keys
+$\Ky^b_n(S)$, one for each base result $b$. A \emph{diagram} is
+an arbitrary function
+\[
+   d:\Ky^{\BoolT}_n(S)\longrightarrow\lr .
+\]
+At $Z$ the output of a key is the key itself. At $\BoolT$ it is the
+bit given by $d$. Keys and the possible tables used to build them
+are independent of $d$. At rank zero the keys are the individual
+base names of the corresponding types.
+
+\lead{Fresh bits.} Write $N_n(S,x)$ for the Boolean keys of $S+x$
+outside the image of the keys of $S$. An extension of $d$ to $S+x$
+is specified exactly by a string of bits on $N_n(S,x)$. Keep $d$
+on old keys and read the string elsewhere. See \lean{Cubes}{attach},
+\lean{Cubes}{attach\_old}, \lean{Cubes}{attach\_new} and
+\lean{Cubes}{recover}. Define tables recursively by
+\[
+\begin{aligned}
+  \Tb_n(Z,S)&=\Ky^Z_n(S),\qquad \Tb_n(\BoolT,S)=\lr,\\
+  \Tb_n(A\to B,S)&=\big(N_n(S,x)\to\lr\big)\to\Tb_n(B,S+x).
+\end{aligned}
+\]
+Each binder reads one new string. At a fixed starting diagram, a
+sequence of strings thus specifies exactly one extension by the whole
+binder block and conversely. In $\{z:Z\}$ a table for $Z\to Z$ has
+one entry, since $z,x:Z$ supply no Boolean keys. Its output is $z$ or $x$. We use $\LeftT$ for true and
+$\RightT$ for false.
+
+\lead{Successor.} A key of $\Ky^b_{n+1}(S)$ is a tuple
+\[
+     (f,t_1,\ldots,t_k),\qquad
+     f:A_1\to\cdots\to A_k\to b\text{ in }S,\qquad
+     t_i\in\Tb_n(A_i,S).
+\]
+This includes every nullary head. See \lean{TypedKeys}{calls},
+\lean{KeyTower}{keys}, \lean{KeyTower}{table} and
+\lean{KeyTower}{Diagram}. Finiteness follows by listing the heads,
+then the finitely many possible tuples for each. Lean lists all typed
+names, so only finitely many head types enter this construction.
+
+\lead{Reading a block.} For several arguments, \lean{BlockTests}{probe}
+restricts the final diagram to the first new name, reads that string
+and repeats on the remaining arguments. Thus one diagram supplies
+all the strings without a separate choice at each intermediate table.
+
+\subsection{How a table keeps its meaning under extension}\label{dg:maps}
+
+\lead{Two kinds of embedding.} First keep the rank fixed and use an
+injection of names. Second keep the names fixed and raise the rank
+by one. In both cases we want injections on keys and tables. We also
+need the following intersection property. For two embeddings into
+the same world, the common part of their images must be exactly the
+image of the intersection of their domains. For two name maps the
+intersection consists of pairs with equal image. For one name map and
+one rank increase, it uses the smaller world at the lower rank.
+
+\lead{Induction.} At rank zero the property for keys follows from
+that for names. At each rank first build the embeddings for tables
+by induction on type. Then for successor keys keep the head, up to
+renaming, and lift each input table, as in \lean{TypedKeys}{Link.calls}.
+For a shared key the head is shared and the input tables descend
+individually to the intersection. From rank zero only nullary heads
+are lifted. At later ranks use the preceding rank change on input
+tables. This is the recursive definition \lean{KeyTower}{step}.
+Consequently a diagram restricts to the preceding rank by reading
+the bits on these lifted keys.
+
+\lead{Fresh coordinates.} A new key of $S+x$ stays new in $T+x$
+for $S\hookrightarrow T$. Otherwise it lies in the image from $T$
+as well as that from $S+x$, so the intersection law puts it in the
+image from $S$. The same argument works for a rise in rank, using
+the name map $S\hookrightarrow S+x$ in the mixed square. Old keys
+stay old by composition. The intersection property now passes to the
+new keys themselves. See \lean{FreeBits}{new\_iff},
+\lean{RankLinks}{Link.new\_iff} and \lean{RankLinks}{Link.fresh}.
+
+\begin{lemma}[Lifting a table] For an injection $j$ on new coordinates and an
+injection $k$ on the outputs, lift a table $t$ by
+\[
+                         v\longmapsto k(t(v\circ j)).
+\]
+This lift is injective and preserves the intersection property when
+the embeddings on coordinates and outputs do.
+\end{lemma}
+\begin{proof}
+A bit string downstairs extends by putting false elsewhere. Thus the
+lift is injective. Suppose two tables have equal lifts. Fix a string on
+the common coordinates. Extend it independently to strings on the two
+sides. These strings admit a joint extension by agreement on overlaps
+(\lean{FreeBits}{join\_bits}). There the outputs agree, so they come
+from a common output by intersection for outputs. Hold one side fixed
+and vary the other. Injectivity on the fixed side makes this common
+output independent of the change. Thus we get a table downstairs.
+This instantiates \lean{Descent}{tables} in \lean{Cubes}{lift\_shared}.
+\end{proof}
+
+The construction commutes with composition and with adding a binder.
+In particular the order of attaching a string and restricting a diagram
+does not matter. See \lean{Cubes}{attach\_natural} for names and
+\lean{RankLinks}{Link.attach} for rank.
+
+\lead{A whole block.} Iterating the lift formula gives
+\lean{BlockTests}{probe\_map} and \lean{BlockTests}{probe\_link}.
+Reading a lifted table on the final diagram gives the included
+answer of the old table on the restricted diagram. At each binder
+both procedures select the same string on the embedded fresh coordinates.
+For a single rank increase take the family of links
+$b\mapsto\mathrm{step}\ n\ b$. Iterate for several increases.
+
+\subsection{Combining diagrams and finding necessary names}\label{dg:glue}
+
+A face in $(n,S)$ consists of a rank $r\le n$ and a map $H\to S$.
+Write $\iota$ for lifting first along the map and then through the
+rank increases. By \lean{MixedRanks}{Tower.up\_seq} the injections
+compose. Restrict a diagram by precomposition with $\iota$.
+
+\begin{lemma}[Mixed intersection] For faces $(r,H),(s,J)$ inside $(n,S)$,
+if two keys lift to the same key, they both come from a key on
+\[
+                      (\min(r,s), H\cap J).
+\]
+Here we identify the names with their images.
+\end{lemma}
+\begin{proof}
+Suppose $r\le s$.
+Cancel the common injection from $s$ to $n$. The key at $s$ comes
+from $J$ and from rank $r$ on $S$. Apply the mixed square of
+Section~\ref{dg:maps} successively to obtain a rank $r$ key on $J$. Now intersect
+the two sets of names at rank $r$. The other order is symmetric.
+See \lean{MixedRanks}{Tower.mixed}. This works for both
+\lean{MixedRanks}{keyTower} and \lean{MixedRanks}{tableTower}.
+\end{proof}
+
+\begin{proposition}[Simultaneous extension] A finite list of diagrams on faces
+has a joint extension if and only if they agree on every pairwise
+intersection.
+\end{proposition}
+\begin{proof}
+Necessity follows by composition. For sufficiency, set
+a top bit to true if any face requires true there. If a face requires
+false, a competing true prescription would refer to a shared key.
+Mixed intersection and agreement rule that out. With no prescription
+the construction returns false. See \lean{Amalgamation}{Face.glue}
+and \lean{Amalgamation}{Face.extension}. This includes the empty list.
+\end{proof}
+
+\begin{example} Let $S$ have $p:\BoolT$ and $h:\BoolT\to\BoolT$.
+At rank zero prescribe false on $p$. At rank one prescribe true
+only on $h(\mathrm{true})$. These agree and extend to rank two.
+Changing the first prescription to true makes agreement impossible.
+The Lean tests compute the three lifted answers and prove the conflict.
+\end{example}
+
+\begin{proposition}[Least set of names] Fix a rank and require some names, for
+example $z$, to stay. A key or table comes from a least subset
+containing them.
+\end{proposition}
+\begin{proof}
+Start with the whole world. For each nonrequired
+name, check if the object comes from the world omitting that name.
+If so, intersect the current world with that one. The intersection
+law keeps the object available. If not, every source must contain
+that name, since any map avoiding it factors through the omission.
+This proves \lean{LeastNames}{least}.
+\end{proof}
+
+The least set goes to its image under any extension of names or
+increase in rank. Indeed any competing source intersects the lifted
+old world in a source at the old rank and so contains the images of
+all necessary names. See \lean{LeastNames}{Least.map}. Any two least
+maps have the same image by \lean{BlockTests}{Least.unique}. Thus
+the image given by transport is also the image of any least map
+chosen separately upstairs.
+
+\subsection{Reading a term and representing a table}\label{dg:read}
+
+\begin{definition}[Ranked syntax] A variable assignment $\rho$ sends
+variables of the context to names of the same type in $S$. It can
+identify variables. The evaluator takes a long form $t:A$, a witness
+of rank at most $n$, this assignment and a diagram $d$ at that rank.
+Write $\evald{t}{d}\in\Tb_n(A,S)$ for its value when the assignment
+and rank witness are clear.
+\end{definition}
+
+Every long form has a rank witness for all large enough $n$ by
+\lean{Ranked}{rank\_exists}. An application at rank $n+1$ takes its
+head at rank $n+1$ and its argument at rank $n$. Thus a head applied
+to several arguments reads them all at the same lower rank. Conversely,
+\lean{Ranked}{Ranked.form} forgets the rank and gives the original
+long or head form.
+
+\lead{Evaluation.} See \lean{Ranked}{Ranked.read}.
+\begin{itemize}
+\item For a lambda, use one fresh formal name. At each string of
+fresh bits, attach it to $d$ and evaluate the body there. Iterate
+for a block $X$.
+\item For a conditional find the key of the Boolean call and follow
+the branch indicated by its bit. A tag reads as itself.
+\item A nullary call uses its key. For a nonnullary call $f\,\vec a$
+evaluate every argument in the truncation of $d$ at rank $n-1$.
+Use the resulting tables and $\rho(f)$ as key. A term of type $Z$
+returns the key itself. A partially applied head waits for the
+remaining argument tables before forming its key.
+\end{itemize}
+\begin{proposition}[Preservation] Embedding the assigned names and extending the
+diagram lifts the result by \lean{Ranked}{Ranked.read\_map}. Raising
+the rank witness by one and extending the diagram does the same by
+\lean{Ranked}{Ranked.read\_raise}. \end{proposition}
+\begin{proof}
+Both proofs induct on the witness.
+For a lambda, attaching bits commutes with restriction by Section~\ref{dg:maps}.
+Apply induction to the body. For a nonnullary call apply induction
+one rank lower on both sides. The resulting input tuple is exactly
+the lifted key of Section~\ref{dg:maps}. Thus a test keeps its bit. Nullary heads
+use the same name at all ranks. In particular the reading is
+independent of unused extra names after lifting the result.
+\end{proof}
+
+\begin{example} With a single Boolean variable $p$, ask for a table
+that sends the new Boolean argument $x$ to the exclusive or of
+$p$ and $x$. At rank zero, $p$ is an old key and $x$ is fresh. Use
+\[
+  \lambda x.\,\ite p {(\ite x \RightT \LeftT)} {(\ite x \LeftT \RightT)} .
+\]
+The two columns of the table exchange values when $p$ changes.
+The Lean tests prove the equation for every diagram and check all
+four inputs.
+\end{example}
+
+\subsubsection{One term for every diagram}
+
+\begin{theorem}[Uniform representation]\label{dg:representation}
+Let $S$ be a world of simple types and $A$ a simple result type.
+Fix a context $\Gamma$ and a type-preserving assignment $\rho$
+from its variables onto the names of $S$. For each $n$ and every
+function $f$ assigning a table in $\Tb_n(A,S)$ to each rank-$n$
+diagram on $S$, there is a long form $\Gamma\vdash t:A$ with a
+rank-$n$ witness $i$ such that
+\[
+  \forall d:\Ky^{\BoolT}_n(S)\to\lr,\qquad
+     \evald{t}{d}=f(d)\quad\text{using the same $\rho$ and $i$.}
+\]
+This is \lean{Representation}{represent}. In particular one term
+can return the same table on every diagram. No chosen diagram is
+an input to the construction of that term.
+\end{theorem}
+\begin{proof}
+First represent keys. At each rank, represent every key by a
+call that gives that key on \emph{all} diagrams. A Boolean call gives
+the key first. The diagram supplies its bit, which may vary.
+At rank zero use the name.
+At rank $n+1$ use the head and, for each argument table, the rank $n$
+representation of the constant assignment of that table. These
+arguments read correctly on every truncation. This uses the independence
+of the set of keys from the chosen diagram. Coverage supplies a
+variable for the head. See \lean{Representation}{complete\_head}
+and \lean{Representation}{uniform}.
+
+\lead{Then represent tables.} Work at the same rank and induct on
+the type. At $Z$ or $\BoolT$, test the finitely many Boolean keys
+with the calls just obtained. At each leaf the answers specify the
+whole diagram. Return the required atomic key by its representing call,
+or the required Boolean tag. All tests and leaves have the required
+rank. A conditional adds no application above its branches.
+
+In detail, choose a term giving the desired result on a single
+diagram $d$. To change an existing term just at $d$, test the list
+of keys. Return the new term on exact agreement and the existing
+one at the first difference. This is \lean{Representation}{patch}.
+Iterate over all diagrams starting with a term for the all-false
+diagram. Repetitions in the list are harmless. This gives
+\lean{Representation}{represent\_base}.
+
+For $A\to B$, let $f(d)$ be the prescribed table at $d$ and add
+$x:A$. At each diagram $e$ in the larger world prescribe the table
+\[
+       f(e|_S)\big(e|_{N_n(S,x)}\big)
+\]
+of type $B$. By induction on $B$ one term represents this assignment
+for all $e$. Abstract $x$. Reading that lambda at $d$ and a fresh
+string $v$ attaches $v$ to $d$, so the body returns $f(d)(v)$.
+The extended assignment covers the old names and the new name.
+See \lean{Representation}{represent\_of\_keys}.
+\end{proof}
+
+The proof compares only Boolean replies. This representation theorem
+concerns the auxiliary tables. It does not assert definability of
+arbitrary functions on a finite carrier.
+
+\subsection{Recovering an equation from the diagrams}
+
+Recall $s=_p t$ from Section~\ref{sup:along}, meaning $(\ite p s t)\beq t$.
+Equivalently, $\ite p s u$ and $\ite p t u$ are $\beta\eta$ equal
+for every $u$. Say $q$ refines $p$ if $p=_q\LeftT$. An equation
+along $p$ then holds along $q$. Splitting $p$ on $b$ gives
+\[
+ p_+=\ite b p \RightT,\qquad p_-=\ite b \RightT p .
+\]
+Both refine $p$. They force $b$ to be $\LeftT$ and $\RightT$,
+respectively. An equation along both holds along $p$. If the tags
+are equal along a guard, every equation holds there. These facts
+use only $\beta\eta$.
+
+Assume the variables name the world $S$ bijectively and all its
+types are simple, as in \lean{DiagramCover}{Naming}. The conditions
+persist when adding a binder. Let $p$ \emph{realize} a diagram $d$
+of rank $n$ if every Boolean call of rank at most $n$ equals its
+indicated tag along $p$. This is \lean{DiagramCover}{Realizes}.
+The definition quantifies over rank witnesses. A refinement
+preserves realization, as does truncation to a lower rank by
+\lean{DiagramCover}{Realizes.down} and Section~\ref{dg:read}.
+
+\begin{theorem}[Guarded equations]\label{thm:guards}
+For every $n$ the following two assertions hold in all such worlds.
+\begin{enumerate}
+\item To prove $s=_p t$, it suffices to prove $s=_q t$ for every
+refinement $q$ of $p$ realizing some diagram of rank $n$.
+\item If $p$ realizes $d$ of rank $n$, then two long forms of rank
+at most $n$ with equal tables at $d$ are equal along $p$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Induct on $n$, proving the first assertion before the second at
+each rank. This order matters under a lambda.
+
+\emph{Comparing calls.} Suppose two fully applied calls have the same
+structural key at $d$. The head names agree and hence the variables
+agree. At rank zero there are no arguments. At rank $n+1$ assume
+that the guard realizes the rank $n$ truncation of $d$. Each pair of
+corresponding arguments has equal tables on that truncation. By
+the second assertion at rank $n$ the arguments are equal along the
+guard. Repeated application of congruence gives equality of the
+calls there. See \lean{HeadEquality}{same\_call}. This comparison
+does not require the guard to realize the higher diagram.
+
+\emph{Splitting.} List all Boolean keys at the current rank $r$.
+For each key $k$ keep a call $u_k$ and its rank-$r$ witness
+from Section~\ref{dg:read}. That witness reads the key $k$
+on every diagram. Split on the list of calls in sequence.
+After each split the new guard refines the previous one, so
+the equations recording earlier replies survive. At a leaf,
+choose one recorded reply per key to obtain $d$. Even with
+repetitions we have $u_k=_q d(k)$ on the final guard $q$,
+where a bit on the right denotes its tag. Reversing the splits
+joins all leaf proofs. See \lean{DiagramCover}{split\_keys} and
+\lean{DiagramCover}{sample}.
+At rank zero the comparison of calls shows that every call has
+its indicated answer. This proves the first assertion there.
+
+At rank $n+1$, first apply the first assertion at rank $n$ to
+obtain a guard realizing $a$ of rank $n$. Now split on \emph{all}
+the representative calls at rank $n+1$. At a leaf with diagram $d$,
+write $d^-$ for its truncation. If $d^-=a$, compare each call at
+$d$ with the representative of its key. This proves realization.
+If $d^-\ne a$, choose a key $k$ on which they differ. The lower
+representative of $k$ gives $a(k)$ along the leaf guard. Extend
+$a$ arbitrarily to a rank $n+1$ diagram $D$ by filling new bits
+with false. At $D$ the same call with its rank witness raised
+has the lifted key of $k$. So does the higher representative of
+that key, since it works on every diagram. Compare the two at $D$.
+Their answers along the leaf guard are $a(k)$ and $d^-(k)$.
+Thus both tags are equal there, which proves the required equation.
+The auxiliary $D$ ensures that we use lower-rank equality only on
+a diagram already realized. See \lean{DiagramCover}{cover\_succ}.
+
+\emph{Equality.} At the current rank, induct on the simple result
+type. For a base type, follow the tests to their selected leaves
+using realization. At $\BoolT$ both give the same tag. At $Z$ the
+remaining calls have the same key. Compare them as above using
+truncation in the successor case. See \lean{GuardReflection}{leaf}.
+
+For $A\to B$, weaken the guard into $S+x$, where $x:A$. Use the
+first assertion at the current rank. Let $q$ be a refinement of
+the weakened guard realizing $E$ on $S+x$. If $E|_S\ne d$, use a
+uniform old call at a differing key. Its weakened equation gives
+one tag and realization of $E$ gives the other, by the renaming
+and extension laws. Again every equation holds along $q$. Otherwise
+$E$ is $d$ with its own fresh string attached. Equal function
+tables evaluated on that string give equal body tables at $E$.
+Apply induction on $B$, join the splits and abstract $x$. See
+\lean{GuardReflection}{Realizes.agree},
+\lean{GuardReflection}{reflect\_type} and
+\lean{GuardReflection}{cover\_sound}.
+\end{proof}
+
+\begin{corollary}[Reflection of agreement]\label{dg:reflect}
+If two long forms of rank at most $n$ give equal tables on every
+diagram of that rank, they are $\beta\eta$ equal. Every ranked
+Boolean long form $p$ satisfies
+\[
+          p\beq\RightT
+          \quad\text{or}\quad
+          \exists d,\ \evald{p}{d}=\LeftT .
+\]
+\end{corollary}
+\begin{proof}
+Apply both assertions with initial guard $\LeftT$.
+The collection of diagrams and each set of tables have finite
+listings and decidable equality. Thus one can either establish
+pointwise equality or find a diagram witnessing a difference.
+Compare $p$ with $\RightT$. See
+\lean{GuardReflection}{reflect\_all},
+\lean{Accepting}{equation\_or\_difference} and
+\lean{Accepting}{refute\_or\_accept}.
+\end{proof}
+
+\begin{example}
+Take $b:\BoolT$, $F:(\BoolT\to\BoolT)\to\BoolT$ and
+\[
+ u=\lambda x.\,\ite b x \RightT,\qquad v=\lambda x.x .
+\]
+Ask for $b=\LeftT$, $F(u)=\LeftT$ and $F(v)=\RightT$.
+On every rank-one diagram with the first reply, the truncated
+diagram keeps it. It also survives every choice of fresh bits
+for $x$. Thus $u,v$ have equal tables and the two calls to $F$
+have the same key. No diagram accepts. The Lean example expands
+$x$ to $\ite x \LeftT \RightT$, proves a $\beta\eta$ refutation
+by reflection and rules out a finite model of this path.
+\end{example}
+
+\clearpage
+\section{From one accepting diagram to one finite model}\label{dg:finite}
+
+Call a diagram \emph{accepting} for a Boolean term if it reads
+the term as $\LeftT$. To realize the diagram, we must interpret
+every head as one function. In particular, two calls with equal
+semantic arguments must give the same answer, even when the
+arguments were formed under different binders.
+
+We first construct a larger diagram that contains the given one
+and realizes every prescribed extension of each small part. We
+then use the fresh names supplied by that construction to
+recognize arguments. Finally we construct the head functions and
+prove that they reproduce the original read.
+
+\subsection{Choosing a fresh name}\label{dg:choose}
+
+Fix a bound $k\geq 0$, a finite alphabet $T$ of typed letters
+and a finite nonempty set of colours. We need names with the
+following property. For any list of at most $k$ distinct old
+names we can choose a new name of a specified letter and colour
+that dominates the old names and can tell them apart.
+The construction uses selected coordinates as in the graph construction
+of Blass and Rossman \cite{br}. We spell out the finite encoding because
+the new name must distinguish old names that differ only in their
+own choice of coordinates.
+
+\lead{Data and selectors.} Put $J=\{1,\ldots,k\}^2$ and let $V$ be
+the set of Boolean vectors on $J$. Each name carries a datum from
+a finite set $D$ and a selector for each slot in $J$. The datum
+contains its letter, a label $a$, $k$ target labels and a function from
+subsets of $V$ to colours. The label type is defined below.
+Each selector is a Boolean word on a finite index set $I$.
+The possible questions about a name are
+\[
+           D+(J\times I).
+\]
+A question of the first kind tests its datum against a specified
+datum. The second kind inspects one bit of one selector.
+
+\lead{Encoding questions.} Let $Q$ be the four two-bit strings,
+$C=D+J+Q$ and $I=Q+(C\times\{0,1\})$. A question can be coded by
+a triple in $Q\times C\times C$, using the indicated inclusions.
+\[
+\begin{array}{ll}
+  d \in D                         & (00,d,d)\\
+  (j,q),\ q\in Q                  & (01,j,q)\\
+  (j,(c,b)),\ c\in C              & (1b,j,c)
+\end{array}
+\]
+Mark exactly the position of each component in its own block of
+$I$. This injects the questions into the selector words. Read a
+selector by checking every question whose encoding equals it, returning
+true if any such question holds. Unused words return false. These
+are finite operations. See \lean{Coordinates}{encode\_inj} and
+\lean{Coordinates}{read\_encode}.
+
+\lead{Distinguishing the old names.} Different names have different
+data or differ in a selector bit. Hence some question distinguishes
+each pair. For an enumeration $u_1,\ldots,u_j$, $j\le k$, put one
+distinguishing question for $u_i,u_l$ in slot $(i,l)$ when $i\ne l$.
+Fill the other slots arbitrarily. Reading the resulting selectors
+on each old name gives pairwise distinct vectors in $V$. See
+\lean{Coordinates}{separate}. These selectors are chosen independently
+of the new datum, so its colour function is still free.
+
+\lead{Dominating the old names.} Labels are Boolean arrays with
+$k$ rows and columns $0,\ldots,k$. Say $v$ dominates $w$ if $w$'s
+label occurs among $v$'s targets and $v$'s label does not occur among
+$w$'s targets. This is asymmetric. At most one member of a subset
+dominates all the others.
+
+For each old $u_i$ put its label in target slot $i$ of the new name.
+In row $i$ of the new label, at column zero complement the corresponding
+bit of $u_i$'s label. At column $j>0$ complement that bit of its $j$th
+target. Fill unused slots and rows with defaults. The new name
+dominates all the old names and is therefore fresh.
+The selectors can be fixed as above and the new colour function
+can be constant at any prescribed colour. This also works when
+there are no old names, including $k=0$. See
+\lean{Colours}{unique} and \lean{Network}{Network.choose}.
+
+\subsection{A universal finite diagram}
+
+Allow several letters in $T$ to have the same type.
+For this construction write $F(S)=\Ky_n^{\BoolT}(S)$. It helps
+to isolate the precise properties of the key sets that we use.
+The following proof works for any family $F$ as in \lean{Faces}{Family}.
+Each $F(S)$ has a finite listing and decidable equality. Each
+typed injection $f$ induces an injection $F(f)$, preserving
+identities and composition. For subworlds $L,R$ of $U$,
+if $a\in F(L)$ and $b\in F(R)$ have the same image in $F(U)$,
+there is $c\in F(L\cap R)$ mapping to both. For arbitrary embeddings
+use the pairs of names with equal image as $L\cap R$.
+
+Call $H\subseteq U$ a support of $y$ if $y$ comes from $F(H)$.
+Thus the least-support proof of Section~\ref{dg:glue} applies
+verbatim. A key \emph{needs} a name if every support contains it.
+A key on $S+x$ is \emph{new} if it does not come from $S$.
+See \lean{Decoder}{Needs} and \lean{FreeBits}{New}.
+
+\begin{theorem}[Finite extension of diagrams]\label{thm:extension}
+For any $k\ge 0$ there exist a finite world $U$ of names typed from
+$T$ and a single assignment $D:F(U)\to\lr$ with the following property.
+Take any injection $f:S\to U$ with $|S|\le k$, and any new name $x$
+of a type supplied by $T$. Every assignment $r$ on $F(S+x)$
+restricting to $D\circ F(f)$ is realized by an injection
+$g:S+x\to U$ extending $f$. That is, $D\circ F(g)=r$.
+\end{theorem}
+
+\begin{proof}
+The construction uses the selectors and domination relation above.
+A name stores a whole diagram in a fixed system of coordinates.
+This avoids choosing a compatible order for all subsets.
+
+\emph{The finite data.} Put $V=\{0,1\}^{J}$ as in Section~\ref{dg:choose} and
+form a world $W$ with name set $T\times(\{*\}+V)$, typed by its
+first coordinate. Take the set of colours to be
+\[
+                        C=F(W)\to\lr .
+\]
+Use all the names of Section~\ref{dg:choose} with this alphabet and colour set
+as $U$. Write $a(v)$ for the letter of $v$ and $b_v$ for its
+selectors. Let $c_v$ be its colour function at the empty set of
+vectors. The code assigned by $v$ to a name $w$ is
+\[
+ L_v(w)=
+ \begin{cases}
+  (a(v),*) & w=v,\\
+  (a(w),\operatorname{view}_{b_v}(w)) & w\ne v.
+ \end{cases}
+\]
+The size of $V$ depends only on $k$. Thus $W$ and $C$ are defined
+before the data and the selectors. There is no recursive definition
+of the set of colours.
+
+\emph{Reading a bit.} For $y\in F(U)$ take a least support $H$
+by Section~\ref{dg:glue}, with no compulsory name. Identify $H$ with its image
+in $U$. Write $y_H$ for the unique preimage of $y$. Look for a
+$v\in H$ dominating every other member of $H$ and such that $L_v$
+is injective on $H$. At most one such $v$ exists. Set
+\[
+                D(y)=c_v\big(F(L_v|_H)(y_H)\big)
+\]
+if there is one, and set $D(y)=\RightT$ otherwise. The finite
+tests and the assembly of all the bits are
+\lean{Decoder}{Decoder.one} and \lean{Decoder}{Decoder.assemble}.
+
+Suppose $y$ comes from a larger set $B$ with such a $v$, and
+every support of $y$ contains $v$. Then $v\in H\subseteq B$, so
+the test succeeds on $H$ with the same $v$. Reading the bit using
+$B$ gives the same answer. Indeed the two code maps agree on their
+intersection, and the preimages of the key descend to that
+intersection by Section~\ref{dg:maps}. This argument also works for arbitrary
+injections without choosing representatives for the images.
+
+\emph{Prescribing the extension.} Fix $f$ and $r$ as in the
+theorem. Choose selectors $b$ distinguishing all the names in
+$f(S)$ by Section~\ref{dg:choose}. They can be chosen before choosing the new
+datum. Map the old names $s$ to
+$(a(f(s)),\operatorname{view}_b(f(s)))$ and the new name to
+$(a,*)$ for a letter $a$ of its type. This gives an injection
+$j:S+x\to W$. Since $F(j)$ is injective, extend $r$ along $F(j)$
+to a colour $c$ by filling unused bits with $\RightT$.
+
+Now take a name $v$ with selectors $b$, letter $a$, labels and
+targets dominating $f(S)$, and constant colour function $c$.
+It is fresh by asymmetry. See \lean{Network}{Network.choose}.
+Extend $f$ to $g$ by sending $x$ to $v$. Then $L_v\circ g=j$.
+Old keys give the required answers by the hypothesis on $r$.
+For a new key $q$ on $S+x$, every support of $F(g)(q)$ contains
+$v$. Otherwise intersect such a support with $g(S+x)$. The
+intersection lies in $g(S)$ since it omits $g(x)=v$. The
+intersection law would give a preimage of $F(g)(q)$ there.
+Injectivity of $F(g)$ would then put $q$ in the old image,
+contradicting newness. See \lean{Decoder}{needs\_new}.
+The reading rule on $g(S+x)$ now gives
+\[
+ D(F(g)(q))=c\big(F(L_v\circ g)(q)\big)=c(F(j)(q))=r(q).
+\]
+See \lean{Network}{Network.extend} and
+\lean{Network}{Network.universal}.
+\end{proof}
+
+\begin{corollary}[Lower ranks and blocks]
+A universal diagram of rank $n$ restricts to a universal diagram
+at each $r\le n$. One can realize an extension by a whole block of
+binders provided the types are available and the final number of
+names is at most $k+1$. Every initial diagram on at most $k+1$
+variables of available types embeds into the same universal diagram.
+\end{corollary}
+\begin{proof}
+Join the requested lower diagram on the larger world with the existing
+higher diagram on the smaller world by mixed intersection. Apply the
+extension theorem at the higher rank and restrict the answer.
+Iterate one name at a time for a block, taking the prescribed
+restriction at each stage. To start a context, use the empty world,
+which has no Boolean keys at any rank. See
+\lean{Extensions}{Universal.down}, \lean{Extensions}{Universal.block}
+and \lean{Extensions}{Universal.start}. The Lean examples include
+$k=0$ and two variables at rank one.
+\end{proof}
+
+\subsection{Realization of a positive read}
+
+\begin{theorem}[Realization of a positive read]\label{thm:realize}
+Let $S$ have one distinct name per variable of a simple context
+$\Gamma$, with the corresponding assignment $\rho$.
+Fix $n$, a long form $\Gamma\vdash p:\BoolT$, a witness $i$
+that its rank is at most $n$ and a rank-$n$ diagram $d$ on $S$.
+If $\evald{p}{d}=\LeftT$ using $\rho$ and $i$, some ground
+substitution $M$ and valuation of $M\Gamma$ give $Mp$ value $\LeftT$.
+\end{theorem}
+
+There is no assumption that $p$
+is a path or that $\Gamma$ supplies a point of $Z$.
+The key is to let each head recognize an argument by its
+behaviour on fresh names. Agreement on these tests will determine
+a unique input table in the large world, even for tests carried
+out in different small contexts.
+
+\subsubsection{One rank and one finite world}
+
+Start with a read at rank $n$. Extend its bits along the rank
+injection to rank $N=n+1$, filling unused bits arbitrarily.
+Raise the witness of $p$ by one. Section~\ref{dg:read} preserves the bit.
+Count one node for every constructor of the ranked form,
+including heads, applications, tests and abstractions. Write $|p|$
+for this count. Raising changes no count.
+
+Form $T$ from the types of $\Gamma$. Include each type itself and
+recursively include both children of every arrow, stopping at
+$Z$ and $\BoolT$. Set $h(Z)=h(\BoolT)=0$ and
+$h(A\to B)=1+\max(h(A),h(B))$. Use the bounds
+\[
+ s=|\Gamma|+|p|,\qquad
+ H=\max(\{0\}\cup\{1+h(A):A\in T\}),\qquad k=2s+H .
+\]
+Here $\operatorname{arity}(A)$ counts the arguments on the
+rightward chain of arrows ending in a base type. Thus
+$\operatorname{arity}(A)\le h(A)$. Every variable counts,
+including a possible $z$. Every binder type needed in reading
+$p$ belongs to $T$. Indeed, follow the long tree from its
+Boolean root. A test calls a context variable. The argument
+types of that variable are in $T$, and abstracting over a
+domain of one of these types adds only a name of a type in
+$T$. Induction continues in the enlarged context.
+For each argument type $A$ encountered we have
+$2s+\operatorname{arity}(A)\le 2s+h(A)\le k$.
+The same bound holds for the later arguments since both children
+of each arrow belong to $T$ and have smaller height. See
+\lean{Solution}{arity\_height} and \lean{Solution}{canTest}.
+
+By Theorem~\ref{thm:extension} take $U,D$ for $F=\Ky_N^{\BoolT}$,
+$T$ and $k$. Embed the initial names so that $D$ restricts to
+the extended diagram. The empty context needs no names.
+Interpret $Z$ by an inhabited finite set with distinct codes
+$c(q)$ for all $q\in\Ky_N^Z(U)$. A sum of one more unit than
+the length of the key list suffices by \lean{Solution}{coding}.
+The default point need not be distinct from every code.
+
+\subsubsection{What a function can learn about its argument}
+
+Fix any tentative valuation $e$ of the names in $U$. For an
+embedding $f:S\to U$ put $D_f=D\circ F(f)$. Say that a semantic
+value $v$ \emph{matches} a table $t\in\Tb_N(A,S)$ along $f$ as
+follows, by recursion on the simple type $A$.
+\begin{itemize}
+\item At $Z$, require $v=c(\Ky_N^Z(f)t)$. At $\BoolT$, require
+the value of the indicated tag.
+\item At $B\to C$, for every embedding $g:S+x\to U$ extending
+$f$ by $x:B$, let $q$ be the fresh rank $N$ bits of $D_g$.
+Require $v(e(gx))$ to match $t(q)$ along $g$ at $C$.
+\end{itemize}
+This definition inspects only names of strictly smaller type height
+than $A$. The quantifiers range over finite sets.
+
+\begin{lemma}[Uniqueness across contexts]
+Suppose $v$ matches two tables at type $A$, along embeddings
+$f:S\to U$ and $f':S'\to U$ with $|S|,|S'|\le s$.
+Suppose $T$ offers the successive argument types of $A$ and
+$2s+\operatorname{arity}(A)\le k+1$. Then the tables lift to
+the same table on $U$.
+\end{lemma}
+\begin{proof}
+A match persists when one enlarges the source inside $U$ and
+lifts the table. For an arrow, every extension of the larger
+source restricts to one of the smaller source. Restricting its
+fresh bits gives exactly the argument of the old table. Apply
+induction to the result type. At base types this is composition
+of the key injections or equality of bits.
+See \lean{Matching}{Matches.lift}.
+
+Factor the two embeddings through the union of their images,
+of size at most $2s$ by \lean{UnionFacts}{union}.
+It suffices to compare tables over this same world. At base
+types use injectivity of the key maps and codes, or of the tags.
+At an arrow take \emph{any} string of fresh bits. Attach it to
+the old diagram. Theorem~\ref{thm:extension} supplies an extension
+realizing it. Both matches test the same value on the same name.
+Apply induction to the resulting matches. Each step adds one
+name and reduces the arity by one, so the old world has at most
+$k$ names whenever an extension is needed. This is where
+\lean{Extensions}{Universal.step} applies. Function
+extensionality gives equality of the tables. Lift to $U$.
+See \lean{Matching}{Matches.unique} and
+\lean{Matching}{Matches.shared}.
+\end{proof}
+
+A semantic input $v$ at $A$ \emph{describes} $a\in\Tb_n(A,U)$
+if some context of at most $s$ variables embeds in $U$ and
+some local rank $n$ table there lifts to $a$ and, when raised
+locally to $N=n+1$, matches $v$. Raising commutes with lifting and is
+injective. Thus the lemma gives at most one such $a$ whenever
+$A$ is an argument type in $T$. The hypotheses hold because
+$\operatorname{arity}(A)\le h(A)$ and $T$ is closed under arrow
+subexpressions. See \lean{SemanticInputs}{Describes.unique}.
+Existence is decidable. Enumerate lists of at most $s$ types from
+$U$, their typed embeddings and their tables. At arrows enumerate
+the one-name extensions in the definition of matching.
+See \lean{MatchingSearch}{checkMatch} and
+\lean{SemanticInputs}{describesDec}.
+
+\subsubsection{The valuation and its correctness}
+
+\begin{lemma}[Interpreting all heads]
+There is a valuation $e$ on $U$ with the following property.
+Whenever the successive actual arguments of a name describe
+tables relative to $e$, form the rank $N$ key from that name
+and those rank $n$ tables. The head returns the code of the key
+at $Z$ or its bit in $D$ at $\BoolT$.
+\end{lemma}
+\begin{proof}
+For fixed tentative $e$, process the arguments in order. If an
+argument describes no table, return a default at the remaining
+type. Otherwise continue with the unique table. At the base
+return the required answer. Finite selection assembles the
+answers into a total function. Defaults exist by the chosen
+point and the two tags. See \lean{SemanticInputs}{buildHead}.
+
+For a head of height $i$ this specification depends on the
+tentative valuation only at heights below $i$. Indeed matching
+an input inspects only its own argument types. Thus two valuations
+agreeing below $i$ give the same description tests for every
+argument of a head of height at most $i$. See
+\lean{SemanticInputs}{Describes.change}.
+
+Maintain a valuation satisfying its own specifications for all
+heights below $i$. At $i=0$ take defaults. For the successor,
+preserve all values below $i$ and install at height $i$ the
+functions built against the old valuation. The agreement just
+proved preserves the specifications for all heights up to and
+including $i$. This proves the invariant at $i+1$. All heights
+are bounded, so the construction terminates without evaluating
+a term to define its own head. See \lean{SemanticModel}{Takes.change},
+\lean{SemanticModel}{model\_below} and
+\lean{SemanticModel}{model}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:realize}]
+Use this $e$. For any subexpression $t$ read at rank $N$ in
+context $\Delta$, assume $|\Delta|+|t|\le s$ and let $f$ embed
+its variables in $U$. Interpret them by $e$ along $f$.
+Prove two assertions by joint induction on the node count.
+\begin{enumerate}
+\item A long form has a semantic value matching its local table
+read at $D_f$ along $f$.
+\item A possibly partial head obeys the preceding lemma with its
+already supplied argument tables read in $U$ using $D$ and $f$.
+\end{enumerate}
+A variable uses the lemma. For an application, its argument is
+read one rank lower. Raise the argument witness to $N$ and use
+the first assertion. Its node count is unchanged and strictly
+smaller than that of the application. By Section~\ref{dg:read} the matching
+table is the raise of the original local table, whose lift to $U$
+is the required input table. Thus the argument describes that
+table. Apply the second assertion to the partial head.
+See \lean{Simulation}{Tracks.input}.
+
+For an abstraction use any one-name extension of $f$. Attaching
+its fresh bits recovers the restricted diagram of the extension.
+The body has one fewer node and one more variable. Induction on
+the body gives the required match. For a complete call at $Z$,
+the lifted local key is the global key, so the code is correct.
+For a Boolean test the same fact gives the correct branch.
+Use induction on that branch. Tags are immediate.
+See \lean{Simulation}{simulation}.
+
+Apply the first assertion to $p$ at the initial embedding. At
+$\BoolT$ a match gives exactly the required $\LeftT$.
+
+The codes come from a ground assignment by finite sums of
+units. Use the chosen type at $Z$ and, for instance, at all other
+atoms. Thus the valuation is one of the finite tests of Section~4.
+\end{proof}
+
+\paragraph{Where the finite witness occurs in Lean.}
+The proof of \lean{Solution}{realize\_top} constructs this valuation
+and checks its result by simulation. It then records the successful
+calls as a finite trace using \lean{TraceCriterion}{Samples.trace\_of\_model}.
+Thus \lean{Solution}{realize} returns a proof that an accepting trace
+exists. The lemma \lean{Traces}{Samples.witness} recovers a finite
+valuation from such a trace. The argument here uses the valuation
+at the end of simulation directly.
+
+\subsection{The final implication}
+
+\begin{theorem}[Boolean alternative]\label{dg:boolean}
+For any long form $b:\BoolT$ in a simple context $\Gamma$,
+either $b\beq\RightT$ or there are a ground substitution $M$
+and a valuation $\rho$ of $M\Gamma$ with
+$\den{Mb}(\rho)=\LeftT$.
+\end{theorem}
+\begin{proof}
+Choose a rank for $b$ and distinct names for the variables.
+Corollary~\ref{dg:reflect} gives the equation or an accepting
+diagram. In the second case apply Theorem~\ref{thm:realize}.
+Soundness makes the two alternatives exclusive.
+\end{proof}
+
+\begin{corollary}[Path alternative]\label{dg:paths}
+Every path in a simple context is provably right or has a finite
+valuation that satisfies all its required replies.
+\end{corollary}
+\begin{proof}
+The starting tag is long. Each refinement tests a neutral Boolean
+call and has two long branches, so a path is long by induction.
+Apply Theorem~\ref{dg:boolean}. In the second alternative, induction
+on refinements shows that each recorded answer holds. See
+\lean{TraceCriterion}{Samples.path\_long} and \lean{Solution}{diagramAcceptance}.
+\end{proof}
+
+\paragraph{Conclusion of the proof of Theorem~\ref{maximum:headline}.}
+A path that is right at every finite valuation cannot have the
+witness of Corollary~\ref{dg:paths}. Thus path reflection holds.
+Corollary~\ref{sup:conclusion} now gives the syntactic maximum
+of Theorem~\ref{maximum:solution}. Applying soundness and the
+one-category argument in Theorem~\ref{maximum:categorical}
+gives Simpson's maximum for categorical equality. This completes
+the proof without assuming Scherer's Corollary~6.
+
+The two routes meet at a precise point. From a candidate equation,
+Section~3 gives agreement on all closing Boolean tests. Scherer's
+Corollary~6 would already take us from this agreement to $E$.
+Here Lemma~\ref{maximum:finite-contextual} first turns it into
+finite agreement. Appendices~\ref{sup:start}--\ref{dg:finite}
+then turn finite agreement into an equation. Every use of $\eta$
+in that step belongs to the target theory $E$. The competing
+congruence has only needed $\beta$.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
 \begin{thebibliography}{9}
 \simpsonref
+\bibitem{statman}Richard Statman.
+$\lambda$-definable functionals and $\beta\eta$ conversion.
+Archiv f\"ur mathematische Logik und Grundlagenforschung 23,
+1983, pp.~21--26.
 \bibitem{simpson95}Alex K. Simpson.
 \href{https://www.pure.ed.ac.uk/ws/portalfiles/portal/12417852/download.pdf}{Categorical completeness results for the simply-typed lambda-calculus}.
 1995, Section~5, Theorem~3.
@@ -873,6 +3228,14 @@ formalize Scherer's full focusing calculus or use its canonicity theorem.
 \bibitem{tabatabai}Amirhossein Akbar Tabatabai.
 \href{https://arxiv.org/pdf/2408.09488v2}{An introduction to categorical proof theory}.
 2025 version, Theorem 7.2.9 and Corollary 7.2.14.
+\bibitem{pitts}Andrew M. Pitts.
+\href{https://doi.org/10.1017/S0960129500003066}{Parametric polymorphism and operational equivalence}.
+MSCS 10, 2000, pp.~321--359.
+\bibitem{adhs}Thorsten Altenkirch, Peter Dybjer, Martin Hofmann and Philip J. Scott.
+\href{https://lics.siglog.org/2001/AltenkirchDybjerHof-NormalizationbyEval.html}{Normalization
+by evaluation for typed lambda calculus with coproducts}. LICS 2001.
+\bibitem{br}Andreas Blass and Benjamin Rossman.
+\href{https://sites.lsa.umich.edu/ablass/wp-content/uploads/sites/1471/2025/10/k-extension.pdf}{Explicit graphs with extension properties}, pp.~3--5.
 \end{thebibliography}
 \paperend
 \end{document}

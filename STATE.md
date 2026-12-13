@@ -15,8 +15,14 @@ uses the unrestricted syntactic maximum
 proves that every βη-inequivalent pair has a separator. Given an
 inequivalence proof, [`Searching.separator`](formal/P15/Searching.lean)
 returns the type assignment and closing context as data.
-The [main paper](paper/maximum.pdf) covers the distinction between
-maximum and maximality, the categorical interpretation and prior work.
+The [main paper](paper/maximum.pdf) now contains the end-to-end proof.
+Section 3 shows exactly how Scherer’s Corollary 6 implies the full
+maximum. Sections 4–6 and the appendices prove the needed inclusion
+independently of that corollary. Section 7 gives the positive separation
+argument. Section 8 treats the closed convention and weakening. The
+source requires only [the article](paper/maximum.tex), [the shared
+style](paper/tlca15.sty) and a standard installation of the pinned TeX
+tools. The other papers are optional reading.
 The [verification log](results/verification.txt) records both kernel replays.
 
 ## Publication tasks
@@ -156,7 +162,7 @@ implementation references and examples from those editions.
 
 ## A test you can do by hand
 
-In a context with variables `x,y : X`, set `X = 1+1`. Write `L = inl ()` and
+In a context with variables `y,x : X`, set `X = 1+1`. Write `L = inl ()` and
 `R = inr ()`. The closing context `(λy. (λx. [·]) L) R` produces `L` from
 `x` and `R` from `y` by β alone. Once a congruence equates the two tags,
 a case expression with arbitrary constant branches equates any two terms

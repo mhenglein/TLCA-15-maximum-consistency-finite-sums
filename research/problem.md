@@ -44,4 +44,8 @@ contain beta. These are changes from the earlier paper.
 The [categorical theorem](../formal/P15/Simpson.lean) proves the
 requested maximum. The [finite-set instance](../formal/P15/FiniteSets.lean)
 also checks Simpson’s finite-set formulation. The [main paper](../paper/maximum.pdf)
-describes the argument and its dependencies.
+includes the full proof. Sections 1–3 show the short argument from
+Scherer’s Corollary 6. Sections 4–6 and the appendices establish the
+same upper bound independently of Scherer’s canonicity argument.
+To compile the [LaTeX](../paper/maximum.tex), place
+[the shared style](../paper/tlca15.sty) beside it.

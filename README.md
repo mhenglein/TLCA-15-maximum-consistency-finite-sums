@@ -11,7 +11,21 @@ and [closed terms alone](formal/P15/ClosedMaximum.lean). Both results
 cover arbitrary type order, products, sums, 0 and 1. The competing
 congruence need not contain η. Maximality among extensions follows.
 
-**Fresh review.** Simpson omits contexts in the question. His
+**What Scherer already stated.** [Gabriel Scherer’s Corollary 6](https://arxiv.org/pdf/1610.01213v3#page=12)
+identifies contextual equivalence with strong βη, including the empty
+type. It suffices for the full maximum. A competing congruence must
+give the same answer to every closed Boolean test. Equating opposite
+answers would equate every pair of terms by β alone.
+
+**What this paper adds.** The [self-contained proof](paper/maximum.pdf)
+gives that short deduction in Sections 1–3. Sections 4–6 and the
+appendices prove the required separation result independently, using
+an atom case rule and one finite interpretation of all the calls on a
+path. Lean checks the proof through to categorical equality. Sections
+7–8 give the constructive separator, single-atom tests and closed proof.
+The companion papers are optional.
+
+**Which terms?** Simpson omits contexts in the question. His
 [earlier paper, Section 5](https://www.pure.ed.ac.uk/ws/portalfiles/portal/12417852/download.pdf#page=10)
 uses closed terms. The new proof covers this convention with finite sums
 and β alone. The [review](reviews/2026-12-13.md#fresh-review-of-the-statement)
@@ -28,9 +42,7 @@ already gives the same equations. This includes
 For each unequal pair, one ground type substitution separates it in
 every such category.
 
-**Prior work.** [Gabriel Scherer’s Corollary 6](https://arxiv.org/pdf/1610.01213v3)
-states the contextual equivalence result that suffices for maximum.
-Simpson also proposed the single-category formulation.
+**Prior work.** Simpson proposed the single-category formulation.
 [Tabatabai’s Corollary 7.2.14](https://arxiv.org/pdf/2408.09488v2#page=97)
 derives it from finite completeness.
 Our [audit](paper/separation-audit.pdf) questions two steps in Scherer’s
@@ -38,6 +50,12 @@ argument. Neither example refutes the conclusion. Our proof uses
 neither corollary. We make no claim of priority.
 
 ## How the proof works
+
+For example, take two variables `y, x : X`. Replace `X` by `1 + 1`.
+Close the term by binding `x` to the left tag and `y` to the right tag.
+The same test gives opposite answers by β. Thus no candidate can equate
+the variables. The general proof constructs such a test for any unequal
+pair, even at higher types.
 
 - [`Tracking.atomCase`](formal/P15/Discharge.lean) removes the two
   extra assumptions X and X → 0 from proofs of the same equation.
@@ -74,7 +92,7 @@ the mathematics and Lean. There has been no external peer review.
 
 | Read the PDF | Editable source |
 | --- | --- |
-| [1. Which maximum follows from separation?](paper/maximum.pdf) | [LaTeX](paper/maximum.tex) |
+| [1. Maximum consistency with finite sums](paper/maximum.pdf) | [LaTeX](paper/maximum.tex) |
 | [2. Two tests of the proposed separation proof](paper/separation-audit.pdf) | [LaTeX](paper/separation-audit.tex) |
 | [3. Constructive separation with empty types](paper/constructive.pdf) | [LaTeX](paper/constructive.tex) |
 | [4. Proving the atom case rule](paper/support-reduction.pdf) | [LaTeX](paper/support-reduction.tex) |
