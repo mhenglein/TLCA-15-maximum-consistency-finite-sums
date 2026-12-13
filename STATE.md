@@ -1,5 +1,16 @@
 # State on 13 December 2026
 
+## Publication tasks
+
+- [ ] Publish all four current working papers as editable LaTeX and matching
+  PDFs in `paper/` on public `main`. Build from clean sources, inspect the
+  rendered pages, and verify the remote files and direct README links.
+- **Standing requirement for every later paper update.** Keep the editable
+  LaTeX, local dependencies, PDF and README links synchronized. Use the
+  bounded build, inspect the result and verify the public GitHub files
+  before marking a publication task complete. Keep the status of each
+  claim aligned with the Lean evidence.
+
 ## The unrestricted question
 
 Let E denote strong βη, F equality in all closed-type finite models, C

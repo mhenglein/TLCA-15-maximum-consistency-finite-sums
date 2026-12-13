@@ -12,11 +12,18 @@ question even for congruences that omit η. I found a problem in the argument
 through saturated forms. The [audit](paper/separation-audit.md) gives two examples. Neither
 example refutes the conclusion of Corollary 6 or Simpson’s conjecture.
 
-[Mathematical proof](paper/maximum.md) ·
-[Audit of Theorems 11–13](paper/separation-audit.md) ·
-[Constructive algorithms](paper/constructive.md) ·
-[Reduction by support](paper/support-reduction.md) ·
-[Reviews and trust boundary](reviews/2026-12-13.md)
+## Working papers
+
+| Paper | LaTeX source | Compiled paper | Reading notes |
+| --- | --- | --- | --- |
+| 1. Which maximum follows from separation? | [LaTeX](paper/maximum.tex) | [PDF](paper/maximum.pdf) | [Text](paper/maximum.md) |
+| 2. Two tests of the proposed separation proof | [LaTeX](paper/separation-audit.tex) | [PDF](paper/separation-audit.pdf) | [Text](paper/separation-audit.md) |
+| 3. Constructive separation with empty types | [LaTeX](paper/constructive.tex) | [PDF](paper/constructive.pdf) | [Text](paper/constructive.md) |
+| 4. Separating the two remaining questions | [LaTeX](paper/support-reduction.tex) | [PDF](paper/support-reduction.pdf) | [Text](paper/support-reduction.md) |
+
+All four papers use [the same local style](paper/tlca15.sty). References
+and tables are in the LaTeX sources. See the [review record](reviews/2026-12-13.md)
+for what was checked independently.
 
 ## A test you can do by hand
 
@@ -53,6 +60,24 @@ atoms suffice for βη? The reduction proves both are necessary and
 together sufficient.
 
 ## Reproduce
+
+### Papers
+
+From the repository root, use Python 3.9+ and Tectonic 0.17.0 with its default
+TeX bundle v33. The first build can download missing TeX resources.
+
+```sh
+python3 -B scripts/build-paper.py
+```
+
+To verify the committed PDFs, run `python3 -B scripts/build-paper.py --check`
+on a fresh checkout. Append `--cached` for offline use with a populated cache.
+The [build script](scripts/build-paper.py) copies just the four sources and
+the style into a clean directory, fixes the build date and compiles one paper
+at a time. It limits each run to 90 seconds and the four runs to three minutes.
+The check compares each PDF byte for byte and leaves the originals untouched.
+
+### Lean proofs
 
 With Python 3.9+ and elan providing the [pinned Lean 4.33.1](formal/lean-toolchain),
 run from the repository root.

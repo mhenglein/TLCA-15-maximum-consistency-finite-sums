@@ -1,0 +1,171 @@
+\documentclass[11pt]{article}
+\usepackage{tlca15}
+\newcommand{\ACase}{\mathsf{AtomCase}}
+\newcommand{\FRef}{\mathsf{FixedReflection}}
+\newcommand{\agree}{\mathrel{\sim}}
+
+\begin{document}
+\workingpaper{04}{Reduction by support}{Separating the two remaining questions}
+
+\begin{summary}
+\result{Exact reduction.} The maximum claim of Simpson \cite{simpson}
+is equivalent to a rule for discharging assumptions about emptiness and
+a completeness statement with one varying finite type. The reduction
+works at arbitrary higher types and uses no classical choice. Lean
+proves the equivalence. Both general obligations remain open here.
+\end{summary}
+
+\section{Splitting on one atom}
+
+We work with atoms, $0,1$, binary sums and products, and functions.
+Equality $E$ denotes strong $\beta\eta$, including sum $\eta$ for
+arbitrary bodies and uniqueness in any context proving $0$.
+A candidate is a consistent structural typed congruence containing
+$\beta$ and stable under simultaneous type substitution.
+The maximum claim says $E$ qualifies and includes every candidate.
+
+Following Scherer's closed-type models \cite{scherer}, substitute
+ground types for all atoms and compare values at every environment.
+Ground types have no atoms. By the \noteurl{maximum}{maximum argument},
+the claim is equivalent to finite completeness, meaning that agreement
+in all these tests implies $E$. It is also equivalent to joint reflection
+of $E$ by all ground substitutions.
+
+\lead{First obligation.} The proposed rule $\ACase$ is
+\[
+ \frac{\Gamma,x:X\vdash s\beq t\qquad
+       \Gamma,n:X\to0\vdash s\beq t}{\Gamma\vdash s\beq t}.
+\]
+Both terms come from $\Gamma$ and use neither fresh variable.
+The conclusion is an equation. No term of $X+(X\to0)$ is requested.
+Eliminating two contradictory branches alone does not prove this rule
+for general equations.
+
+Call a judgment \emph{signed} when each atom $X$ in its context
+$\Gamma$ or result type $A$ has either a term of $X$ in $\Gamma$ or
+a term of $X\to0$ there. Call these atoms the interface. Atoms used
+only in internal annotations require no sign.
+
+\result{Lemma 1.} Maximum holds if and only if $\ACase$ holds and
+ground substitutions jointly reflect $E$ for signed judgments.
+
+\lead{Necessity.} In a finite interpretation, inspect the list of
+values of $X$. A nonempty list supplies the first hypothesis. An empty
+list, together with its coverage proof, supplies the second. Either
+equation gives agreement at the original environment. Apply finite
+completeness. Signed reflection is an instance of general reflection.
+
+\newpage
+\lead{Sufficiency.} Start with finite equality and split on each atom of
+the interface. Add either the atom or its refutation to the context.
+Finite equality survives weakening. Every step records a sign and
+introduces no other atom. At the end, ground completeness gives all
+the required ground equations. Apply signed reflection and remove
+the splits in reverse order using $\ACase$.
+See \lean{Split}{maximum\_iff\_split}. The restricted
+\lean{Split}{signed\_cases} applies only under the input and output
+hypotheses of the \noteurl{constructive}{open fragment}.
+
+\section{Equalizing the sizes of nonempty atoms}
+
+\result{Transfer lemma.} Compare two ground assignments $M,N$.
+Suppose that for each interface atom $X$ there are maps
+\[
+ e_X:\den{MX}\to\den{NX},\qquad d_X:\den{NX}\to\den{MX},
+ \qquad d_X(e_X(x))=x .
+\]
+Then agreement at $N$ implies agreement at $M$. In particular a
+disagreement at $M$ survives enlargement to $N$. Higher-order variables
+require care because a function may itself receive functions as inputs.
+
+\lead{Proof.} At each interface atom relate $x$ to $e_X(x)$.
+Use any relation at the other atoms. At $0$ use the empty relation,
+at $1$ the total one. Relate pairs componentwise and injections when
+they have the same tag and related payloads. At arrows put
+\[
+ f\agree_{B\to C}g
+ \quad\Longleftrightarrow\quad
+ \forall x,y,\quad x\agree_B y\Longrightarrow f(x)\agree_C g(y).
+\]
+Induction on a term gives related results at related environments.
+A case expression takes the same branch on both sides.
+For a lambda extend the environments by any related pair.
+This argument requires no retractions at internal types.
+
+On types built from interface atoms, lift the maps to satisfy
+\[
+ x\agree_B e_B(x),\qquad x\agree_B y\Longrightarrow d_B(y)=x .
+\]
+At products and sums proceed componentwise. For functions define
+\[
+ \begin{aligned}
+ e_{B\to C}(f)(y)&=e_C(f(d_B(y))),\\
+ d_{B\to C}(g)(x)&=d_C(g(e_B(x))).
+ \end{aligned}
+\]
+For the first property, $x\agree_B y$ implies $d_B(y)=x$.
+For the second apply related functions to $x$ and $e_B(x)$ and
+use recovery at $C$. Lift each $M$-environment this way. The two
+$M$-results are recovered from the same $N$-result, so they agree.
+See \lean{Transfer}{fundamental}, \lean{Transfer}{liftType} and
+\lean{Transfer}{transfer}.
+
+\newpage
+\result{Common size theorem.} It suffices to test every inhabited
+ground type $K$ and all assignments of either $0$ or $K$ to each atom.
+
+Fix $M$. Let $X_1,\ldots,X_k$ list the interface atoms. Form
+\[
+               K=MX_1+\cdots+MX_k+1 .
+\]
+Repetitions are harmless. The final summand supplies a point even
+when the list is empty. Use $K$ for every atom whose $MX$ is inhabited
+and $0$ otherwise. Each inhabited interface type $MX$ embeds into
+its own summand. Project back, using the first point of its finite
+list on the other summands. When $MX$ is empty, both maps to and
+from $0$ exist by elimination. Apply the transfer lemma. The other
+direction follows by restricting the models.
+
+Thus \lean{Uniform}{uniform\_maximum} gives the same greatest theory
+using simpler tests. The common size is chosen separately for each
+original model. This construction leaves the size unbounded.
+It proves no lower bound.
+
+\section{Fixing the support once}
+
+Mark every atom positive or negative, with a justifying term of $X$
+or $X\to0$ for each interface atom. Such marks exist in a signed
+judgment by induction on the finite list of occurrences. For each
+inhabited ground $K$, take
+\[
+ M_K(X)=
+ \begin{cases}
+ K &\text{if $X$ is marked positive},\\
+ 0 &\text{otherwise}.
+ \end{cases}
+\]
+Every assignment of $0$ or $K$ with a valuation of $\Gamma$ must obey
+the marks on the interface. A positive term cannot evaluate in $0$.
+A negative one cannot refute a chosen point of $K$. Agreement on
+the interface suffices by the transfer lemma with identity maps up
+to type transport. Without a valuation the comparison is vacuous.
+Thus testing precisely this family as $K$ varies is equivalent to
+all finite tests. See \lean{Fixed}{fixed\_iff}.
+
+\result{Final reduction.} Let $\FRef$ assert that agreement in this
+family implies syntactic equality for every such marked judgment.
+Lemma~1 and the preceding equivalences give
+\[
+       \operatorname{Maximum}(E)\iff\ACase\ \land\ \FRef .
+\]
+The theorem \lean{Fixed}{maximum\_iff\_fixed} checks both directions.
+Unrestricted higher-order variables and varying finite sizes remain.
+A proof for each signed branch would still need $\ACase$ to recombine
+the resulting equations.
+
+{\small\begin{thebibliography}{9}
+\simpsonref
+\schererref
+\end{thebibliography}}
+\paperend
+\end{document}

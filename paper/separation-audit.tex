@@ -1,0 +1,302 @@
+\documentclass[11pt]{article}
+\usepackage{tlca15}
+\newcommand{\Arg}{\mathsf{Arg}}
+\newcommand{\Ask}{\mathsf{Ask}}
+\newcommand{\hit}{\mathsf{hit}}
+\newcommand{\icc}{\mathrel{\approx_{\mathrm{icc}}}}
+\newcommand{\K}[1]{K_{\mathsf{#1}}}
+\newcommand{\upp}{\mathord{\uparrow}}
+\newcommand{\dn}{\mathord{\downarrow}}
+
+\begin{document}
+\workingpaper{02}{The separation proof}{Two tests of the proposed separation proof}
+
+\begin{summary}
+\result{Working assessment.} The first example breaks the consistency
+argument in the appendix proof of Theorem~11 of Scherer \cite{scherer}.
+The second is a proposed counterexample to the stronger intermediate
+Theorem~13, conditional on a reading of its focused rules.
+Neither example refutes Corollary~6 or Simpson's conjecture \cite{simpson}.
+The ordinary term equations have Lean proofs. The comparison with the
+full published calculus is a mathematical argument.
+\end{summary}
+
+\section{Where the argument needs a model}
+
+In a saturated form, common let bindings record observations.
+Inverting a sum branches on its tag. A disagreement can be traced to
+different positive answers on one shared path. Figures 5--8 and
+Definitions 10--13 of the long version \cite{scherer} specify the forms,
+their permutations and the constraints on the path.
+
+At this source of inequality, Definition~12 chooses a ground type
+$N(X)$ with one point for each variable of atomic type $X$ in scope.
+Theorem~11 seeks to preserve a syntactic inequivalence judgment. Its
+source must be consistent, meaning that the context cannot derive $0$.
+The argument then removes functions. Theorem~12 requires a consistent
+context and valid constraints to realize the path in the closed,
+functionless calculus. Theorem~13 concludes that distinct saturated
+forms with positive atoms and empty old context can be separated.
+
+There are two obligations. A valuation of the source context must exist.
+The valuation must also respect all equations recording the observations
+and their chosen branches. The first condition alone gives no such
+guarantee.
+
+\section{Consistency can be lost}
+
+Write $\neg A=A\to0$, $\BoolT=1+1$, $\LeftT=\inl()$ and
+$\RightT=\inr()$. Consider the open judgment
+\[
+             u:\neg\neg X \ \vdash\ \LeftT,\RightT:\BoolT .
+\]
+Its context is consistent. Interpret $X$ by $1$ and take
+$u=\lambda k.\,k()$. There is no variable of type $X$ at the
+immediate difference between the tags. The proposed count therefore
+gives $N(X)=0$. But now
+\[
+              u:(0\to0)\to0 \ \vdash\ u\,(\lambda z:0.\,z):0 .
+\]
+Empty $\eta$ equates the two tags in this context. It has no closing
+valuation. The argument in the appendix treats newly inhabited atoms.
+Here none became inhabited. A new argument to $u$ became available
+under a binder when $X$ was made empty.
+
+\newpage
+\lead{Checking the source.} Write $\upp N$ for the positive shift
+of a negative formula and $\dn P$ for the negative shift of a
+positive one. Use positive $X$ and $B=\upp1+\upp1$.
+Start with empty old context, pending positive hypothesis
+$u:\upp(\upp(X\to\dn0)\to\dn0)$ and
+goal $\dn B\mid\varnothing$. The first saturation phase has
+$u$ as a new negative hypothesis. The only possible shifted observation
+would apply $u$ to a proof of $X\to0$. Such a proof would contradict
+the model $X=1$. The empty selection is valid. After the empty binding,
+with no new variables, either injection with payload $()$ is possible.
+No $X$ name has appeared.
+
+Now choose $X=1$ and use the displayed $u$ from the consistent model.
+The tags can be distinguished. Conversely a context $v:\neg X$ has
+no valuation at any inhabited $X$. Assigning every unnamed atom a
+spare point would fail in this direction. Lean checks both examples
+in \lean{Examples}{Examples} and gives a general context consistency
+procedure in \lean{Support}{Support.find}.
+
+\section{A jointly impossible set of observations}
+
+Take two distinct atoms $X,Y$ and the ordinary context
+\[
+ f:(X\to\BoolT)\to\BoolT,\quad g:(Y\to\BoolT)\to\BoolT,\quad
+ c:X\to Y\to0,\quad z:1 .
+\]
+For each observer let $\K{L},\K{R}$ be the two constant functions on
+its domain. Use the same four simultaneous bindings in both trees.
+\[
+ a=f\,\K{L},\qquad b=f\,\K{R},\qquad d=g\,\K{L},\qquad e=g\,\K{R}.
+\]
+Split on $a,b,d,e$ in this order on every path, ignoring unit payloads.
+The second tree still contains all four tests. Only one leaf differs.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Answers $(a,b,d,e)$ & Rows & First tree & Second tree\\
+\midrule
+$(\LeftT,\RightT,\LeftT,\RightT)$ & 1 & $\LeftT$ & $\RightT$\\
+All other answers & 15 & $\RightT$ & $\RightT$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The exceptional row cannot occur. If $f$ answers differently, its two
+constant arguments must differ. To show they coincide, take a putative
+$x:X$. Then $c\,x$ refutes $Y$, so the two arguments to $g$ coincide
+by extensionality. This contradicts the required answers from $g$,
+proving equality at $x$. This direct proof needs no choice of witnesses.
+See \lean{Probes}{unreachable}.
+
+The source context itself is consistent. Take both atoms empty, the
+unique $c$, and constant observers. The four result variables and their
+unit payloads also have values if regarded as variables alone. What
+fails is satisfaction of their equations together.
+
+\newpage
+\subsection{Checking the printed focused rules}
+
+Only positive atoms are needed. The following describes the two
+derivations in Figure~5 of \cite{scherer}. It works for every assignment
+of the sixteen literal answers. Use the same $B$ as before and put
+\[
+\begin{gathered}
+ \Arg(A)=A\to\dn B,\qquad
+ \Ask(A)=\upp\Arg(A)\to\dn B,\\
+ \Delta=(f:\Ask(X),\ g:\Ask(Y),\ c:X\to Y\to\dn0,\ z:1).
+\end{gathered}
+\]
+Shift each of the four negative hypotheses individually for the initial
+judgment
+\[
+ \varnothing\,;\,\upp\Delta\ \vdash_{\mathrm{sinv}}\
+                    t:\dn B\mid\varnothing .
+\]
+
+\lead{Root.} The rule \textsc{sinv-sat} gives old context empty, new
+context $\Delta$ and goal $B$. Choose the four calls from the previous
+page. They are distinct negative neutrals with result $\dn B$.
+Each uses a new head, $f$ or $g$. The \textsc{sat} conclusion is their
+simultaneous let. Its body premise has old context $\Delta$, four
+pending positive hypotheses $B$ and goal $\varnothing\mid B$.
+
+\lead{Arguments.} For each call use the negative variable and application
+rules. For the positive argument $\upp\Arg(A)$ embed an invertible
+negative proof, then introduce $\lambda x:A$. The old context is
+$\Delta$, with just $x$ new. The type $A$ is either $X$ or $Y$.
+Apply \textsc{sinv-sat} and choose no bindings. The premise of
+\textsc{sat} then has empty pending context. Apply \textsc{sinv-sat}
+and \textsc{sat-up} to choose either injection with the invertible
+proof of $1$ as shifted payload. This gives constant arguments,
+including the same empty binding in each lambda body.
+
+\lead{Body.} Use the invertible sum rule four times on each path.
+At a split, the branch receives one fresh hypothesis of type
+$\upp1$ in place of a $B$. After all four splits,
+\textsc{sinv-sat} transfers four shifted units to the new context
+as negative unit variables. Choose no further bindings. The following
+empty phase permits the chosen literal exactly as in the arguments.
+The argument binders have gone out of scope. The two bodies have the
+same tests and no reference to any payload.
+
+\lead{Where eligibility matters.} In a selection phase the pool contains
+only neutral observations using a new variable. The input set can be
+infinite. Figure~7 requires a finite subset. For each available
+result type, either the context already retrieves the type by
+Figure~6 or the subset must contain some observation of that type.
+It need not contain every possible observation.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Site & Old & New & Selected\\
+\midrule
+Root & $\varnothing$ & $\Delta$ & Four calls\\
+Constant body & $\Delta$ & $x:X$ or $y:Y$ & None\\
+Table leaf & $\Delta$ & Four units & None\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\lead{Checking all result types.} At the three kinds of site above,
+the only eligible result of the form $\dn P$ is $\dn B$. In fact
+this bound holds even before the freshness check. Induct on the
+elimination spine. Its head has one of the four types in $\Delta$,
+an extra atom type or an extra unit type. None is a product, and
+none of the arrows returns a product, excluding projections.
+An application of $f$ or $g$ can only yield $\dn B$.
+A partial application of $c$ to an $X$ still has arrow type.
+
+To reach $\dn0$ from $c$ requires arguments of both atomic
+types. In this phase a positive atomic argument must be a variable.
+No site contains both. Unit hypotheses have no eliminations.
+The argument allows arbitrary invertible terms at shifted argument
+types, even ones using new hypotheses. Bound variables of such
+subderivations do not enter the surrounding scope. The existing
+$z:1$ retrieves $\upp1$ and thus $B$ by injection.
+
+\lead{A common selector.} At $\Delta$ intersect the eligible set
+with the four specified calls. At the argument and leaf sites return
+the empty set. Distinguish the contexts by head types and multiplicities,
+independently of bound names. At all other contexts choose one
+representative per eligible result type. Only finitely many types
+occur since neutral elimination yields subformulas of context types.
+This is an existence argument using choice on the other pools.
+
+All four eligible query subterms of these trees are selected at the
+root. The constant bodies contain no further call. The adequacy
+requirement for translating a particular term discussed by Scherer and
+R\'emy \cite{remy} is separate from the printed Figure~7. Theorem~13
+is stated for saturated derivations without prescribing a particular
+translation algorithm.
+
+\subsection{An invariant of the common body}
+
+Definition~10 allows permutations of adjacent invertible rules within a
+phase. The joint let uses \textsc{sat} before the block. At a leaf
+\textsc{sinv-sat} changes the judgment, followed here by \textsc{sat},
+\textsc{sinv-sat} and \textsc{sat-up}. The final injection is focused.
+An invertible permutation cannot first cross such a change of phase.
+
+Between these boundaries the only invertible operations are matches on
+pending sums. Shifted unit hypotheses have no invertible decomposition
+on the left, and there is no $0$ or negative right connective in the
+block. With $T_i(l,r)$ a test of name $i$, the adjacent exchange is
+\[
+ T_i(T_j(A,B),T_j(C,D))\ \icc\
+ T_j(T_i(A,C),T_i(B,D)).
+\]
+It preserves the existence of a body leaf emitting $\LeftT$, also under
+subtree replacement, symmetry and transitivity. Renaming or reordering
+the simultaneous bindings cannot change that property. The queries
+themselves are outside this block. Only the first body has a left leaf.
+
+\newpage
+\subsection{Why ordinary beta-eta already identifies the trees}
+
+Write $\hit(a,b)$ for the Boolean test for $(\LeftT,\RightT)$,
+$p=\hit(a,b)$ and $q=\hit(d,e)$. The first table equals
+$\ite{p}{q}{\RightT}$ and the second equals $\RightT$ by ground
+Boolean identities lifted by substitution.
+
+Under a fresh $y:Y$, an additional $x:X$ gives $c\,x\,y:0$.
+By empty $\eta$ the two functions supplied to $f$ agree and hence
+$p\beq\RightT$ under $y$. Function $\eta$ and distribution of case
+through application give
+\[
+ (\ite{p}{\K{L}}{\K{R}})\beq \K{R}\qquad\text{at } Y\to\BoolT .
+\]
+Apply $g$ and distribute the case. This gives
+$(\ite{p}{d}{e})\beq e$. The Boolean identity
+\[
+ (\ite{p}{\hit(d,e)}{\RightT})\beq\hit((\ite{p}{d}{e}),e)
+\]
+now reduces the first table to $\hit(e,e)\beq\RightT$.
+Distribution follows by strong sum $\eta$ on an independent Boolean
+variable, then substitution. See \lean{Guard}{maskedFunction} and
+\lean{Probes}{trees\_equal}. Contextual equality then follows from
+$E\subseteq C$ in the \noteurl{maximum}{maximum paper}, using the
+bridge and Boolean canonicity. See \lean{Probes}{same\_observations}.
+
+\subsection{Consequence for the proposed model}
+
+Initially all four calls are syntactically distinct. At the different
+leaf, Definition~12 sets both $X$ and $Y$ to $0$. In the reduction
+to closed types in Section~6.3, each argument lambda now matches on
+zero cases. Both constant bodies become the same absurd case before
+the function elimination of Figure~9. Figure~8 checks freshness against
+the prior constraint environment. In a simultaneous batch this alone
+need not detect duplicates within the batch. Definition~13 still
+requires identical names for identical neutral right-hand sides.
+Separate names with opposite answers violate this condition after
+replacement. No ground assignment and closing valuation realize the row.
+
+\section{What Lean checks}
+
+\lean{Focused}{certificate} checks the local phases, shifts, selected
+heads and leaves. \lean{Labels}{exists\_selector} works on abstract
+eligible pools, given the bound on neutral types. It uses choice.
+\lean{Labels}{named\_distinct} treats labelled swaps and
+\lean{Exchange}{local\_failure} checks the erasure and term equations.
+The passage from the full printed rules to this fragment, including the
+limits of the invertible block, is by hand. On that reading the two
+trees challenge Theorem~13. Their ordinary terms are $\beta\eta$-equal,
+so they give no counterexample to finite completeness.
+
+{\small\begin{thebibliography}{9}
+\schererref
+\simpsonref
+\bibitem{remy}Gabriel Scherer and Didier R\'emy.
+\href{https://gallium.inria.fr/~scherer/research/unique_inhabitants/jfp.pdf}{Which simple types have a unique inhabitant?}
+Draft, 10 August 2016, pp.~63--64.
+\end{thebibliography}}
+\paperend
+\end{document}

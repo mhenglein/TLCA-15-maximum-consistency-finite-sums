@@ -1,0 +1,79 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tlca15}[2026/12/13 TLCA Problem 15 working papers]
+\RequirePackage[a4paper,left=26mm,right=26mm,top=26mm,bottom=25mm,
+  headheight=18pt,headsep=15pt,footskip=30pt]{geometry}
+\RequirePackage{lmodern}
+\RequirePackage{amsmath,amssymb,amsthm,booktabs}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{fancyhdr}
+\RequirePackage[unicode,colorlinks=true,bookmarksnumbered=true]{hyperref}
+
+\definecolor{Ink}{HTML}{1B3042}
+\definecolor{Accent}{HTML}{00675E}
+\definecolor{Muted}{HTML}{455D6B}
+\hypersetup{linkcolor=Accent,urlcolor=Accent,citecolor=Accent,
+  pdfauthor={TLCA 15 research project (Codex)},
+  pdfsubject={Maximum consistency with finite sums. Working paper.}}
+\linespread{1.06}\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 0.7pt minus 0.5pt}
+\setlength{\emergencystretch}{1.35em}
+\setlist{leftmargin=1.65em,itemsep=3pt,parsep=1pt,topsep=3pt}
+\setlist[enumerate]{label=\textcolor{Accent}{\sffamily\bfseries\arabic*.}}
+\raggedbottom
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\renewcommand{\section}{\@startsection{section}{1}{0pt}
+  {-11pt plus -2pt minus -1pt}{3pt}{\sffamily\Large\bfseries\color{Ink}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}
+  {-8pt plus -1pt minus -1pt}{2pt}{\sffamily\large\bfseries\color{Ink}}}
+\renewcommand{\@seccntformat}[1]{\textcolor{Accent}{\csname the#1\endcsname}\enspace}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{{\color{Accent}\hrule width\headwidth height\headrulewidth}\vskip-\headrulewidth}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{Accent}\textbf{TLCA 15}\quad
+  \color{Muted}Maximum consistency with finite sums}
+\fancyhead[R]{\sffamily\small\color{Muted}Working paper \PaperNumber}
+\fancyfoot[L]{\sffamily\small\color{Muted}13 December 2026\quad\textperiodcentered\quad \ShortTitle}
+\fancyfoot[R]{\sffamily\bfseries\color{Ink}\thepage}
+\newcommand{\workingpaper}[3]{%
+  \gdef\PaperNumber{#1}\gdef\ShortTitle{#2}%
+  \hypersetup{pdftitle={#3}}%
+  {\sffamily\bfseries\color{Ink}\fontsize{22}{25}\selectfont\raggedright #3\par}%
+  \vspace{2pt}}
+\newenvironment{summary}{\begingroup\color{Muted}\setlength{\parskip}{3pt}}%
+  {\par\endgroup\vspace{3pt}}
+\newcommand{\lead}[1]{\textbf{\color{Ink}#1}\enspace}
+\newcommand{\result}[1]{\textbf{\color{Accent}#1}\enspace}
+\newcommand{\beq}{\mathrel{=_{\beta\eta}}}
+\newcommand{\bconv}{\mathrel{=_{\beta}}}
+\newcommand{\BoolT}{\mathbf{2}}
+\newcommand{\LeftT}{\mathsf{L}}
+\newcommand{\RightT}{\mathsf{R}}
+\newcommand{\inl}{\mathsf{inl}}
+\newcommand{\inr}{\mathsf{inr}}
+\newcommand{\ite}[3]{\mathsf{if}\ #1\ \mathsf{then}\ #2\ \mathsf{else}\ #3}
+\newcommand{\den}[1]{\lbrack\!\lbrack #1\rbrack\!\rbrack}
+\newcommand{\Repo}{https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums}
+\newcommand{\ProofRef}{c7fd55fb77387a7e79faa1f32024bf41da52491a}
+\newcommand{\lean}[2]{\href{\Repo/blob/\ProofRef/formal/P15/#1.lean}{\texttt{\small #2}}}
+\newcommand{\noteurl}[2]{\href{\Repo/blob/main/paper/#1.pdf}{#2}}
+\newcommand{\simpsonref}{\bibitem{simpson}Alex Simpson.
+  \href{https://tlca.di.unito.it/opltlca/opltlcasu22.html}{TLCA Problem 15,
+  maximum consistency with finite sums}. Posed in 1995.}
+\newcommand{\schererref}{\bibitem{scherer}Gabriel Scherer.
+  \href{https://doi.org/10.1145/3009837.3009901}{Deciding equivalence with sums and the empty type}.
+  POPL 2017. Numbering follows the
+  \href{https://arxiv.org/pdf/1610.01213v3}{long version, arXiv:1610.01213v3}.}
+\newcommand{\paperend}{\par\medskip
+  {\color{Accent}\hrule height 0.4pt}\smallskip
+  {\footnotesize\sffamily\color{Muted}
+  Codex prepared the text and Lean code. Two AI reviewers examined the mathematics
+  and Lean scope. No external peer review.
+  \href{\Repo/blob/\ProofRef/results/verification.txt}{Lean 4.33.1 verification}%
+  \enspace\textperiodcentered\enspace
+  \href{\Repo/blob/\ProofRef/reviews/2026-12-13.md}{Review record}%
+  \enspace\textperiodcentered\enspace\href{\Repo}{Project and sources}\par}}
+\endinput

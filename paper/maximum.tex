@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage{tlca15}
+
+\begin{document}
+\workingpaper{01}{The maximum question}{Which maximum follows from separation?}
+
+\begin{summary}
+\result{Partial result.} Agreement in all finite interpretations is the greatest
+consistent typically ambiguous congruence containing $\beta$. To identify
+it with $\beta\eta$, one still needs to show that ground type substitutions
+jointly reflect $\beta\eta$. Lean proves this equivalence for the
+syntactic presentation. The categorical identification is on paper.
+Scherer's Corollary~6 would suffice for the full result. Two difficulties
+in its proposed proof are examined in the companion
+\noteurl{separation-audit}{separation audit}.
+\end{summary}
+
+\section{Simpson's question}
+
+Alex Simpson's Problem~15 \cite{simpson} concerns simply typed terms over
+\[
+ A,B ::= X \mid 0 \mid 1 \mid A+B \mid A\times B \mid A\to B .
+\]
+Here $X$ ranges over atoms. A ground type contains no atoms. The empty
+type $0$ and the unit type $1$ are the nullary sum and product. Write
+$\BoolT=1+1$, $\LeftT=\inl()$ and $\RightT=\inr()$.
+
+An equation compares two terms at one judgment $\Gamma\vdash s,t:A$.
+A \emph{candidate} $T$ is an equivalence at every judgment, compatible
+with each constructor, including binding, and stable under adding unused
+variables. It contains the $\beta$ rules for application, projections and
+case analysis. It is consistent, meaning that it is not total.
+\emph{Typical ambiguity} requires that for every simultaneous substitution
+$M$ of types for atoms,
+\[
+  \Gamma\vdash s\ T\ t:A \quad\Longrightarrow\quad
+  M\Gamma\vdash Ms\ T\ Mt:MA .
+\]
+The substituted types can themselves contain atoms. The formalization
+uses natural numbers for atoms, de Bruijn indices for variables and
+explicit weakening. This states the structural convention on contexts
+used throughout. Simpson credits Richard Statman for the notion of
+typical ambiguity \cite{simpson}.
+
+Let $E$ be strong $\beta\eta$ equality. Both questions require $E$ to be a
+candidate. They differ in the range of competitors.
+\[
+\begin{aligned}
+ \text{Maximum:}\quad&\forall T\text{ a candidate},\quad T\subseteq E.\\
+ \text{Maximal:}\quad&\forall T\text{ a candidate},\quad
+                         E\subseteq T\Longrightarrow T\subseteq E .
+\end{aligned}
+\]
+Assuming $\eta$ inside $T$ would limit the proof to the second question.
+We prove the two statements equivalent by identifying an upper bound
+that itself qualifies as a candidate.
+
+Simpson already relates maximality to completeness for finite sets.
+Scherer discusses Problem~15 in Section~7.1 of \cite{scherer}.
+Our task is to check how the proposed separation argument applies to
+every candidate and to isolate the exact hypothesis it needs.
+
+\lead{Term substitution.} Closure under simultaneous replacement by
+related terms follows by induction on the context. For a last variable
+$x:B$, abstract $x$, substitute into the remaining context, then apply the
+two abstractions to the related arguments and use $\beta$. For an empty
+context use weakening. This also gives exchange, contraction and renaming.
+See \lean{Conversion}{Candidate} and \lean{Congruence}{Theory.replace}.
+
+\newpage
+\section{The categorical interpretation}
+
+Simpson defines equality by all interpretations in bicartesian closed
+categories. We use the presentation in Figure~2 of Scherer \cite{scherer}.
+Besides the function and product $\eta$ rules and uniqueness at $1$,
+it includes the following strong equations.
+\[
+\begin{aligned}
+ t[u/x] &\beq
+ \mathsf{case}\ u\ \mathsf{of}\
+ \begin{cases}
+  \inl a\Rightarrow t[\inl a/x],\\[-1pt]
+  \inr b\Rightarrow t[\inr b/x],
+ \end{cases}\\
+ \Gamma\vdash v:0&\quad\Longrightarrow\quad\Gamma\vdash s\beq t:A .
+\end{aligned}
+\]
+The body $t$ may use $x$ any number of times. This gives equality by
+splitting on a free sum variable. To commute a case through an operation,
+check the two injections and substitute the actual scrutinee. Empty
+$\eta$ gives the second law by taking constant bodies. Conversely,
+the second law gives empty $\eta$.
+
+\lead{Soundness.} In any such category the functor $\Gamma\times(-)$
+is a left adjoint. It preserves coproducts and the initial object.
+Consequently the two branches determine a map from $\Gamma\times(A+B)$
+uniquely. A term $\Gamma\to0$ gives a section of the projection
+$\Gamma\times0\to\Gamma$. Any two maps out of $\Gamma$ agree after
+precomposition with this projection, hence agree by the section.
+The other laws follow from the product, terminal and exponential
+universal properties.
+
+\lead{Completeness of the presentation.} Form the category of types
+with arrows $A\to B$ given by one-variable terms $x:A\vdash t:B$
+modulo $E$. Substitution gives well-defined associative composition,
+with variables as identities. Pairing and projections give products,
+and $1$ is terminal by unit $\eta$. Empty elimination and uniqueness
+in a context containing $0$ give initiality. A case expression defines
+a map out of a sum. The $\beta$ rules give the two restrictions and
+strong sum $\eta$ gives uniqueness. Abstraction and application give
+the exponential adjunction, using product $\eta$ to pack and unpack
+the source.
+
+Represent a context by its iterated product, ending in $1$.
+Replacing variables by projections and substituting the nested tuple
+back are inverse operations modulo $E$. Induction on terms identifies
+the interpretation at the generic atoms with the original term class.
+Thus every equation valid in all such categories belongs to $E$.
+
+\lead{Formal boundary.} This categorical argument is on paper. Lean
+checks the syntactic presentation \lean{Conversion}{Conv}, its stability
+under \lean{Instantiation}{ambiguous} type substitution and soundness
+in sets via \lean{Semantics}{sound}. The distinct closed tags have
+different denotations. In particular $E$ is consistent.
+
+\newpage
+\section{Why the candidate needs only beta}
+
+\result{Lemma 1.} If a typed congruence containing $\beta$ identifies the
+two closed tags, it is total.
+
+Weaken the equation into any $\Gamma$ and use the tag as the scrutinee of
+$\mathsf{case}\,[\,\cdot\,]\,\mathsf{of}\ \inl\_\Rightarrow s
+\mid \inr\_\Rightarrow t$.
+Neither branch uses its new binder. The two sum $\beta$ rules give
+$s\ T\ t$ for any parallel terms. See \lean{Bridge}{Theory.collapse}.
+
+\result{Lemma 2.} Every closed term at $\BoolT$ is $\beta$-convertible to
+one of the two tags.
+
+Use a logical predicate on terms in a fixed target context. At $0$ the
+predicate is false. At an atom it requires $\beta$-conversion to a
+variable and at $1$ to $()$. At products require good projections.
+At sums require conversion to an injection of a good payload.
+At arrows require that applying to any good argument gives a good result.
+
+Induction on the type gives closure under $\beta$-conversion.
+Induction on typing shows that substitution of good terms gives a
+good result. In the lambda case extend the substitution by the good
+argument and use function $\beta$. In the case rule use the known tag,
+extend the substitution in that branch and use sum $\beta$. Empty
+elimination has an impossible premise. The empty substitution gives
+the closed result, including conversion of the payload at $1$.
+See \lean{Canonicity}{boolCanonical}.
+
+\result{Lemma 3.} Every candidate lies inside contextual equivalence $C$.
+
+Following Definitions 3--4 of \cite{scherer}, test every ground
+assignment $M$ and every one-hole context $K$ closing
+$M\Gamma\vdash[\,\cdot\,]:MA$ at $\BoolT$. Membership in $C$ asks for
+\[
+                  K[Ms]\bconv K[Mt].
+\]
+A hole may be under lambdas or in either branch of a case. Apply
+typical ambiguity to $s\ T\ t$ and plug both sides into $K$.
+By Lemma~2 the resulting terms convert to tags. Different tags
+contradict Lemma~1, proving the displayed conversion. This uses
+neither $\eta$ in $T$ nor a separate confluence theorem.
+
+\lead{Worked example.} In $x:X,y:X$, substitute $\BoolT$ for $X$.
+One context gives the two different answers.
+\[
+ K[\,\cdot\,]=(\lambda y.\,(\lambda x.\,[\,\cdot\,])\,\LeftT)\,\RightT,
+ \qquad K[x]\bconv\LeftT,\qquad K[y]\bconv\RightT.
+\]
+The binders capture the two free variables of the hole. No values of an
+abstract atom had to be supplied before type substitution.
+See \lean{Examples}{worked} and \lean{Bridge}{bridge}.
+
+\newpage
+\section{The unconditional maximum}
+
+Let $F$ mean agreement at every valuation of $M\Gamma$, for every
+ground assignment $M$. Interpret $0$ by the empty set, $1$ by a
+singleton and arrows by all functions. Every ground type denotes a
+finite set. Conversely a sum of copies of $1$ represents every finite
+cardinality, including zero. Bijections at atoms transport evaluations
+by induction, using conjugation at arrows. For each term pair only
+finitely many atoms require representatives. This last comparison with
+arbitrary finite sets is on paper. In Lean, $F$ uses Scherer's ground
+assignments \cite{scherer}.
+
+\result{Lemma 4.} $F=C$. From $F$, plugging preserves semantic equality.
+Apply Lemma~2 to the closed results. Set soundness rules out different
+tags. Auxiliary atoms used by the closing context can be interpreted
+by empty sets.
+
+For the converse, fix an assignment and valuation. Equality of the
+results is decidable by finite enumeration, even at function types.
+If they differ, we build a separating context.
+At each ground type construct a finite list of values, a term
+writing any specified value, and a reader that takes a term and
+selects a continuation according to its value. Use empty elimination at
+$0$, a single continuation at $1$, splitting at sums and successive
+projections at products.
+
+To write a function, read the input and write the corresponding
+output. To read a function, apply it to every represented input and
+read the vector of answers. An empty domain gives an empty table.
+No arbitrary default is required in an empty codomain. See
+\lean{Enumeration}{Listing.arr} and \lean{Presentation}{present}.
+
+Abstract the free variables and apply the abstractions to their
+written values. Apply a test function to the resulting single hole.
+This function reads the value and returns $\LeftT$ on the first
+semantic result and $\RightT$ elsewhere. Soundness and Lemma~2 give the
+two required $\beta$ conversions. The construction
+\lean{Separation}{separate} returns actual syntax for the context.
+
+\result{Theorem 1.} $F$ is the greatest candidate.
+
+Evaluation gives the equivalence and congruence laws. Composing an
+arbitrary type substitution with a ground assignment again gives a
+ground assignment, even when types have been identified or duplicated.
+Set soundness gives $E\subseteq F$. The closed tags remain distinct.
+Thus $F$ itself qualifies. Lemmas 3 and 4 give the upper bound
+$T\subseteq C=F$ for every candidate $T$. This is the unconditional
+theorem \lean{Characterization}{finite\_maximum}.
+
+\lead{Consequence.} If $E$ is maximal, apply maximality to $F$ to
+obtain $F\subseteq E$. The upper bound now gives maximum.
+The converse is immediate. This proves the equivalence of Simpson's
+two questions while keeping their hypotheses distinct.
+
+\newpage
+\section{What remains to be proved}
+
+Let $G$ ask for the syntactic equation $Ms\beq Mt$ under every ground
+substitution. Soundness gives $G\subseteq F$. For the reverse inclusion
+we use \lean{Ground}{ground\_complete}. We give the main steps because
+the difference between ground and open types matters here.
+
+\begin{enumerate}
+\item Call a type \emph{dense} if equality after supplying every closed
+argument implies equality in that variable, with arbitrary parameters.
+This holds at $0$ by empty $\eta$ and at $1$ by unit $\eta$. It passes
+to sums by splitting, products by unpacking and retracts by
+precomposing with a retraction and substituting its section.
+\item Every ground type lies in the closure of $0,1$ under these
+operations. For arrows recurse on the construction of the domain.
+Maps out of $0$ reduce to $1$, maps out of $1$ to the codomain, maps
+out of a sum to a pair of maps and maps out of a product to curried
+maps. A domain retraction induces one by precomposition. Only
+retractions in the indicated directions are needed.
+\item Compare closed terms by induction on their ground result type.
+Use projections at products and sum canonicity plus injectivity of
+semantic injections at sums. At arrows abstract a fresh variable,
+use density at its type and apply induction at the codomain.
+Eliminate ground context variables one at a time by density.
+Internal annotations may still contain atoms.
+\end{enumerate}
+
+\result{Theorem 2.} The following equivalences hold without the
+separation hypothesis.
+\[
+ \operatorname{Maximum}(E)\iff\operatorname{Maximal}(E)
+ \iff F\subseteq E\iff C\subseteq E\iff G\subseteq E .
+\]
+The last implication to establish for an affirmative answer is
+\[
+ \bigl(\forall M\text{ ground},\ M\Gamma\vdash Ms\beq Mt:MA\bigr)
+       \Longrightarrow \Gamma\vdash s\beq t:A .
+\]
+See \lean{Ground}{maximum\_iff\_joint}. The theorem
+\lean{Maximum}{maximum} takes $C\subseteq E$ as a hypothesis.
+Scherer's Corollary~6 states this direction. Later notes \cite{tabatabai}
+cite finite completeness. We do not assume it here.
+The \noteurl{support-reduction}{support reduction} separates two remaining
+obligations. The \noteurl{constructive}{constructive algorithms} solve
+restricted cases.
+
+{\small\begin{thebibliography}{9}
+\simpsonref
+\schererref
+\bibitem{tabatabai}Amirhossein Akbar Tabatabai.
+\href{https://arxiv.org/pdf/2408.09488v2}{An introduction to categorical proof theory}.
+2025 version, Theorem 7.2.9.
+\end{thebibliography}}
+\paperend
+\end{document}
