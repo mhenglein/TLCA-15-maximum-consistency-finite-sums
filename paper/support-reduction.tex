@@ -9,11 +9,12 @@
 \workingpaper{04}{Reduction by support}{Proving the atom case rule}
 
 \begin{summary}
-\result{Partial solution.} We prove the atom case rule in Lean for all
+We prove the atom case rule in Lean for all
 contexts and result types. The key step cancels a fresh Boolean predicate,
 even when a term extracts a function from an open sum. Simpson's
-problem \cite{simpson} is now equivalent to one question. Can we prove
-that every infeasible path of Boolean calls fails?
+problem \cite{simpson} reduces to refuting each infeasible path of
+Boolean calls. The \noteurl{finite-traces}{fifth paper} proves this
+last implication.
 \end{summary}
 
 \section{Splitting on one atom}
@@ -349,7 +350,7 @@ projection and decode. This proves \lean{ArrowBasis}{fixed\_iff\_arrow}.
 \begin{corollary}[Interface reduction]
 By \lean{ArrowBasis}{maximum\_iff\_arrow},
 maximum is equivalent to $\mathsf{TwoInstances}$ together with this
-$\mathsf{ArrowReflection}$ statement. Only the latter remains open.
+$\mathsf{ArrowReflection}$ statement. The latter requires varying sizes.
 Even $\lambda f.f^3z$ and $\lambda f.fz$ agree at size two and differ
 on a three-cycle. Both have type $(Z\to Z)\to Z$.
 \end{corollary}
@@ -796,8 +797,8 @@ Thus \lean{Paths}{maximum\_iff\_paths} gives the exact equivalence
  \operatorname{Maximum}(E)\iff
  \mathsf{OtherAtom}\ \land\ \mathsf{PathReflection}.
 \]
-We now discharge the first conjunct. The second still requires a way
-to account for all uses of each function in one finite model.
+We now discharge the first conjunct. The second requires accounting
+for all uses of each function in one finite model.
 
 \section{Comparing payloads of open sums}
 
@@ -1092,14 +1093,14 @@ empty $\eta$. Given $n:X\to0$, the same holds for $f$. Each branch
 therefore returns $t$. The rule removes both assumptions.
 \end{example}
 
-\begin{corollary}[What remains]
+\begin{corollary}[Reduction to paths]
 By \lean{Discharge}{maximum\_iff\_fixed} and
 \lean{Discharge}{maximum\_iff\_paths\_only},
 \[
  \operatorname{Maximum}(E)\iff\FRef\iff\mathsf{PathReflection}.
 \]
-Cancellation starts with a syntactic equation. It cannot turn agreement
-in all finite models into that equation. This is the remaining gap.
+Cancellation starts with a syntactic equation. To apply it we
+must also turn finite agreement into an equation at simple types.
 \end{corollary}
 
 \section{Lean verification}
@@ -1107,9 +1108,9 @@ in all finite models into that equation. This is the remaining gap.
 Lean checks the support reductions, the Boolean atom case, cancellation
 of a fresh predicate and the unrestricted atom case rule. The linked
 modules also prove both implications between maximum and path reflection.
-Proving path reflection itself remains open. The
-\noteurl{finite-traces}{fifth paper} reduces this last step to constructing
-an accepting trace from an accepting diagram.
+The \noteurl{finite-traces}{fifth paper} proves path reflection
+by constructing a finite model and an accepting trace from an
+accepting diagram.
 
 
 {\small\begin{thebibliography}{9}

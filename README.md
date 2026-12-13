@@ -1,60 +1,44 @@
 # TLCA 15 · Maximum consistency with finite sums
 
 [Read the main paper](paper/maximum.pdf) · [LaTeX](paper/maximum.tex) ·
-[Lean proof](formal/P15/Characterization.lean) · [Reproduce](#reproduce)
+[Lean proof](formal/P15/Solution.lean) · [Reproduce](#reproduce)
 
-**Question.** [Alex Simpson](https://tlca.di.unito.it/opltlca/opltlcasu22.html)
-asks whether every consistent typed congruence containing β and closed
-under type substitution lies inside βη.
+**Yes.** [Alex Simpson’s Problem 15](https://tlca.di.unito.it/opltlca/opltlcasu22.html)
+asks whether βη is the greatest consistent typed congruence containing β
+and closed under type substitution. Lean proves this for strong βη with
+open terms, arbitrary type order, products, sums, 0 and 1. The competing
+congruence need not contain η. This also gives maximality among extensions
+of βη.
 
-**Status.** Lean proves `AtomCase` in all contexts. We have a
-[candidate proof of `FixedReflection`](paper/finite-traces.pdf),
-the last step for the unrestricted claim. Lean checks sections 1–10.
-Section 11 still needs a compatible trace from an accepting diagram.
-[Gabriel Scherer's Corollary 6](https://arxiv.org/pdf/1610.01213v3)
-would imply it. Our [audit](paper/separation-audit.pdf) challenges two
-steps of the published argument. Neither example refutes the conclusion.
+**Prior work.** [Gabriel Scherer’s Corollary 6](https://arxiv.org/pdf/1610.01213v3)
+states the contextual equivalence result that suffices for maximum.
+Our [audit](paper/separation-audit.pdf) questions two steps in that
+argument. Neither example refutes the conclusion. We give a different
+proof without assuming that corollary. We make no claim of priority.
 
-**What we proved.** Agreement in all finite interpretations is the
-greatest such congruence. Lean also proves that maximum and maximality
-of βη are equivalent here. We have constructive separation algorithms
-for restricted terms and an example requiring arbitrarily large models.
+**What changed.** The proof now covers the unrestricted problem.
 
-**Atom case rule.** If a βη equation follows both after adding an X and
-after adding a function from X to 0, it already holds in the original
-context. We prove this by cancelling a fresh Boolean predicate k.
-From `k s = k t` in βη we can recover `s = t`, even for open sums and
-higher-order functions. See [paper 4](paper/support-reduction.pdf),
-its [LaTeX](paper/support-reduction.tex) and the [Lean proof](formal/P15/Discharge.lean).
+- [`Tracking.atomCase`](formal/P15/Discharge.lean) removes the two
+  extra assumptions X and X → 0 from proofs of the same equation.
+- [`Diagrams.fixedReflection` and `fullMaximum`](formal/P15/Solution.lean)
+  close the remaining implication. A diagram records the Boolean replies
+  to calls. Testing arguments on fresh names lets us [build one finite
+  model](formal/P15/SemanticModel.lean) and [prove that the term has
+  the requested result](formal/P15/Simulation.lean).
+- [`Witness.alternative`](formal/P15/Witness.lean) proves either βη
+  equality or the existence of one ground type substitution and one
+  closing context producing opposite Boolean tags by β alone.
+- [`Searching.separator`](formal/P15/Searching.lean) takes a proof of
+  inequivalence and computes the substitution and closing context.
+  The tests find separating examples at sizes 0, 1, 2 and 3.
 
-**New in [paper 5](paper/finite-traces.pdf)** · [LaTeX](paper/finite-traces.tex)
-
-Lean proves that a list of required Boolean replies can occur in a
-finite model exactly when it has a compatible [trace](formal/P15/Traces.lean).
-The proof [builds a single model](formal/P15/Realization.lean) even
-when calls repeat and nest. The [exact remaining implication](formal/P15/TraceCriterion.lean)
-asks whether βη can refute the path whenever no trace exists.
-
-A [diagram](formal/P15/KeyTower.lean) assigns one bit per possible
-Boolean call at a given depth. Lean checks three further steps.
-
-- A single term can [represent any assignment of tables](formal/P15/Representation.lean)
-  on these diagrams when the variables cover the names and the types are simple.
-- In a simple context, agreement of ranked long forms on all diagrams
-  [implies βη equality](formal/P15/GuardReflection.lean). Each path has
-  a βη refutation or an accepting diagram.
-- [One finite diagram](formal/P15/Network.lean) realizes every allowed
-  extension by a fresh name, up to a chosen size bound. This works
-  [at lower ranks and under binders](formal/P15/Extensions.lean).
-
-The [remaining implication](formal/P15/Accepting.lean) asks for an
-accepting trace in the second case. We prove that a trace gives an
-accepting diagram. The reverse direction remains open.
-
-[`FixedReflection`](formal/P15/Fixed.lean)
-asks for finite completeness when each atom in the context or result
-already has a term or a refutation. This is equivalent to the path
-question in simple contexts with a term of the atom.
+**Scope.** Lean checks the syntactic theorem. The main paper identifies
+this equality with validity in all bicartesian closed categories.
+The general disjunction lives in `Prop`. The executable separator
+requires evidence of inequivalence. Paper 3 gives decision procedures
+for restricted inputs. The [proof guide](STATE.md)
+records the limits, prior work and checks. Two AI reviewers examined
+the mathematics and Lean. There has been no external peer review.
 
 ## Working papers
 
@@ -91,6 +75,3 @@ above to reproduce the published timestamps and file hashes.
 
 [Proof guide and research status](STATE.md) · [Problem](research/problem.md) ·
 [Sources and search limits](sources/README.md) · [Reviews](reviews/2026-12-13.md)
-
-Codex wrote the Lean code and papers. Two AI reviewers checked the mathematics
-and Lean scope. There has been no external peer review or claim of priority.

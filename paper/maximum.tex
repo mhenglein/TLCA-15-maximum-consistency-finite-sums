@@ -1,18 +1,19 @@
 \documentclass[11pt]{article}
 \usepackage{tlca15}
+\renewcommand{\ProofRef}{52e63bc05066d983999c24f7cad0c8c1581df54d}
 
 \begin{document}
 \workingpaper{01}{The maximum question}{Which maximum follows from separation?}
 
 \begin{summary}
-\result{Partial result.} Agreement in all finite interpretations is the greatest
-consistent typically ambiguous congruence containing $\beta$. To identify
-it with $\beta\eta$, one still needs to show that ground type substitutions
-jointly reflect $\beta\eta$. Lean proves this equivalence for the
-syntactic presentation. The categorical identification is on paper.
-Scherer's Corollary~6 would suffice for the full result. Two difficulties
-in its proposed proof are examined in the companion
-\noteurl{separation-audit}{separation audit}.
+Strong $\beta\eta$ is the greatest consistent typically ambiguous
+congruence containing $\beta$. For any two parallel terms, either
+they are $\beta\eta$-equal or a ground type substitution and one
+closing context give opposite Boolean tags by $\beta$ alone.
+The proof covers open terms, the empty type and arbitrary order.
+We explain why Scherer's Corollary~6 suffices and give an independent
+proof of the implication needed here. Lean checks the full syntactic
+result. We identify the categorical equality on paper.
 \end{summary}
 
 \section{Simpson's question}
@@ -60,8 +61,10 @@ itself qualifies as a candidate.
 
 Simpson already relates maximality to completeness for finite sets.
 Scherer discusses Problem~15 in Section~7.1 of \cite{scherer}.
-Our task is to check how the proposed separation argument applies to
-every candidate and to isolate the exact hypothesis it needs.
+Our \noteurl{separation-audit}{separation audit} discusses two
+difficulties with the argument for that earlier result. Neither
+example refutes its conclusion. We give a different proof and
+make no priority claim.
 
 \begin{lemma}[Term substitution]\label{maximum:term-substitution}
 Closure under simultaneous replacement by related terms follows by
@@ -273,7 +276,7 @@ equivalence of Simpson's two questions while keeping their hypotheses
 distinct.
 \end{proof}
 
-\section{What remains to be proved}
+\section{Ground instances and the separation hypothesis}
 
 Let $G$ ask for the syntactic equation $Ms\beq Mt$ under every ground
 substitution. Soundness gives $G\subseteq F$. For the reverse inclusion
@@ -313,7 +316,7 @@ to $F\subseteq E$. Apply Corollary~\ref{maximum:maximum-maximal},
 Lemma~\ref{maximum:finite-contextual} and $G=F$ as proved above.
 \end{proof}
 
-The last implication to establish for an affirmative answer is
+Thus the exact implication needed for an affirmative answer is
 \[
  \bigl(\forall M\text{ ground},\ M\Gamma\vdash Ms\beq Mt:MA\bigr)
        \Longrightarrow \Gamma\vdash s\beq t:A .
@@ -322,21 +325,245 @@ See \lean{Ground}{maximum\_iff\_joint}. The theorem
 \lean{Maximum}{maximum} takes $C\subseteq E$ as a hypothesis.
 Scherer's Corollary~6 states this direction. Later notes
 \cite{tabatabai} cite finite completeness. We do not assume it here.
-The \noteurl{support-reduction}{fourth paper} proves the atom case rule.
-It remains to refute all infeasible paths of Boolean calls at simple types
-with a point. The \noteurl{constructive}{algorithms} solve restricted
-cases. The \noteurl{finite-traces}{fifth paper} proves that it suffices to
-obtain a compatible trace from a diagram accepting such a path.
 
+\section{Maximum for strong beta-eta}
+
+\begin{theorem}[Simpson's maximum]\label{maximum:solution}
+For the full language of Section~1, $E=F=C=G$.
+In particular $E$ is the greatest candidate.
+\end{theorem}
+\begin{proof}
+We give the proof with references to the two longer arguments.
+A \emph{sign} for $X$ is a term of $X$ or a term of $X\to0$
+in the current context. A simple type is built from one atom $Z$
+and $\BoolT$ by arrows. A path asks for a specified finite list
+of Boolean replies to fully applied variables at simple types.
+The arguments can themselves contain such calls.
+
+\emph{Removing signs.}
+The \noteurl{support-reduction}{fourth paper} proves that for any
+fresh $k:A\to\BoolT$, an equation $k\,s\beq k\,t$ implies
+$s\beq t$. The proof compares the arguments of calls at a
+fresh predicate, including calls made through a projection or a
+sum payload. This cancellation gives the atom case rule
+\[
+ \frac{\Gamma,x:X\vdash s\beq t:A\qquad
+       \Gamma,n:X\to0\vdash s\beq t:A}
+      {\Gamma\vdash s\beq t:A}
+ \qquad x,n\text{ fresh}.
+\]
+Here $s,t$ are weakened into the premises. See
+\lean{Discharge}{cancellation} and \lean{Discharge}{atomCase}.
+This is a rule about equations. It does not assert that every
+atom already has a sign. Apply it to the finitely many atoms in
+$\Gamma,A$. Finite agreement passes to both premises.
+
+\emph{Fixed signs.}
+By paper~4, in a signed context it suffices to interpret the
+refuted atoms by $0$ and the inhabited atoms by the same arbitrary
+inhabited ground type. Replace the latter atoms by $Z$, abstract
+the context and work under $z:Z$. The reverse syntactic step uses
+a sum of the original atoms with a spare unit summand. It embeds
+each inhabited atom using its given point. Local retractions
+reduce the result to products of simple types or a refuted
+type. Compare products by projections and simple terms by
+a fresh Boolean predicate. Normalize the Boolean test to a finite
+tree. To prove equality it suffices to refute every path to a
+bad leaf. The precise reductions are
+\lean{Discharge}{maximum\_iff\_fixed} and
+\lean{Discharge}{maximum\_iff\_paths\_only}.
+
+\emph{Paths.}
+The \noteurl{finite-traces}{fifth paper} represents a possible
+history of calls by a diagram. It assigns a bit to every Boolean
+call key at a fixed rank. A key records the head name and the
+tables for its arguments one rank lower. At a large enough rank,
+splitting on the calls gives either a proof that the path fails
+or a diagram accepting it. The latter alternative must be made
+semantically consistent even if a head occurs in its own arguments.
+
+Embed the diagram in one finite diagram that permits every
+prescribed fresh extension up to a size bound. Test semantic
+arguments on fresh names. If two small contexts assign tables to
+the same value, compare them on the union of their images.
+The extension property supplies all possible fresh tests there.
+Consequently both tables lift to the same table on the large
+world. Each head can now answer consistently on actual semantic
+inputs. Build the values in order of type height, then prove by
+induction on term size that they reproduce the accepting read.
+Paper~5, Section~11, proves the bounds and both inductions.
+See \lean{Solution}{realize} and \lean{Solution}{diagramAcceptance}.
+
+Thus an infeasible path has a $\beta\eta$ refutation. The reductions
+give $F\subseteq E$. Theorem~\ref{maximum:finite-maximum} and
+Section~5 finish the proof. The formal conclusions are
+\lean{Solution}{fixedReflection} and \lean{Solution}{fullMaximum}.
+\end{proof}
+
+\section{A constructive separation theorem}
+
+The negative formulation $F\subseteq E$ alone gives only the
+double negation of a finite countermodel for $s\ne_{\beta\eta} t$ in
+constructive logic. A second argument keeps the witness.
+
+\begin{theorem}[Equation or separator]\label{maximum:positive}
+For every $\Gamma\vdash s,t:A$ we have the following disjunction:
+\[
+ s\beq t\quad\lor\quad
+ \exists M,K\quad K[Ms]\bconv\LeftT\quad\land\quad K[Mt]\bconv\RightT .
+\]
+Here $M$ is ground and $K$ closes the instantiated judgment at
+$\BoolT$. There is no bound on the order of any type.
+\end{theorem}
+\begin{proof}
+Fix a proposition $P$. For terms $u,v$ write
+\[
+ u\,R_P\,v\quad\Longleftrightarrow\quad
+ \forall M\text{ ground},\quad (Mu\beq Mv)\lor P .
+\]
+The order of quantifiers matters. We may get $P$ while testing
+just one instance. This relation contains $E$, is a typed
+congruence and is stable under type substitution. Indeed, at each
+$M$, combine equations using the corresponding rule or immediately
+return $P$. For a substitution $N$ use the ground instance
+$M\circ N$. See \lean{Witness}{rules} and
+\lean{Witness}{reindex}. We do not assume consistency of $R_P$.
+
+We prove that $u\,R_P\,v$ implies $(u\beq v)\lor P$.
+In a simple context first consider $b\,R_P\,\LeftT$.
+Normalize $\ite b\RightT\LeftT$ to a long form. Apply
+\lean{Accepting}{refute\_or\_accept} and \lean{Solution}{realize}
+from paper~5, Sections~8 and 11. We get either an equation to
+$\RightT$ or a ground model and valuation giving $\LeftT$. In the first
+case Boolean double negation gives $b\beq\LeftT$. This identity
+follows by splitting a single Boolean variable and substituting
+$b$. In the second case inspect $R_P$ at just that model.
+An equation contradicts soundness there, leaving $P$. This is
+\lean{Witness}{boolean}.
+
+For simple $u,v$ under $z:Z$, take $b$ to test equality of
+$k\,u$ and $k\,v$ for a fresh Boolean predicate $k$. Congruence
+gives $b\,R_P\,\LeftT$. A proof of $b\beq\LeftT$ yields the two
+calls equal, so cancellation gives $u\beq v$.
+Products require both components. A refutation of the result type
+gives the equation by empty $\eta$. For a local retraction compare
+the encoded terms and apply the decoder to the equation.
+Abstraction, the one-atom substitution and the atom case rule now
+give the same disjunction for arbitrary $u,v$. At each step pass
+on $P$ immediately if obtained. See \lean{Witness}{simple},
+\lean{Witness}{point}, \lean{Witness}{abstract\_all},
+\lean{Witness}{signed} and \lean{Witness}{split\_atoms}.
+
+Take $P$ to be the separator assertion for the original $s,t$.
+For each ground $M$, \lean{Algorithm}{atModel} tests all valuations
+of $M\Gamma$. If they agree, ground completeness gives $Ms\beq Mt$.
+Otherwise Section~4 constructs the separator, proving $P$.
+Thus $s\,R_P\,t$. Apply the preceding disjunction.
+See \lean{Witness}{alternative} and \lean{Witness}{positive}.
+\end{proof}
+
+\begin{corollary}[Collapse]
+If a typically ambiguous typed congruence containing $\beta$
+equates a pair outside $E$, it is total.
+\end{corollary}
+\begin{proof}
+Use the substitution and context of Theorem~\ref{maximum:positive}.
+The two $\beta$ conversions identify the tags. Apply
+Lemma~\ref{maximum:collapse}. This gives a second proof of the
+inclusion for every candidate. See \lean{Witness}{collapse}.
+\end{proof}
+
+\subsection{Computing a context once inequivalence is known}
+
+\begin{corollary}[Executable separator]
+Given $s,t$ and a proof of $s\ne_{\beta\eta}t$, there is a
+terminating search returning a ground substitution $M$, a
+closing context $K$ and the two conversions in
+Theorem~\ref{maximum:positive}.
+\end{corollary}
+\begin{proof}
+List the atoms of the context and result. At stage $n=0,1,\ldots$,
+try all assignments sending each listed atom to $0$ or to the sum
+of $n$ units. Use the latter type for every unlisted atom.
+Apply \lean{Algorithm}{atModel} to each assignment.
+Stop as soon as it returns a separator.
+
+To prove termination, take a separating substitution given by
+Theorem~\ref{maximum:positive}. Form the sum $B$ of its types for
+the listed atoms, with one spare unit. Keep the empty types empty
+and replace each inhabited type by $B$. Every original inhabited
+carrier is a retract of $B$ by sending the other summands to a
+chosen point. Enumerate the values of $B$ in a list of length $n$.
+Even with repetitions, sending each value to an index at which
+it occurs makes $B$ a retract of the sum of $n$ units.
+See \lean{Searching}{section\_size}.
+
+By the transfer argument of \noteurl{support-reduction}{paper~4},
+agreement at all trials of stage $n$ implies agreement first for
+the common type $B$, then for the separating substitution.
+Only the atoms of the context and result are needed for transfer.
+Ground completeness would make the two tags equal after plugging
+into the separating context. Thus this stage must succeed.
+See \lean{Searching}{compare\_trial} and \lean{Searching}{success}.
+
+A recursive step from $i$ to $i+1$ is allowed only after failure
+at $i$. Induction on the distance to a successful stage shows
+that the step relation is well founded from zero. This proof
+justifies the loop without passing a bound to the program.
+See \lean{Searching}{accessible}, \lean{Searching}{loop}
+and \lean{Searching}{separator}.
+\end{proof}
+
+\begin{example}
+With $f:X\to X$ and $x:X$, compare $f(f(f(x)))$ and $f(x)$.
+There is no valuation at size zero. On one or two points every
+endomorphism has $f^3=f$. On three points a three-cycle separates
+the two terms. See \lean{Boundary}{distinct}. The search returns
+size three. The Lean tests evaluate both terms in its actual
+closing context and obtain $\LeftT$ and $\RightT$ in that order.
+\end{example}
+
+\newpage
 \section{Lean verification}
 
-The Lean links throughout this paper point to the checked syntactic,
-semantic, contextual and finite-model components. In particular,
-\lean{Characterization}{finite\_maximum} proves the greatest-candidate
-statement, while \lean{Ground}{maximum\_iff\_joint} records the remaining
-ground-reflection equivalence. The categorical presentation and the
-comparison with arbitrary finite sets remain mathematical arguments on
-paper. Later papers link to their own verified proof revisions.
+The Lean 4.33.1 statements \lean{Solution}{fullMaximum} and
+\lean{Witness}{alternative} have no reflection hypothesis.
+Their exact axiom sets are \texttt{propext} and \texttt{Quot.sound}.
+The disjunction is proved in $\mathsf{Prop}$. Given a proof of
+inequivalence, the executable search returns data and has the
+same two axiom dependencies. It does not decide equality on
+arbitrary inputs. The \noteurl{constructive}{third paper} gives
+decision procedures for restricted inputs and shows why no
+single bound on atom sizes suffices.
+
+The following declarations in the \texttt{P15} namespace give
+entry points to the proof.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean declaration\\
+\midrule
+Atom case rule & \lean{Discharge}{Tracking.atomCase}\\
+Fixed reflection & \lean{Solution}{Diagrams.fixedReflection}\\
+Maximum & \lean{Solution}{Diagrams.fullMaximum}\\
+Equation or separator & \lean{Witness}{Witness.alternative}\\
+Collapse & \lean{Witness}{Witness.collapse}\\
+Executable separator & \lean{Searching}{Searching.separator}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The verification script builds from clean sources, checks the
+axiom set of each named library declaration and replays every
+module in Lean's kernel. A second replay includes the imported
+dependencies in a fresh environment. The test file checks
+the conclusion for an arbitrary candidate and evaluates
+the search on examples at sizes zero through three.
+
+The proof uses the syntactic theory of Section~2 and finite
+interpretations by closed types. The categorical identification
+and the transport to arbitrary finite sets are mathematical
+arguments on paper. The development does not formalize Scherer's
+full focusing calculus or assume its canonicity theorem.
 
 \begin{thebibliography}{9}
 \simpsonref

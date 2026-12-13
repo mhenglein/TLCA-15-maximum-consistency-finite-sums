@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage{tlca15}
-\renewcommand{\ProofRef}{13cde34d212b66eafba5951a7d4ce48050b5922b}
+\renewcommand{\ProofRef}{52e63bc05066d983999c24f7cad0c8c1581df54d}
 \newcommand{\Dg}{\mathcal D}
 \newcommand{\Tb}{\mathcal T}
 \newcommand{\Ky}{\mathcal K}
@@ -13,13 +13,14 @@
 \workingpaper{05}{Finite traces}{Finite traces for higher-order calls}
 
 \begin{summary}
-When can one finite model give a prescribed
-list of Boolean replies? Sections~1--3 give an exact criterion in
-Lean. Sections~4--8 construct diagrams, represent their tables
-and prove that agreement on all diagrams gives a $\beta\eta$
-equation. The remaining step asks whether a diagram accepting a
-path yields a compatible trace. Sections~9--10 prove a finite
-extension theorem. The last argument in Section~11 is provisional.
+We prove that any finite path of Boolean calls in a simple context
+has either a $\beta\eta$ refutation or a finite model giving all the
+requested replies. Calls can repeat and nest at arbitrary order.
+The key step realizes a positive Boolean read in one finite model.
+A head recognizes its arguments by testing them on fresh names.
+The resulting input table is unique across contexts. Together with
+the atom case rule this proves maximum consistency with finite sums.
+Lean checks the proof for the strong syntactic presentation.
 \end{summary}
 
 \section{The last question after the atom case rule}
@@ -28,7 +29,7 @@ Alex Simpson asks whether strong $\beta\eta$ is the greatest consistent
 typically ambiguous congruence containing $\beta$ \cite{simpson}.
 Scherer states a sufficient separation theorem \cite{scherer}.
 Our \noteurl{separation-audit}{audit} discusses two difficulties with
-the proof. Here we try a different proof of the same implication. We make
+the proof. Here we give a different proof of the same implication. We make
 no priority claim. The \noteurl{maximum}{main paper} proves that agreement
 in all finite interpretations is itself the greatest such congruence.
 The question is whether every finite agreement has a $\beta\eta$ proof.
@@ -165,8 +166,8 @@ row gives $q=\RightT$ on a separate query. The Lean tests check
 the trace, three iterations of the construction and both replies.
 \end{example}
 
-\result{Missing Lean theorem.} By \lean{TraceCriterion}{fixed\_iff\_traces}
-and \lean{TraceCriterion}{maximum\_iff\_traces}, it remains to prove
+\result{Path criterion.} By \lean{TraceCriterion}{fixed\_iff\_traces}
+and \lean{TraceCriterion}{maximum\_iff\_traces}, it suffices to prove
 $p\beq\RightT$ when no compatible trace gives $\LeftT$. Constructing
 rows from a known model alone cannot prove this.
 
@@ -625,7 +626,7 @@ from either source would be raised or weakened before comparing
 calls. The checked proof uses the elimination rule above. It
 does not construct this more restrictive tree.
 
-\paragraph{The remaining implication.}
+\paragraph{From diagrams to traces.}
 A compatible accepting trace implies the existence of an accepting
 diagram by \lean{Accepting}{diagram\_of\_trace}. Indeed a trace rules
 out a $\beta\eta$ refutation by soundness in finite models. For the
@@ -636,8 +637,8 @@ trace whenever one diagram accepts that path. It asks only for
 the path's replies. It does not require a single model to realize
 every bit of the diagram. By \lean{Accepting}{fixed\_of\_diagrams}
 and \lean{Accepting}{maximum\_of\_diagrams} this suffices for the
-unrestricted problem. We have not proved necessity of this
-particular sufficient statement.
+unrestricted problem. Section~11 proves the implication for
+every ranked Boolean long form in a simple context.
 
 \section{Prescribing all colours at one new name}
 
@@ -837,7 +838,194 @@ neither an ordering nor a compulsory point.
 
 \section{Turning an accepting diagram into a trace}
 
-\emph{Proposed proof.} Let $p$ have rank $n$ and let a diagram on its names give $\LeftT$.
+\begin{theorem}[Realization of a positive read]\label{thm:realize}
+Give each variable of a simple context $\Gamma$ its own name.
+Let $p:\BoolT$ be any ranked long form. If some diagram at its
+rank reads $p$ as $\LeftT$, a finite interpretation and valuation
+give $p$ value $\LeftT$. Hence $p$ has a compatible accepting trace.
+\end{theorem}
+
+We construct the valuation first. There is no assumption that $p$
+is a path or that $\Gamma$ supplies a point of $Z$.
+The key is to let each head recognize an argument by its
+behaviour on fresh names. Agreement on these tests will determine
+a unique input table in the large world, even for tests carried
+out in different small contexts.
+
+\subsection{One rank and one finite world}
+
+Start with a read at rank $n$. Extend its bits along the rank
+injection to rank $N=n+1$, filling unused bits arbitrarily.
+Raise the witness of $p$ by one. Section~7 preserves the bit.
+Count one node for every constructor of the ranked form,
+including heads, applications, tests and abstractions. Write $|p|$
+for this count. Raising changes no count.
+
+Form $T$ from the types of $\Gamma$. Include each type itself and
+recursively include both children of every arrow, stopping at
+$Z$ and $\BoolT$. Set $h(Z)=h(\BoolT)=0$ and
+$h(A\to B)=1+\max(h(A),h(B))$. Use the bounds
+\[
+ s=|\Gamma|+|p|,\qquad
+ H=\max(\{0\}\cup\{1+h(A):A\in T\}),\qquad k=2s+H .
+\]
+Every variable counts, including a possible $z$. By
+Theorem~\ref{thm:extension} take $U,D$ for $F=\Ky_N^{\BoolT}$,
+$T$ and $k$. Embed the initial names so that $D$ restricts to
+the extended diagram. The empty context needs no names.
+Interpret $Z$ by an inhabited finite set with distinct codes
+$c(q)$ for all $q\in\Ky_N^Z(U)$. A sum of one more unit than
+the length of the key list suffices by \lean{Solution}{coding}.
+The default point need not be distinct from every code.
+
+\subsection{What a function can learn about its argument}
+
+Fix any tentative valuation $e$ of the names in $U$. For an
+embedding $f:S\to U$ put $D_f=D\circ F(f)$. Say that a semantic
+value $v$ \emph{matches} a table $t\in\Tb_N(A,S)$ along $f$ as
+follows, by recursion on the simple type $A$.
+\begin{itemize}
+\item At $Z$, require $v=c(\Ky_N^Z(f)t)$. At $\BoolT$, require
+the value of the indicated tag.
+\item At $B\to C$, for every embedding $g:S+x\to U$ extending
+$f$ by $x:B$, let $q$ be the fresh rank $N$ bits of $D_g$.
+Require $v(e(gx))$ to match $t(q)$ along $g$ at $C$.
+\end{itemize}
+This definition inspects only names of strictly smaller type height
+than $A$. The quantifiers range over finite sets.
+
+\begin{lemma}[Uniqueness across contexts]
+Suppose $v$ matches two tables at type $A$, along embeddings
+$f:S\to U$ and $f':S'\to U$ with $|S|,|S'|\le s$.
+Suppose $T$ offers the successive argument types of $A$ and
+$2s+\operatorname{arity}(A)\le k+1$. Then the tables lift to
+the same table on $U$.
+\end{lemma}
+\begin{proof}
+A match persists when one enlarges the source inside $U$ and
+lifts the table. For an arrow, every extension of the larger
+source restricts to one of the smaller source. Restricting its
+fresh bits gives exactly the argument of the old table. Apply
+induction to the result type. At base types this is composition
+of the key injections or equality of bits.
+See \lean{Matching}{Matches.lift}.
+
+Factor the two embeddings through the union of their images,
+of size at most $2s$ by \lean{UnionFacts}{union}.
+It suffices to compare tables over this same world. At base
+types use injectivity of the key maps and codes, or of the tags.
+At an arrow take \emph{any} string of fresh bits. Attach it to
+the old diagram. Theorem~\ref{thm:extension} supplies an extension
+realizing it. Both matches test the same value on the same name.
+Apply induction to the resulting matches. Each step adds one
+name and reduces the arity by one, so the old world has at most
+$k$ names whenever an extension is needed. Function
+extensionality gives equality of the tables. Lift to $U$.
+See \lean{Matching}{Matches.unique} and
+\lean{Matching}{Matches.shared}.
+\end{proof}
+
+A semantic input $v$ at $A$ \emph{describes} $a\in\Tb_n(A,U)$
+if some context of at most $s$ variables embeds in $U$ and
+some local rank $n$ table there lifts to $a$ and, when raised
+locally to $N=n+1$, matches $v$. Raising commutes with lifting and is
+injective. Thus the lemma gives at most one such $a$ whenever
+$A$ is an argument type in $T$. The hypotheses hold because
+$\operatorname{arity}(A)\le h(A)$ and $T$ is closed under arrow
+subexpressions. See \lean{SemanticInputs}{Describes.unique}.
+Existence is decidable. Enumerate lists of at most $s$ types from
+$U$, their typed embeddings and their tables. At arrows enumerate
+the one-name extensions in the definition of matching.
+See \lean{MatchingSearch}{checkMatch} and
+\lean{SemanticInputs}{describesDec}.
+
+\subsection{The valuation and its correctness}
+
+\begin{lemma}[Interpreting all heads]
+There is a valuation $e$ on $U$ with the following property.
+Whenever the successive actual arguments of a name describe
+tables relative to $e$, form the rank $N$ key from that name
+and those rank $n$ tables. The head returns the code of the key
+at $Z$ or its bit in $D$ at $\BoolT$.
+\end{lemma}
+\begin{proof}
+For fixed tentative $e$, process the arguments in order. If an
+argument describes no table, return a default at the remaining
+type. Otherwise continue with the unique table. At the base
+return the required answer. Finite selection assembles the
+answers into a total function. Defaults exist by the chosen
+point and the two tags. See \lean{SemanticInputs}{buildHead}.
+
+For a head of height $i$ this specification depends on the
+tentative valuation only at heights below $i$. Indeed matching
+an input inspects only its own argument types. Start with defaults.
+At stage $i$ preserve all values below $i$ and install the
+functions just constructed at height $i$. The old and new
+specifications agree through height $i$, so every installed
+value still works. All heights are bounded. This proves the
+lemma without evaluating a term to define its own head.
+See \lean{SemanticModel}{Takes.change} and
+\lean{SemanticModel}{model}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:realize}]
+Use this $e$. For any subexpression $t$ read at rank $N$ in
+context $\Delta$, assume $|\Delta|+|t|\le s$ and let $f$ embed
+its variables in $U$. Interpret them by $e$ along $f$.
+Prove two assertions by joint induction on the node count.
+\begin{enumerate}
+\item A long form has a semantic value matching its local table
+read at $D_f$ along $f$.
+\item A possibly partial head obeys the preceding lemma with its
+already supplied argument tables read in $U$ using $D$ and $f$.
+\end{enumerate}
+A variable uses the lemma. For an application, its argument is
+read one rank lower. Raise the argument witness to $N$ and use
+the first assertion. Its node count is unchanged and strictly
+smaller than that of the application. By Section~7 the matching
+table is the raise of the original local table, whose lift to $U$
+is the required input table. Thus the argument describes that
+table. Apply the second assertion to the partial head.
+See \lean{Simulation}{Tracks.input}.
+
+For an abstraction use any one-name extension of $f$. Attaching
+its fresh bits recovers the restricted diagram of the extension.
+The body has one fewer node and one more variable. Induction on
+the body gives the required match. For a complete call at $Z$,
+the lifted local key is the global key, so the code is correct.
+For a Boolean test the same fact gives the correct branch.
+Use induction on that branch. Tags are immediate.
+See \lean{Simulation}{simulation}.
+
+Apply the first assertion to $p$ at the initial embedding. At
+$\BoolT$ a match gives exactly the required $\LeftT$.
+Now Section~3 constructs a compatible trace from this finite
+model. See \lean{Solution}{realize\_top} and
+\lean{Solution}{realize}.
+\end{proof}
+
+\begin{corollary}[Maximum consistency]
+Every consistent typically ambiguous congruence containing $\beta$
+is contained in strong $\beta\eta$.
+\end{corollary}
+\begin{proof}
+For a path, Section~8 gives a $\beta\eta$ refutation or a
+positive read. In the second case the theorem gives an accepting
+trace and hence a finite model accepting the path. This proves
+the target of Section~1. Apply the reductions of paper~4 and the
+maximum theorem for finite agreement from the main paper.
+See \lean{Solution}{diagramAcceptance},
+\lean{Solution}{fixedReflection} and \lean{Solution}{fullMaximum}.
+\end{proof}
+
+\subsection{An earlier approach using rows at several ranks}
+
+For comparison we record a different, provisional construction from
+the earlier edition. It tries to produce the rows before constructing
+a valuation. It is not used above, and Lean does not verify this
+alternative. Here $s$ counts ordinary names separately from $z$.
+
+\emph{Earlier proposal.} Let $p$ have rank $n$ and let a diagram on its names give $\LeftT$.
 Let $s\ge 1$ bound the number of ordinary names in the context plus the
 total number of lambdas in the syntax tree. Let $m$ bound the arities
 of all the types. Take the diagram $D$ of Section~10 with
@@ -884,11 +1072,9 @@ rank. Nullary calls and tags stop. Induction on syntax suffices.
 Along one branch we add only binders encountered on that branch,
 so $s$ suffices even though different tests may use different names.
 
-This would give an accepting trace. By Sections~2 and 8, finite
-infeasibility would therefore imply a $\beta\eta$ refutation.
-\textbf{This final implication has not been checked in Lean.} The
-outstanding formal step is to produce the compatible rows and their
-traces from the diagram of Section~10.
+The proof above uses a common rank to recognize the semantic inputs
+encountered in the simulation. Full tables of the resulting model
+then give the trace.
 
 \section{Lean verification}
 
@@ -902,8 +1088,16 @@ of diagrams as finite models. The links in the text refer to the
 checked proof revision. The verification log reports
 the check of exact axiom sets and both kernel replays.
 The finite extension proof in Section~10 is checked for every family
-satisfying the stated hypotheses. In Section~11 the construction of
-rows and the trace induction remain provisional.
+satisfying the stated hypotheses. Section~11 uses just the
+family of Boolean keys at the raised rank. The unrestricted
+theorems \lean{Solution}{fixedReflection} and
+\lean{Solution}{fullMaximum} depend only on \texttt{propext} and
+\texttt{Quot.sound}. The tests include the empty context, a repeated
+higher-order head inside its own argument, and a higher-order
+context without a point of $Z$. The \noteurl{maximum}{main paper}
+also proves an equation-or-separator alternative in Lean's
+$\mathsf{Prop}$. The categorical interpretation is given there
+on paper.
 
 {\small\begin{thebibliography}{9}
 \simpsonref

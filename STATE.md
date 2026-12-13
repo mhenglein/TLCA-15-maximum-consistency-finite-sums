@@ -1,14 +1,15 @@
 # State on 13 December 2026
 
-**Current result.** [`Tracking.atomCase`](formal/P15/Discharge.lean)
-proves the atom case rule for every context and result type. The only
-remaining mathematical obligation for maximum in this calculus is
-[`FixedReflection`](formal/P15/Fixed.lean), equivalently
-[`PathReflection`](formal/P15/Paths.lean). [Paper 5](paper/finite-traces.pdf)
-gives a provisional mathematical argument for this implication.
-Lean checks the trace criterion, finite diagrams, uniform representation,
-reflection of diagram agreement and the finite extension theorem.
-We have no Lean proof or counterexample for the full implication.
+**Current result.** Lean proves the unrestricted syntactic maximum in
+[`Diagrams.fullMaximum`](formal/P15/Solution.lean). It combines
+[`Tracking.atomCase`](formal/P15/Discharge.lean) with
+`Diagrams.fixedReflection`. The [constructive alternative](formal/P15/Witness.lean)
+proves that every βη-inequivalent pair has a separator. Given an
+inequivalence proof, [`Searching.separator`](formal/P15/Searching.lean)
+returns the type assignment and closing context as data.
+The [main paper](paper/maximum.pdf) covers the distinction between
+maximum and maximality, the categorical interpretation and prior work.
+The [verification log](results/verification.txt) records both kernel replays.
 
 ## Publication tasks
 
@@ -62,6 +63,12 @@ We have no Lean proof or counterexample for the full implication.
   matched the earlier inspected pages. GitHub matched all 117 files.
   The 73 anonymous downloads matched at the commit and on `main`. The
   only branch was `main` and no issues or pull requests were open.
+- [x] Published [guarded reflection, universal diagrams and the mathematical article layout](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/c264792a89f29432164b97346a156daf1eaf7766).
+  The five PDFs reproduced from clean sources. We inspected the 45
+  pages, checked 119 PDF URLs and 227 Lean citations. GitHub matched
+  126 files and the 82 anonymous downloads matched both the commit
+  and public `main`. Only `main` was present, with no open issues or
+  pull requests.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
@@ -92,8 +99,8 @@ of the same type. See [the checked example](formal/P15/Examples.lean).
 | --- | --- |
 | Candidate equations survive closing tests. The candidate needs no η rules. | [Bridge](formal/P15/Bridge.lean), [canonicity](formal/P15/Canonicity.lean), [maximum](formal/P15/Maximum.lean) |
 | Finite equality is greatest. Maximum and maximality of βη are equivalent here. | [Separation](formal/P15/Separation.lean), [characterization](formal/P15/Characterization.lean) |
-| Ground types are complete. The exact remaining step is `JointReflection`. | [Ground](formal/P15/Ground.lean) |
-| One common nonempty size per model suffices. The remaining implication splits into two statements. | [Splitting](formal/P15/Split.lean), [transfer](formal/P15/Transfer.lean), [common size](formal/P15/Uniform.lean), [fixed signs](formal/P15/Fixed.lean) |
+| Ground types are complete. The final theorem implies `JointReflection`. | [Ground](formal/P15/Ground.lean) |
+| One common nonempty size per model suffices. The proof splits into two statements. | [Splitting](formal/P15/Split.lean), [transfer](formal/P15/Transfer.lean), [common size](formal/P15/Uniform.lean), [fixed signs](formal/P15/Fixed.lean) |
 | A βη equation after type substitution can be recovered given suitable maps for interface atoms. | [Tests](formal/P15/Observations.lean), [logical relation](formal/P15/Parametricity.lean), [syntactic transfer](formal/P15/ChangeTypes.lean) |
 | The two branch premises are exactly βη at X replaced by 1 + X and 0. | [Branch equations](formal/P15/BranchInstances.lean) |
 | One variable z of type Z and result types built from Z, Booleans and arrows suffice for fixed reflection. | [One atom](formal/P15/SingleAtom.lean), [retractions](formal/P15/LocalRetract.lean), [arrow types](formal/P15/ArrowBasis.lean) |
@@ -142,10 +149,10 @@ greatest among candidates. Consequently the following claims are equivalent.
 - C ⊆ E.
 - G ⊆ E.
 
-The last statement, `P15.JointReflection`, is unproved for unrestricted
-types. The equivalence is unconditional. The theorem `P15.maximum` has
-`P15.Reflection` as an explicit input. Its axiom report cannot discharge
-a hypothesis. The Lean target uses the ordinary strong sum and empty-type
+All five statements hold. For `P15.JointReflection`, apply
+`P15.maximum_iff_joint.mp P15.Diagrams.fullMaximum`. The early bridge
+`P15.maximum` has an explicit input `P15.Reflection`. The final theorem
+`P15.Diagrams.fullMaximum` has no such hypothesis. The Lean target uses the ordinary strong sum and empty-type
 equations. The identification of this presentation with equality in all
 bicartesian closed categories is a mathematical argument outside Lean.
 
@@ -203,12 +210,11 @@ Maximum BetaEta ↔ AtomCase ∧ FixedReflection.
 ```
 
 `AtomCase` allows the removal of separate hypotheses X and X → 0
-from two proofs of the same equation. `FixedReflection` would settle
+from two proofs of the same equation. `FixedReflection` settles
 contexts where every atom in the context or result has a term or a
 refutation. In those contexts only the single common size of inhabited
 atoms needs to vary. The other atoms in the interface stay empty. The
-size reduction is unconditional. We now have a proof of the first
-conjunct, given below.
+size reduction is unconditional. The two proofs appear below.
 
 ## Reductions for the unrestricted problem
 
@@ -310,7 +316,7 @@ Maximum BetaEta ↔ OtherAtom ∧ PathReflection.
 In `PathReflection` the context is simple and has a term of Z.
 A path requires specified Boolean answers to finitely many variable
 calls with long arguments. If the required answers are impossible
-in all finite interpretations, the path test should be provably right.
+in all finite interpretations, the path test is provably right.
 For example, the [tests](formal/Smoke.lean) require `k (f³ z)` to be
 left and `k (f z)` right. This fails at two points and works at three.
 
@@ -449,7 +455,7 @@ An accepting trace implies the existence of an accepting diagram at
 each available rank. For maximum it suffices to reverse this implication
 for paths in simple contexts with a term of Z. The conclusion asks for
 one compatible trace of the path. It need not realize every diagram bit.
-We do not claim that this sufficient condition is necessary.
+Section 11 of paper 5 proves this implication in greater generality.
 
 ## Fresh names
 
@@ -482,23 +488,91 @@ the chosen bound plus one. The finite alphabet must supply the requested
 types. The test cases cover the empty old world and one common rank-one
 diagram for all assignments to a two-variable context.
 
-## Remaining work
+## Realizing a positive read
 
-`TraceReflection` asks for a βη refutation of a path whenever no
-compatible trace accepts it. The proposed proof in section 11 of
-[paper 5](paper/finite-traces.pdf) still needs to build compatible
-rows and derive a trace. In particular, we need to show that two rows
-with different outputs require different answers on the same tuple of
-fresh names.
+[Paper 5, section 11](paper/finite-traces.pdf) takes a ranked Boolean
+long form in a simple context with distinct names. It can start with
+rank zero and needs no point in the context. The [solution](formal/P15/Solution.lean)
+raises the rank once to N. Take s to be the context length plus the
+node count. Let H bound one plus the heights of all arrow subexpressions
+of context types, taking zero for an empty list. Use 2s + H as the
+extension bound. Interpret Z by an inhabited carrier with one
+distinct code per rank N atomic key of the large world. Any point
+can be the default, even one used by a code.
 
-The sizes depend on the given path. The [size bound](formal/P15/Many.lean)
-rules out a single fixed finite size for all terms.
+1. A [match](formal/P15/Matching.lean) tests a semantic function at
+   every fresh extension of its small context. The function's result
+   must match the corresponding table entry. This property persists
+   when the context grows inside the large world.
+2. Compare two matches of the same value on the [union](formal/P15/UnionFacts.lean)
+   of their images. At most 2s names occur there. Testing an argument
+   uses at most its arity in fresh names. Every fresh bit string can
+   be tested, so the two lifted tables coincide.
+3. [Finite search](formal/P15/MatchingSearch.lean) recognizes rank N−1
+   input tables by matching their raises at rank N. The
+   [uniqueness argument](formal/P15/SemanticInputs.lean) makes the
+   semantic head well defined. It returns a default on unrecognized
+   inputs. [Build all heads](formal/P15/SemanticModel.lean) by type
+   height. A test only uses names at smaller heights.
+4. [Simulate the term](formal/P15/Simulation.lean) by induction on
+   node count. Raising an argument witness leaves the count unchanged.
+   The argument is smaller than the application. At a binder the
+   extra name consumes one unit while the body is smaller by one.
+   Hence one valuation reproduces the accepting bit. Full tables
+   then give a trace by [`trace_of_model`](formal/P15/TraceCriterion.lean).
 
-The [mathematical proof](paper/maximum.pdf), [direct rule comparison](paper/separation-audit.pdf),
-[constructive proofs](paper/constructive.pdf) and [review](reviews/2026-12-13.md)
-give the scope of the results.
+This proves `DiagramAcceptance` and discharges `FixedReflection`.
+[Paper 4](paper/support-reduction.pdf) and the finite maximum now
+give `Diagrams.fullMaximum`. The older proposal to assemble rows
+directly at several ranks is preserved in section 11.4 of paper 5.
+It remains unverified and is unnecessary for either proof.
+
+## Constructive separation
+
+The [second argument](formal/P15/Witness.lean) carries a fixed
+proposition P through the reductions. Require that for each ground
+substitution, either the instance has a βη proof or P holds. This
+relation is a congruence preserved by type substitution. In the
+simple Boolean case normalize the negation of the test. A βη refutation
+proves the test. A positive diagram gives a finite model. At that
+particular model only P can hold. Propagate this disjunction through
+fresh predicate cancellation, local retractions and the atom case rule.
+
+Take P to be the existence of a separator for the original pair.
+At each ground substitution, the finite search either gives that
+separator or establishes the instance by ground completeness. This
+proves `Witness.alternative` in `Prop` without classical choice.
+`Witness.positive` and `Witness.collapse` follow. The tests unpack the
+existence of the hole and check both β conversions explicitly.
+
+## Executable search
+
+[`Searching.separator`](formal/P15/Searching.lean) tries all masks of
+the atoms in the context and result at successive common sizes
+0, 1, 2, … . A mask chooses which atoms to send to 0. At a given
+size each trial returns a separator or a proof of agreement. A
+separator from `Witness.positive` proves that some stage succeeds.
+Use the sum of the types in its assignment on the listed atoms with a
+spare unit. A finite enumeration of this sum gives a sufficient size
+by two uses of transfer. This bound is used only to prove termination.
+
+The [tests](formal/Smoke.lean) check four returned sizes. The contexts
+X → 0 and (X → 0) → 0 distinguish the two tags at sizes zero and one
+respectively. Two variables need size two. The terms f³ x and f x
+need size three. The tests evaluate the returned contexts on both
+terms for the empty, double-negated and iteration examples. Each
+gives the left tag on the first term and the right tag on the second.
+
+## Scope and further work
+
+No Lean obligation remains for the stated syntactic maximum.
+A general executable decision procedure returning syntax as data
+would require more work. The [size bound](formal/P15/Many.lean)
+rules out a single fixed finite size for all terms. The categorical
+comparison and the reading of the published focusing rules are on
+paper. We have no external peer review.
 
 The source search is bounded. See the [search record](sources/README.md).
 The later categorical notes repeat the finite completeness result.
-I found no exact completed Lean proof to replay and no published correction
+The search found no prior exact Lean proof to replay and no published correction
 addressing these examples.
