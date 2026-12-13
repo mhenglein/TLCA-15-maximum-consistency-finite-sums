@@ -51,6 +51,11 @@ have no Lean proof or counterexample for the full implication.
   GitHub matched all 96 files. The 52 public downloads matched at the
   commit and on `main`, including the proofs, sources and PDFs. Only
   `main` was present, with no open issues or pull requests.
+- [x] Published [finite traces and the diagram argument](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/a9c97868298b724a737911deae57fff78f866084).
+  We inspected the 11 pages of paper 5. The clean archive reproduced
+  all five PDFs, including the unchanged main paper. GitHub matched
+  all 107 files. The 63 public downloads matched at the commit and
+  on `main`. Only `main` was present, with no open issues or pull requests.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
