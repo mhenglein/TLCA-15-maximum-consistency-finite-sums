@@ -282,3 +282,28 @@ example : BetaEta redundant (lam yes) := by
 #check LongForms.normalize
 #check LongForms.fixed_iff_long
 #check LongForms.maximum_iff_long
+
+open P15.Guarded
+
+-- The only output atom is X. Y occurs in a domain and the whole
+-- context, including any higher-order Boolean observers, is arbitrary.
+abbrev deepOutput := Ty.arr (.arr (.arr Y X) Y) (.sum X (.prod two (.arr Y X)))
+example : CaseAt 0 deepOutput := by
+  apply single_target
+  simp [targets]
+
+example (s t : Tm Γ two) (i : Nat) (h : Both i s t) : BetaEta s t :=
+  boolean_atomCase s t i h.1 h.2
+
+#guard targets deepOutput == [0,0]
+#guard targets (.arr (.arr X Y) (.sum X Y)) == [0,1]
+#guard targets (.arr (.arr X Y) two) == []
+#guard parts (.arr X (.sum .one Y)) == [X,.sum .one Y,.one,Y]
+
+#check Guarded.explore
+#check Guarded.reflect_yes
+#check Guarded.boolean_atomCase
+#check Guarded.recover_sum
+#check Guarded.single_target
+#check Guarded.atomCase_iff_other
+#check Guarded.maximum_iff_other

@@ -4,19 +4,20 @@ import P15.Support
 /-! Lift a syntactic retraction through a higher-order type.
     Both maps may use parameters in the ambient context. -/
 namespace P15.SyntaxRel
-open Tm Support
+open Tm Support Guarded
+variable {Ω : Cx} {c : Tm Ω two}
 variable {Γ Δ Θ : Cx} {A B X Y C : Ty} {M : Assignment} {R : Family M}
   {P : Pairing A B}
 
-structure Lift (Γ : Cx) (P : Pairing A B) where
+structure Lift (c : Tm Ω two) (Γ : Cx) (P : Pairing A B) where
   enc : Tm (A :: Γ) B
   dec : Tm (B :: Γ) A
-  up : ∀ ⦃Δ⦄ (σ : Sub Γ Δ) (x : Tm Δ A), Close P x (run enc σ x)
+  up : ∀ ⦃Δ⦄ (σ : Sub Γ Δ) (x : Tm Δ A), Close c P x (run enc σ x)
   down : ∀ ⦃Δ⦄ (σ : Sub Γ Δ) (x : Tm Δ A) (y : Tm Δ B), P x y →
-    BetaEta x (run dec σ y)
+    EqAt c x (run dec σ y)
 
-theorem Lift.recover (p : Lift Γ P) (σ : Sub Γ Δ) {x : Tm Δ A} {y : Tm Δ B}
-    (h : Close P x y) : BetaEta x (run p.dec σ y) := by
+theorem Lift.recover (p : Lift c Γ P) (σ : Sub Γ Δ) {x : Tm Δ A} {y : Tm Δ B}
+    (h : Close c P x y) : EqAt c x (run p.dec σ y) := by
   have k := h.test (var .vz) (p.dec.sub (σ.up _)) (by
     intro Θ τ a b d
     rw [run_under]
@@ -34,8 +35,8 @@ theorem run_prod (l : Tm (A :: Γ) X) (r : Tm (B :: Γ) Y) (σ : Sub Γ Δ)
   simp only [mapProd,run,via,sub,sub_sub]
   congr 2 <;> funext _ v <;> cases v <;> rfl
 
-def liftProd (a : Lift Γ (values R A)) (b : Lift Γ (values R B)) :
-    Lift Γ (values R (.prod A B)) where
+def liftProd (a : Lift c Γ (values c R A)) (b : Lift c Γ (values c R B)) :
+    Lift c Γ (values c R (.prod A B)) where
   enc := mapProd a.enc b.enc
   dec := mapProd a.dec b.dec
   up := by
@@ -45,7 +46,7 @@ def liftProd (a : Lift Γ (values R A)) (b : Lift Γ (values R B)) :
   down := by
     intro Δ σ x y h
     erw [run_prod]
-    exact (Conv.prodη rfl x).trans (pairCongr (a.recover σ h.1) (b.recover σ h.2))
+    exact (EqAt.of (Conv.prodη rfl x)).trans ((a.recover σ h.1).pair (b.recover σ h.2))
 
 def mapSum (l : Tm (A :: Γ) X) (r : Tm (B :: Γ) Y) :
     Tm (.sum A B :: Γ) (.sum X Y) :=
@@ -73,46 +74,55 @@ theorem run_right (l : Tm (A :: Γ) X) (r : Tm (B :: Γ) Y) (σ : Sub Γ Δ)
   rw [fill_up]
   exact .refl _
 
-/-- The source may be a variable of sum type. Expand the observation,
-    then use the two related branches on the generic payloads. -/
-theorem sum_up (a : Lift Γ (values R A)) (b : Lift Γ (values R B))
+/-- It is enough to relate each injection to its encoding. -/
+theorem sum_up (f : Tm (.sum A B :: Γ) ((Ty.sum A B).inst M))
+    (l : ∀ ⦃Δ⦄ (σ : Sub Γ Δ) (x : Tm Δ A),
+      Related c R (.sum A B) (left x) (run f σ (left x)))
+    (r : ∀ ⦃Δ⦄ (σ : Sub Γ Δ) (x : Tm Δ B),
+      Related c R (.sum A B) (right x) (run f σ (right x)))
     (σ : Sub Γ Δ) (x : Tm Δ (.sum A B)) :
-    Related R (.sum A B) x (run (mapSum a.enc b.enc) σ x) := by
+    Related c R (.sum A B) x (run f σ x) := by
   intro Θ τ C u v e
   erw [run_sub]
   unfold run
   erw [← fill_up, ← via_fill]
-  apply betaEta_sub
-  apply sum_cases
-  · change BetaEta (run u .shift (left (var .vz)))
-      (run (v.via _) .shift (left (var .vz)))
-    erw [run_via]
-    let z : Tm (A :: Θ) A := var .vz
-    have h := a.up ((σ.comp τ).comp .shift) z
-    exact (e .shift _ _ (Tags.left h)).trans
-      (change_input v (run_left a.enc b.enc _ z).symm .shift)
-  · change BetaEta (run u .shift (right (var .vz)))
-      (run (v.via _) .shift (right (var .vz)))
-    erw [run_via]
-    let z : Tm (B :: Θ) B := var .vz
-    have h := b.up ((σ.comp τ).comp .shift) z
-    exact (e .shift _ _ (Tags.right h)).trans
-      (change_input v (run_right a.enc b.enc _ z).symm .shift)
+  apply EqAt.sub
+  apply EqAt.bySum
+  · intro Ξ ρ a
+    rw [run_via]
+    have p := (l ((σ.comp τ).comp ρ) a).test (u.sub (ρ.up _)) (v.sub (ρ.up _)) (by
+      intro Φ ξ a b h
+      rw [run_under,run_under]
+      exact e _ _ _ h)
+    rw [fill_up,fill_up] at p
+    exact p
+  · intro Ξ ρ b
+    rw [run_via]
+    have p := (r ((σ.comp τ).comp ρ) b).test (u.sub (ρ.up _)) (v.sub (ρ.up _)) (by
+      intro Φ ξ a b h
+      rw [run_under,run_under]
+      exact e _ _ _ h)
+    rw [fill_up,fill_up] at p
+    exact p
 
-def liftSum (a : Lift Γ (values R A)) (b : Lift Γ (values R B)) :
-    Lift Γ (values R (.sum A B)) where
+def liftSum (a : Lift c Γ (values c R A)) (b : Lift c Γ (values c R B)) :
+    Lift c Γ (values c R (.sum A B)) where
   enc := mapSum a.enc b.enc
   dec := mapSum a.dec b.dec
-  up := fun _ => sum_up a b
+  up := by
+    intro Δ σ x
+    refine sum_up _ ?_ ?_ σ x
+    · intro Θ ρ y
+      exact (related_left (a.up ρ y)).change (.refl _) (run_left a.enc b.enc ρ y)
+    · intro Θ ρ y
+      exact (related_right (b.up ρ y)).change (.refl _) (run_right a.enc b.enc ρ y)
   down := by
     intro Δ σ x y h
     cases h with
     | left d =>
-      refine Conv.trans ?_ (run_left a.dec b.dec σ _).symm
-      exact Conv.plug (.left (C := B) .here) (a.recover σ d)
+      exact (a.recover σ d).inl.trans (.of (run_left a.dec b.dec σ _).symm)
     | right d =>
-      refine Conv.trans ?_ (run_right a.dec b.dec σ _).symm
-      exact Conv.plug (.right (B := A) .here) (b.recover σ d)
+      exact (b.recover σ d).inr.trans (.of (run_right a.dec b.dec σ _).symm)
 
 def mapArr (l : Tm (X :: Γ) A) (r : Tm (B :: Γ) Y) :
     Tm (.arr A B :: Γ) (.arr X Y) :=
@@ -129,8 +139,8 @@ theorem run_arr (l : Tm (X :: Γ) A) (r : Tm (B :: Γ) Y) (σ : Sub Γ Δ)
   rw [fill_up, run_sub, sub, run_sub]
   exact .refl _
 
-def liftArr (a : Lift Γ (values R A)) (b : Lift Γ (values R B)) :
-    Lift Γ (values R (.arr A B)) where
+def liftArr (a : Lift c Γ (values c R A)) (b : Lift c Γ (values c R B)) :
+    Lift c Γ (values c R (.arr A B)) where
   enc := mapArr a.dec b.enc
   dec := mapArr a.enc b.dec
   up := by
@@ -143,25 +153,25 @@ def liftArr (a : Lift Γ (values R A)) (b : Lift Γ (values R B)) :
     erw [run_sub,sub_sub]
     let μ := (σ.comp τ).comp ρ
     have u := a.recover μ d
-    have v := (theory true).applyBoth (Conv.refl (f.sub (τ.comp ρ))) u
+    have v := u.applyArg (f.sub (τ.comp ρ))
     have k := b.up μ (app (f.sub (τ.comp ρ)) (run a.dec μ y))
-    exact k.change v (run_arr a.dec b.enc μ (f.sub (τ.comp ρ)) y)
+    exact k.adjust v (.of (run_arr a.dec b.enc μ (f.sub (τ.comp ρ)) y))
   down := by
     intro Δ σ f g h
-    refine (Conv.arrη rfl f).trans (Conv.trans (lamCongr ?_) (Conv.arrη rfl _).symm)
+    apply EqAt.ext
     let μ : Sub Γ (A :: Δ) := σ.comp .shift
     let x : Tm (A :: Δ) A := var .vz
     have k := b.recover μ (h .shift _ _ (a.up μ x))
     erw [← shift_eq, ← shift_eq, run_sub]
-    exact k.trans (run_arr a.enc b.dec μ (g.sub .shift) x).symm
+    exact k.trans (.of (run_arr a.enc b.dec μ (g.sub .shift) x).symm)
 
 def liftType (R : Family M) (Γ : Cx) :
-    (A : Ty) → (∀ i ∈ names A, Lift Γ (R i)) → Lift Γ (values R A)
+    (A : Ty) → (∀ i ∈ names A, Lift c Γ (R i)) → Lift c Γ (values c R A)
   | .atom i, h => h i List.mem_cons_self
   | .one, _ => ⟨star,star,fun _ _ _ => Close.of (fun _ _ => True.intro),
-      fun _ _ x _ _ => .oneη rfl x⟩
+      fun _ _ x _ _ => .of (.oneη rfl x)⟩
   | .zero, _ => ⟨var .vz,var .vz,fun _ _ x => Close.absurd x,
-      fun _ _ x _ _ => .zeroη rfl x _ _⟩
+      fun _ _ x _ _ => .of (.zeroη rfl x _ _)⟩
   | .prod A B, h =>
     liftProd (liftType R Γ A (fun i e => h i (List.mem_append_left _ e)))
       (liftType R Γ B (fun i e => h i (List.mem_append_right _ e)))
@@ -173,8 +183,8 @@ def liftType (R : Family M) (Γ : Cx) :
       (liftType R Γ B (fun i e => h i (List.mem_append_right _ e)))
 
 theorem promote (R : Family M) (σ : Sub Γ Δ)
-    (h : ∀ i ∈ Γ.flatMap names, Lift Δ (R i)) :
-    ∃ τ : Sub (ctx M Γ) Δ, Together R σ τ := by
+    (h : ∀ i ∈ Γ.flatMap names, Lift c Δ (R i)) :
+    ∃ τ : Sub (ctx M Γ) Δ, Together c R σ τ := by
   induction Γ with
   | nil => exact ⟨.nil,fun _ x => nomatch x⟩
   | cons A Γ ih =>
@@ -189,11 +199,12 @@ theorem promote (R : Family M) (σ : Sub Γ Δ)
 /-- Recover a substituted equation in any world carrying retractions
     for the atoms on the interface. Internal atoms require no maps. -/
 theorem reflect (R : Family M) {s t : Tm Γ A} (σ : Sub Γ Δ)
-    (h : ∀ i ∈ Γ.flatMap names ++ names A, Lift Δ (R i))
+    (h : ∀ i ∈ Γ.flatMap names ++ names A, Lift (no (Γ := [])) Δ (R i))
     (p : BetaEta (s.inst M) (t.inst M)) : BetaEta (s.sub σ) (t.sub σ) := by
   obtain ⟨τ,d⟩ := promote R σ (fun i e => h i (List.mem_append_left _ e))
   let a := liftType R Δ A (fun i e => h i (List.mem_append_right _ e))
+  apply EqAt.unconditional
   exact (a.recover .ids (fundamental s d)).trans
-    ((change_input a.dec (betaEta_sub p τ) .ids).trans (a.recover .ids (fundamental t d)).symm)
+    ((EqAt.of (change_input a.dec (betaEta_sub p τ) .ids)).trans (a.recover .ids (fundamental t d)).symm)
 
 end P15.SyntaxRel

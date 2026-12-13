@@ -2,7 +2,7 @@ import P15.Observations
 
 namespace P15.SyntaxRel
 open Tm
-variable {Γ Δ Θ : Cx} {A B C X Y : Ty} {M : Assignment}
+variable {Ω Γ Δ Θ : Cx} {c : Tm Ω two} {A B C X Y : Ty} {M : Assignment}
 
 abbrev Family (M : Assignment) := ∀ i, Pairing (.atom i) (M i)
 
@@ -11,45 +11,45 @@ inductive Tags (P : Pairing A X) (Q : Pairing B Y) :
   | left {Γ : Cx} {a : Tm Γ A} {b : Tm Γ X} : P a b → Tags P Q (.left a) (.left b)
   | right {Γ : Cx} {a : Tm Γ B} {b : Tm Γ Y} : Q a b → Tags P Q (.right a) (.right b)
 
-def values (R : Family M) : (A : Ty) → Pairing A (A.inst M)
+def values (c : Tm Ω two) (R : Family M) : (A : Ty) → Pairing A (A.inst M)
   | .atom i => R i
   | .zero => fun _ _ _ => False
   | .one => fun _ _ _ => True
-  | .prod A B => fun _ x y => Close (values R A) x.fst y.fst ∧ Close (values R B) x.snd y.snd
-  | .sum A B => Tags (Close (values R A)) (Close (values R B))
+  | .prod A B => fun _ x y => Close c (values c R A) x.fst y.fst ∧ Close c (values c R B) x.snd y.snd
+  | .sum A B => Tags (Close c (values c R A)) (Close c (values c R B))
   | .arr A B => fun {Γ} f g =>
       ∀ ⦃Δ⦄ (σ : Sub Γ Δ) (a : Tm Δ A) (b : Tm Δ (A.inst M)),
-        Close (values R A) a b →
-        Close (values R B) (app (f.sub σ) a) (app (g.sub σ) b)
+        Close c (values c R A) a b →
+        Close c (values c R B) (app (f.sub σ) a) (app (g.sub σ) b)
 
 variable {R : Family M}
 
-abbrev Related (R : Family M) (A : Ty) := Close (values R A)
+abbrev Related (c : Tm Ω two) (R : Family M) (A : Ty) := Close c (values c R A)
 
 theorem related_pair {a : Tm Γ A} {a' : Tm Γ (A.inst M)}
     {b : Tm Γ B} {b' : Tm Γ (B.inst M)}
-    (h : Related R A a a') (k : Related R B b b') :
-    Related R (.prod A B) (pair a b) (pair a' b') := by
+    (h : Related c R A a a') (k : Related c R B b b') :
+    Related c R (.prod A B) (pair a b) (pair a' b') := by
   apply Close.of
   intro Δ σ
   exact ⟨(h.sub σ).change (.fstβ _ _) (.fstβ _ _), (k.sub σ).change (.sndβ _ _) (.sndβ _ _)⟩
 
-theorem related_left {a : Tm Γ A} {b : Tm Γ (A.inst M)} (h : Related R A a b) :
-    Related R (.sum A B) (left a) (left b) := by
+theorem related_left {a : Tm Γ A} {b : Tm Γ (A.inst M)} (h : Related c R A a b) :
+    Related c R (.sum A B) (left a) (left b) := by
   apply Close.of
   intro Δ σ
   exact Tags.left (h.sub σ)
 
-theorem related_right {a : Tm Γ B} {b : Tm Γ (B.inst M)} (h : Related R B a b) :
-    Related R (.sum A B) (right a) (right b) := by
+theorem related_right {a : Tm Γ B} {b : Tm Γ (B.inst M)} (h : Related c R B a b) :
+    Related c R (.sum A B) (right a) (right b) := by
   apply Close.of
   intro Δ σ
   exact Tags.right (h.sub σ)
 
 theorem related_app {f : Tm Γ (.arr A B)} {g : Tm Γ ((Ty.arr A B).inst M)}
-    {x : Tm Γ A} {y : Tm Γ (A.inst M)} (h : Related R (.arr A B) f g)
-    (k : Related R A x y) : Related R B (app f x) (app g y) := by
-  have p := h.bind (Q := values R B) (app (var .vz) x.wk) (app (var .vz) y.wk) (by
+    {x : Tm Γ A} {y : Tm Γ (A.inst M)} (h : Related c R (.arr A B) f g)
+    (k : Related c R A x y) : Related c R B (app f x) (app g y) := by
+  have p := h.bind (Q := values c R B) (app (var .vz) x.wk) (app (var .vz) y.wk) (by
     intro Δ σ a b d
     simp only [run,sub,Sub.cons,wk_cons]
     have j := d (.ids (Γ := Δ)) _ _ (k.sub σ)
@@ -58,13 +58,13 @@ theorem related_app {f : Tm Γ (.arr A B)} {g : Tm Γ ((Ty.arr A B).inst M)}
   simp only [fill,sub,wk_cons,sub_ids,Sub.cons] at p
   exact p
 
-def Together (R : Family M) (σ : Sub Γ Δ) (τ : Sub (ctx M Γ) Δ) : Prop :=
-  ∀ ⦃A⦄ (x : Var Γ A), Related R A (σ x) (τ (x.inst M))
+def Together (c : Tm Ω two) (R : Family M) (σ : Sub Γ Δ) (τ : Sub (ctx M Γ) Δ) : Prop :=
+  ∀ ⦃A⦄ (x : Var Γ A), Related c R A (σ x) (τ (x.inst M))
 
 theorem Together.extend {σ : Sub Γ Δ} {τ : Sub (ctx M Γ) Δ}
-    (e : Together R σ τ) (ρ : Sub Δ Θ) {x : Tm Θ A} {y : Tm Θ (A.inst M)}
-    (p : Related R A x y) :
-    Together R (.cons x (σ.comp ρ)) (.cons y (τ.comp ρ)) := by
+    (e : Together c R σ τ) (ρ : Sub Δ Θ) {x : Tm Θ A} {y : Tm Θ (A.inst M)}
+    (p : Related c R A x y) :
+    Together c R (.cons x (σ.comp ρ)) (.cons y (τ.comp ρ)) := by
   intro B v
   cases v with
   | vz => exact p
@@ -81,7 +81,7 @@ theorem run_split {σ : Sub Γ Δ} (ρ : Sub Δ Θ) (a : Tm Θ (.sum A B))
   rw [u]
 
 theorem fundamental (s : Tm Γ A) {σ : Sub Γ Δ} {τ : Sub (ctx M Γ) Δ}
-    (e : Together R σ τ) : Related R A (s.sub σ) ((s.inst M).sub τ) := by
+    (e : Together c R σ τ) : Related c R A (s.sub σ) ((s.inst M).sub τ) := by
   induction s generalizing Δ with
   | var x => exact e x
   | star => exact Close.of (fun _ _ => True.intro)
@@ -117,7 +117,7 @@ theorem fundamental (s : Tm Γ A) {σ : Sub Γ Δ} {τ : Sub (ctx M Γ) Δ}
       (l.sub ((σ.comp .shift).up _)) (r.sub ((σ.comp .shift).up _))
     let v : Tm ((Ty.sum A B).inst M :: Δ) (C.inst M) := split (var .vz)
       ((l.inst M).sub ((τ.comp .shift).up _)) ((r.inst M).sub ((τ.comp .shift).up _))
-    have w := (i e).bind (Q := values R C) u v (by
+    have w := (i e).bind (Q := values c R C) u v (by
       intro Θ ρ a b d
       unfold u v
       erw [run_split,run_split]
@@ -138,7 +138,7 @@ theorem fundamental (s : Tm Γ A) {σ : Sub Γ Δ} {τ : Sub (ctx M Γ) Δ}
         · refine (Conv.rightβ _ _ _).trans ?_
           rw [fill_up]
           exact .refl _)
-    change Related R C (run u .ids (s.sub σ)) (run v .ids ((s.inst M).sub τ)) at w
+    change Related c R C (run u .ids (s.sub σ)) (run v .ids ((s.inst M).sub τ)) at w
     unfold u v at w
     erw [run_split,run_split] at w
     have idc {Γ : Cx} (ξ : Sub Γ Δ) : ξ.comp .ids = ξ := by

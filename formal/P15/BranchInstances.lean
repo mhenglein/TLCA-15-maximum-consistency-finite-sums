@@ -8,11 +8,11 @@ open Tm Support
 variable {Γ Δ : Cx} {A B C : Ty} {M : Assignment} {i : Nat}
 
 def Admits (Γ : Cx) (A B : Ty) : Prop :=
-  ∃ P : Pairing A B, Nonempty (Lift Γ P)
+  ∃ P : Pairing A B, Nonempty (Lift (no (Γ := [])) Γ P)
 
 theorem collect (xs : List Nat)
     (p : ∀ i ∈ xs, Admits Γ (.atom i) (M i)) :
-    ∃ R : Family M, Nonempty (∀ i ∈ xs, Lift Γ (R i)) := by
+    ∃ R : Family M, Nonempty (∀ i ∈ xs, Lift (no (Γ := [])) Γ (R i)) := by
   induction xs with
   | nil =>
     exact ⟨fun _ _ _ _ => False, ⟨fun _ h => False.elim (by cases h)⟩⟩
@@ -50,7 +50,7 @@ theorem Embed.admits (p : Embed Γ A B) : Admits Γ A B := by
     rw [p.put.natural,p.put.natural]
     exact .refl _
   · intro Δ σ x y h
-    exact (p.back σ x).trans (change_input p.get h σ)
+    exact .of ((p.back σ x).trans (change_input p.get h σ))
 
 def Embed.id (Γ : Cx) (A : Ty) : Embed Γ A A :=
   ⟨⟨fun x => x,by intros; rfl⟩,var .vz,fun _ _ _ => .refl _⟩

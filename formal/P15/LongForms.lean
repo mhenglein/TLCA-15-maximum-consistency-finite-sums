@@ -96,15 +96,6 @@ theorem Good.rename (h : Good A s) (ρ : Ren Γ Δ) : Good A (s.ren ρ) := by
     rw [ren_ren]
     exact h _ _ a
 
-theorem ite_congr (p : Tm Γ two) {s s' t t' : Tm Γ A} (e : BetaEta s s') (d : BetaEta t t') :
-    BetaEta (iteTm p s t) (iteTm p s' t') := splitCongr e.wk d.wk
-
-/-- Push an arbitrary one-input observation through a Boolean test. -/
-theorem observe (f : Tm (A :: Γ) B) (p : Tm Γ two) (s t : Tm Γ A) :
-    BetaEta (f.fill (iteTm p s t)) (iteTm p (f.fill s) (f.fill t)) :=
-  (Conv.appβ f _).symm.trans ((moveCaseArg p f.lam s t).symm.trans
-    (ite_congr _ (.appβ _ _) (.appβ _ _)))
-
 theorem Good.branch {p : Tm Γ two} (a : Head p) (u : Good A s) (v : Good A t) :
     Good A (iteTm p s t) := by
   induction A generalizing Γ with

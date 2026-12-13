@@ -313,6 +313,207 @@
   "propext"
  ],
  "P15.GroundMap.ty": [],
+ "P15.Guarded.Both": [],
+ "P15.Guarded.Both.apply": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.Both.sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.Both.wk": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.CaseAt": [],
+ "P15.Guarded.CaseAt.arr": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.CaseAt.prod": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.CaseAt.sum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.EqAt": [],
+ "P15.Guarded.EqAt.applyArg": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.EqAt.bySum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.EqAt.dead": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.EqAt.ext": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.EqAt.inl": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.EqAt.inr": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.EqAt.of": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.EqAt.pair": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.EqAt.refl": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.EqAt.sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.EqAt.symm": [],
+ "P15.Guarded.EqAt.trans": [],
+ "P15.Guarded.EqAt.unconditional": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.EqAt.use": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.Handled": [],
+ "P15.Guarded.Handled.sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.Kills": [],
+ "P15.Guarded.Kills.force": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.LL": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.LR": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.OtherAtom": [],
+ "P15.Guarded.RL": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.RR": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.atomCase_iff_other": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.atomRel": [],
+ "P15.Guarded.bool_branch": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.boolean_atomCase": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.by_targets": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.choose": [],
+ "P15.Guarded.choose_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.choose_tags": [],
+ "P15.Guarded.close_guard": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.combine": [],
+ "P15.Guarded.combine_eq": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.combine_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.defaultAt": [],
+ "P15.Guarded.equal_test": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.expand": [],
+ "P15.Guarded.explore": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.getL": [],
+ "P15.Guarded.getR": [],
+ "P15.Guarded.ite_flat": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.left_get": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.liveLift": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.maximum_iff_other": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.parts": [
+  "propext"
+ ],
+ "P15.Guarded.pointed": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.recover_sum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.reflect_yes": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.rel": [],
+ "P15.Guarded.relatedEnv": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.right_get": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.shape": [],
+ "P15.Guarded.signsAt": [],
+ "P15.Guarded.single": [],
+ "P15.Guarded.single_target": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Guarded.tag": [],
+ "P15.Guarded.targets": [],
  "P15.Hole": [],
  "P15.Hole.inst": [],
  "P15.Hole.inst_plug": [
@@ -970,12 +1171,23 @@
  "P15.SyntaxRel.Block.fits": [],
  "P15.SyntaxRel.Classified": [],
  "P15.SyntaxRel.Close": [],
- "P15.SyntaxRel.Close.absurd": [],
+ "P15.SyntaxRel.Close.absurd": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Close.adjust": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.SyntaxRel.Close.bind": [
   "Quot.sound",
   "propext"
  ],
  "P15.SyntaxRel.Close.change": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Close.dead": [
   "Quot.sound",
   "propext"
  ],
@@ -1036,6 +1248,19 @@
  "P15.SyntaxRel.Pairing": [],
  "P15.SyntaxRel.PointReflection": [],
  "P15.SyntaxRel.Related": [],
+ "P15.SyntaxRel.Side": [],
+ "P15.SyntaxRel.Side.ignored": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Side.left": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Side.right": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.SyntaxRel.Simple": [],
  "P15.SyntaxRel.Simple.domain": [
   "Quot.sound",
@@ -1068,7 +1293,19 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.SyntaxRel.bySides": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.SyntaxRel.casesMap": [],
+ "P15.SyntaxRel.cases_left": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.cases_right": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.SyntaxRel.classify": [
   "Quot.sound",
   "propext"
@@ -1084,7 +1321,10 @@
   "Quot.sound",
   "propext"
  ],
- "P15.SyntaxRel.empty_admits": [],
+ "P15.SyntaxRel.empty_admits": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.SyntaxRel.eta_twice": [
   "propext"
  ],
@@ -1102,6 +1342,10 @@
   "propext"
  ],
  "P15.SyntaxRel.fundamental": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.ignoredDomain": [
   "Quot.sound",
   "propext"
  ],
