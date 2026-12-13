@@ -1,5 +1,5 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Clean build passed for 61 modules
+Clean build passed for 72 modules
 P15.Probes.reachable_iff {As : List Ty} (Γ : Cx) (r : Row As) :
   Reachable Γ r ↔ ∀ (a : Tm (r.need Ty.one :: Γ) Ty.zero), False
 P15.Probes.table_iff_rows (Γ : Cx) (As : List Ty) (s t : Table As) :
@@ -112,14 +112,45 @@ P15.Tracking.fixed_iff_boolean : FixedReflection ↔ Tracking.BooleanReflection
 P15.Tracking.fixed_iff_tree : FixedReflection ↔ Tracking.TreeReflection
 P15.Tracking.maximum_iff_cancel : Maximum BetaEta ↔ Tracking.Cancellation ∧ Tracking.BooleanReflection
 P15.Tracking.maximum_iff_paths : Maximum BetaEta ↔ OtherAtom ∧ Tracking.PathReflection
-Exact dependency sets passed for 957 declarations
-  406  none
+P15.Tracking.Along.cover {Γ : Cx} {A B C : Ty} {s t : Tm Γ C} {p : Tm Γ two} (x : Tm Γ (A.sum B))
+  (l : Tracking.Along (Tracking.thenAt p (Guarded.tag x)).wk s.wk t.wk)
+  (r : Tracking.Along (Tracking.elseAt p (Guarded.tag x)).wk s.wk t.wk) : Tracking.Along p s t
+P15.Tracking.preserve {Γ Δ : Cx} {A : Ty} {F : Tracking.Local} {q : Tm Δ two} (c : Tracking.Laws F) (s : Tm Γ A)
+  (σ : P15.Sub Γ Δ) (h : Tracking.Supplies F q σ) : Tracking.Computable F q (sub σ s)
+P15.Tracking.coverage {Γ : Cx} {i : Nat} (p : Tm Γ two) (s : Tm Γ (Ty.atom i)) : Tracking.Cover p s
+P15.Tracking.second_pass (a : Tracking.AccessComparison) (A : Ty) :
+  (∀ ⦃Γ : Cx⦄ ⦃p : Tm Γ two⦄ ⦃s : Tm Γ A⦄, Tracking.Computable Tracking.Robust p s → Tracking.Robust p s) ∧
+    ∀ ⦃Γ : Cx⦄ ⦃p : Tm Γ two⦄ ⦃s : Tm Γ A⦄,
+      Tracking.Access Tracking.Robust p s → Tracking.Computable Tracking.Robust p s
+P15.Tracking.record_match {Γ : Cx} {A : Ty} (x : Tm Γ A) (k : Tm Γ (Tracking.Fields A)) :
+  Tracking.Match two A x (Tracking.record A x k)
+P15.Tracking.compare_access : Tracking.AccessComparison
+def P15.Tracking.Cancellation : Prop :=
+∀ ⦃Γ : Cx⦄ ⦃A : Ty⦄ ⦃s t : Tm Γ A⦄,
+  @BetaEta (@List.cons Ty (A.arr two) Γ) two
+      (@app (@List.cons Ty (A.arr two) Γ) A two (@var (@List.cons Ty (A.arr two) Γ) (A.arr two) (@Var.vz (A.arr two) Γ))
+        (@wk Γ A (A.arr two) s))
+      (@app (@List.cons Ty (A.arr two) Γ) A two (@var (@List.cons Ty (A.arr two) Γ) (A.arr two) (@Var.vz (A.arr two) Γ))
+        (@wk Γ A (A.arr two) t)) →
+    @BetaEta Γ A s t
+def P15.AtomCase : Prop :=
+∀ ⦃Γ : Cx⦄ ⦃A : Ty⦄ (s t : Tm Γ A) (i : Nat),
+  @BetaEta (@List.cons Ty (Ty.atom i) Γ) A (@wk Γ A (Ty.atom i) s) (@wk Γ A (Ty.atom i) t) →
+    @BetaEta (@List.cons Ty (Support.neg (Ty.atom i)) Γ) A (@wk Γ A (Support.neg (Ty.atom i)) s)
+        (@wk Γ A (Support.neg (Ty.atom i)) t) →
+      @BetaEta Γ A s t
+P15.Tracking.cancellation : Tracking.Cancellation
+P15.Tracking.atomCase : AtomCase
+P15.Tracking.maximum_iff_fixed : Maximum BetaEta ↔ FixedReflection
+P15.Tracking.maximum_iff_paths_only : Maximum BetaEta ↔ Tracking.PathReflection
+Exact dependency sets passed for 1100 declarations
+  432  none
   3  Classical.choice, Quot.sound, propext
   20  Quot.sound
-  418  Quot.sound, propext
-  110  propext
+  524  Quot.sound, propext
+  121  propext
 Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
-Module kernel replay passed for 61 modules
+Module kernel replay passed for 72 modules
 Fresh kernel replay passed including imports
-Formal input SHA-256 c26d27ff2ae2e84885673b65a244b992818082fb28ab5e09dea4f86d01505280
+Formal input SHA-256 16ac60cc775f898f02af0cab0bed791481bb83496807d08ec274e86554207ce9
 PASS
