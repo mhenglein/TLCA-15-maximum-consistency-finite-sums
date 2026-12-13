@@ -69,6 +69,22 @@ The [verification log](results/verification.txt) records both kernel replays.
   126 files and the 82 anonymous downloads matched both the commit
   and public `main`. Only `main` was present, with no open issues or
   pull requests.
+- [x] Published [the unrestricted proof and executable separator](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/f02b6d520bbc656818ba5f36275b18256d0911a0)
+  on public `main` at `f02b6d520bbc656818ba5f36275b18256d0911a0`.
+  The [verification and review record](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/52e63bc05066d983999c24f7cad0c8c1581df54d)
+  covers 109 modules, 1594 exact axiom sets, 74 executable checks
+  and both kernel replays. The five LaTeX papers reproduced all 50
+  pages byte for byte from the release archive. We inspected changed
+  pages and compared the others with the earlier renders. All 283
+  Lean citations passed the local checks. Of 131 distinct URLs in
+  the PDFs, 122 point to files on GitHub. All 122 matched the file
+  hashes at their linked revisions. Eight are literature references
+  and one links the repository. All 135 GitHub files matched the
+  release tree. Anonymous downloads of 91 files matched both the
+  commit and public `main`. There was only one branch, with no open
+  issues or pull requests. No branch or issue needed cleanup.
+  The categorical comparison is on paper. The separator program
+  requires a proof of inequivalence. See the scope notes below.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
