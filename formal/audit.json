@@ -67,9 +67,147 @@
  "P15.Candidate": [],
  "P15.Candidate.reflectBool": [],
  "P15.Canonical": [],
+ "P15.Colours.Controls": [],
+ "P15.Colours.Dominates": [],
+ "P15.Colours.Info": [],
+ "P15.Colours.Mark": [],
+ "P15.Colours.Paint": [],
+ "P15.Colours.Vertex": [],
+ "P15.Colours.View": [],
+ "P15.Colours.aim": [],
+ "P15.Colours.asymmetric": [],
+ "P15.Colours.colour": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Colours.different": [
+  "propext"
+ ],
+ "P15.Colours.extend": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Colours.fresh": [],
+ "P15.Colours.image": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Colours.image_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Colours.info": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Colours.label": [],
+ "P15.Colours.marks": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Colours.other": [],
+ "P15.Colours.projected": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Colours.same_colour": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Colours.targets": [],
+ "P15.Colours.unique": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Colours.vertices": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Colours.views": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Consistent": [],
  "P15.Contextual": [],
  "P15.Conv": [],
+ "P15.Coordinates.Bits": [],
+ "P15.Coordinates.Code": [],
+ "P15.Coordinates.Digit": [],
+ "P15.Coordinates.Feature": [],
+ "P15.Coordinates.Index": [],
+ "P15.Coordinates.Name": [],
+ "P15.Coordinates.Slots": [],
+ "P15.Coordinates.bits": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.bool": [
+  "propext"
+ ],
+ "P15.Coordinates.codes": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.digit": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.discrete": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.distinguish": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.encode": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.encode_inj": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.features": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.finite": [
+  "propext"
+ ],
+ "P15.Coordinates.indices": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.inspect": [],
+ "P15.Coordinates.names": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.parts": [],
+ "P15.Coordinates.parts_inj": [
+  "propext"
+ ],
+ "P15.Coordinates.read": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.read_encode": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.separate": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.slots": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Coordinates.view": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Covered": [],
  "P15.Cx": [],
  "P15.D": [],

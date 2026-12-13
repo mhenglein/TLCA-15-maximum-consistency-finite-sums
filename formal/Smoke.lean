@@ -489,3 +489,18 @@ def result (p : Tm P two) : Bool :=
 #check Samples.maximum_iff_traces
 #check P15.Descent.tables
 end TraceExample
+
+-- This is an existence theorem over finite types. Evaluating its
+-- exhaustive listings would be much more costly than checking the proof.
+#check P15.Coordinates.separate
+#check P15.Colours.fresh
+#check P15.Colours.extend
+#check P15.Colours.same_colour
+#check P15.Colours.unique
+
+example (d : Listing T) (c : Listing C) (a : T) (f : (Fin 0 → Bool) → C) :
+    ∃ v : Colours.Vertex 0 T C, v.1.1 = a ∧
+      ∀ s, Colours.colour d c v (fun i : Fin 0 => i.elim0) s = f s := by
+  obtain ⟨v,w,_,b⟩ := Colours.extend d c (Nat.le_refl 0) (fun i => i.elim0)
+    (fun i => i.elim0) a f
+  exact ⟨v,w,b⟩
