@@ -17,11 +17,16 @@ greatest such congruence. Lean also proves that maximum and maximality
 of βη are equivalent here. We have constructive separation algorithms
 for restricted terms and an example requiring arbitrarily large models.
 
-**Remaining gap.** [The exact reduction](formal/P15/Fixed.lean) leaves
-two questions. Can we remove separate assumptions X and X → 0 from
-proofs of the same equation (`AtomCase`)? When each relevant atom has a
-witness or a refutation, does agreement at every common nonempty size
-give βη equality (`FixedReflection`)?
+**New reduction.** [Paper 4](paper/support-reduction.pdf) and
+[the Lean proof](formal/P15/ArrowBasis.lean) reduce the unrestricted
+claim to two questions. Both remain open here.
+
+1. Do βη equations after substituting `0` and `1 + X` for X together
+   imply the original equation? This is equivalent to [`AtomCase`](formal/P15/BranchInstances.lean).
+2. In context `z : Z`, does finite agreement imply βη for [long forms](formal/P15/LongForms.lean)
+   made from lambdas, variable calls and Boolean tests? Lean proves
+   this is equivalent to [`FixedReflection`](formal/P15/Fixed.lean).
+   Every function order is still allowed.
 
 ## Working papers
 

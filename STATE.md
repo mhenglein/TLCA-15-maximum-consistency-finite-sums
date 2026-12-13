@@ -15,6 +15,10 @@
   has six inspected pages, bringing the total to 19. GitHub matched all
   67 tracked files and 17 anonymous downloads byte for byte, including
   every paper source and PDF, the build inputs and the new proofs.
+- [x] [Consolidated the four papers](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/f98450020f2159f2b0dc7bbfcb3fac370296c1ba).
+  Every PDF matched its clean build. GitHub matched all 63 files and
+  17 anonymous downloads. Rechecking found only `main` and no open
+  issues or pull requests.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
@@ -46,6 +50,10 @@ of the same type. See [the checked example](formal/P15/Examples.lean).
 | Finite equality is greatest. Maximum and maximality of βη are equivalent here. | [Separation](formal/P15/Separation.lean), [characterization](formal/P15/Characterization.lean) |
 | Ground types are complete. The exact remaining step is `JointReflection`. | [Ground](formal/P15/Ground.lean) |
 | One common nonempty size per model suffices. The remaining implication splits into two statements. | [Splitting](formal/P15/Split.lean), [transfer](formal/P15/Transfer.lean), [common size](formal/P15/Uniform.lean), [fixed signs](formal/P15/Fixed.lean) |
+| A βη equation after type substitution can be recovered given suitable maps for interface atoms. | [Tests](formal/P15/Observations.lean), [logical relation](formal/P15/Parametricity.lean), [syntactic transfer](formal/P15/ChangeTypes.lean) |
+| The two branch premises are exactly βη at X replaced by 1 + X and 0. | [Branch equations](formal/P15/BranchInstances.lean) |
+| One variable z of type Z and result types built from Z, Booleans and arrows suffice for fixed reflection. | [One atom](formal/P15/SingleAtom.lean), [retractions](formal/P15/LocalRetract.lean), [arrow types](formal/P15/ArrowBasis.lean) |
+| Every term at a simple interface has a βη-equal long form. This removes arbitrary intermediate types from the last question. | [Normalization and the final equivalence](formal/P15/LongForms.lean) |
 | Context consistency admits a constructive finite witness, allowing empty atoms. | [Support](formal/P15/Support.lean) |
 | A finite search returns a βη proof or an explicit β separator for an open fragment, including covered negations. | [Scope](formal/P15/TwoPoint.lean), [search](formal/P15/Algorithm.lean), [boundary](formal/P15/Boundary.lean) |
 | Two distinct decision trees have βη-equal ordinary terms. The link to the published focusing rules needs a mathematical reading. | [Terms](formal/P15/Probes.lean), [focused fragment](formal/P15/Focused.lean), [erasure](formal/P15/Exchange.lean), [names and selector](formal/P15/Labels.lean) |
@@ -153,7 +161,53 @@ atoms needs to vary. The other atoms in the interface stay empty. The
 size reduction is unconditional. The two conjuncts remain unproved in
 general.
 
+## New reduction for the unrestricted problem
+
+The theorem `SyntaxRel.maximum_iff_arrow` in
+[ArrowBasis](formal/P15/ArrowBasis.lean) gives another exact equivalence.
+
+```text
+Maximum BetaEta ↔ TwoInstances ∧ ArrowReflection.
+```
+
+`TwoInstances` is equivalent to `AtomCase`. To undo X becoming 1 + X
+in the positive branch, use the right injection and the given witness
+for the other tag. In the negative branch X and 0 both give a contradiction.
+The argument has to work through higher-order arguments and open sums.
+The proof compares pairs of observations with the same result type. It
+does not assume every open sum has a known tag.
+
+Neither substitution can be used alone. Under a refutation of X the
+positive branch proves 0. Under a double negation of X the negative
+branch proves 0. Both original contexts have a model separating the
+two Boolean tags. The [tests](formal/Smoke.lean) check these failures.
+
+`ArrowReflection` is equivalent to `FixedReflection`. It restricts the
+context and result type. It leaves all internal annotations and all
+function orders available. The test `λf. f³ z` versus `λf. f z` has an
+allowed result type and distinguishes size three from size two.
+
+The next theorem, [`LongForms.maximum_iff_long`](formal/P15/LongForms.lean),
+also removes arbitrary intermediate types from the terms under comparison.
+
+```text
+Maximum BetaEta ↔ TwoInstances ∧ LongReflection.
+```
+
+In `LongReflection`, each function abstracts a variable. A base result
+is a tree of Boolean tests. Its leaves are Boolean tags or variables
+applied to long arguments. Ordinary Boolean operations use the type
+`1 + 1`, including its unit payloads. Both finite equality and the
+conclusion still refer to the original full calculus. The proof gives
+existence, with no uniqueness or algorithm for equality. For example,
+`λb. if b then L else L` and `λb. L` are different long forms and are
+βη-equal. The smoke tests check this example.
+
 ## Remaining work
+
+We have no proof or counterexample for either new statement. A possible
+next step is to separate long forms by a finite list of calls, keeping
+the answers to repeated calls compatible.
 
 Queries can refer to the observer being queried. Even with independent
 arguments, many calls to one observer may require a large finite model.

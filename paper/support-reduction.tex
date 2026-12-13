@@ -1,5 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage{tlca15}
+\renewcommand{\ProofRef}{34246fd4daee538a002d18e3f4e975b0280f78ac}
 \newcommand{\ACase}{\mathsf{AtomCase}}
 \newcommand{\FRef}{\mathsf{FixedReflection}}
 \newcommand{\agree}{\mathrel{\sim}}
@@ -10,9 +11,9 @@
 \begin{summary}
 \result{Exact reduction.} The maximum claim of Simpson \cite{simpson}
 is equivalent to a rule for discharging assumptions about emptiness and
-a completeness statement with one varying finite type. The reduction
-works at arbitrary higher types and uses no classical choice. Lean
-proves the equivalence. Both general obligations remain open here.
+a completeness statement. We reduce the first to two type substitutions
+and the second to long forms over one pointed atom and Booleans. Lean
+checks both reductions without classical choice. Both questions remain open here.
 \end{summary}
 
 \section{Splitting on one atom}
@@ -152,7 +153,7 @@ to type transport. Without a valuation the comparison is vacuous.
 Thus testing precisely this family as $K$ varies is equivalent to
 all finite tests. See \lean{Fixed}{fixed\_iff}.
 
-\result{Final reduction.} Let $\FRef$ assert that agreement in this
+\result{Reduction by support.} Let $\FRef$ assert that agreement in this
 family implies syntactic equality for every such marked judgment.
 Lemma~1 and the preceding equivalences give
 \[
@@ -163,9 +164,221 @@ Unrestricted higher-order variables and varying finite sizes remain.
 A proof for each signed branch would still need $\ACase$ to recombine
 the resulting equations.
 
+\newpage
+\section{Recovering an equation after type substitution}
+
+The two reductions below change the types in a judgment. To undo the
+change, we need a syntactic version of the transfer argument in Section~2.
+Open terms of sum type complicate this step. A variable of type $A+B$
+need not reduce to either injection.
+
+\lead{Observations.} Let $P$ relate terms of types $A,B$ in any common
+context. An observation in $\Delta$ consists of two terms
+\[
+        \Delta,x:A\vdash l:C,\qquad \Delta,y:B\vdash r:C
+\]
+with the same answer type. It tests $P$ if, after every substitution
+$\rho$ for $\Delta$, $l[\rho,a]\beq r[\rho,b]$ whenever $P(a,b)$ holds
+in the new context. Write $\overline P(s,t)$ if after every substitution
+for the parameters of $s,t$, every such test gives equal answers on
+the resulting terms. This use of paired observations follows the
+logical relations tradition of Pitts \cite{pitts}. Our observations
+compare open terms by $E$.
+
+\result{Composition.} Suppose two open terms $f,g$ send $P$-related
+arguments to $\overline Q$-related results under all substitutions.
+They send $\overline P$-related arguments to $\overline Q$-related
+results as well. Indeed, precompose any test of $Q$ with $f,g$.
+The assumption makes this a test of $P$. Apply the definition of
+$\overline P$. See \lean{Observations}{Close.bind}.
+
+\lead{The relation at a type.} Fix an assignment $M$. For each $A$ define
+$P_A$ between terms of types $A$ and $MA$. Write $R_A=\overline{P_A}$.
+Choose any $P_X$ at atoms. Take $P_0$ empty and $P_1$ total.
+At products require $R$ on corresponding projections. At sums require
+the same injection and $R$ on its payloads. At arrows require that
+after any substitution, applying the functions to $R$-related arguments
+gives $R$-related results.
+
+\result{Fundamental lemma.} If $\sigma,\tau$ assign $R$-related terms to
+the variables of $\Gamma,M\Gamma$, then $R_A(s[\sigma],(Ms)[\tau])$.
+Induct on $s$. At a lambda extend the environments by related arguments
+and use $\beta$. For application, composition lets us first handle the
+functions at $P$ and then apply the arrow clause. For case elimination
+use composition on the scrutinees. At $P$ they have matching tags,
+so $\beta$ and the induction hypothesis on the selected branch suffice.
+In a context proving $0$, all observations agree by empty $\eta$.
+See \lean{Parametricity}{fundamental}.
+
+\newpage
+\section{Two substitutions in place of two assumptions}
+
+\lead{Lifting maps.} In a context $\Delta$, suppose we have maps
+$e_X:X\to MX$ and $d_X:MX\to X$ at each interface atom. Require,
+also after every substitution for $\Delta$,
+\[
+  R_X(x,e_X(x)),\qquad P_X(x,y)\ \Longrightarrow\ d_X(y)\beq x.
+\]
+The second implication holds for $R_X$ too, by testing with the identity
+and $d_X$. For an injection defined without parameters and a left inverse
+using $\Delta$, take $P_X(x,y)$ to mean $e_X(x)\beq y$.
+
+Lift the maps through products, sums and arrows by the formulas of
+Section~2. At an arrow, recovery on the domain proves that the encoded
+function respects related arguments. Conversely, apply two related
+functions to $x,e(x)$ and use recovery on the codomain and arrow $\eta$.
+At a sum, to relate $s$ and its encoding, take any observation.
+Expand both answers by strong sum $\eta$ on the same input. The two
+injection cases follow from the payload clauses. For recovery, first
+check the two matching injections by $\beta$, then test with the
+identity and the decoder. This works even for a neutral $s$.
+
+\result{Syntactic transfer.} If $Ms\beq Mt$, then $s[\sigma]\beq t[\sigma]$
+for any $\sigma$ assigning terms in $\Delta$ to $\Gamma$, given the
+above maps for the interface. Encode the values of $\sigma$ to get
+a related environment for $M\Gamma$. Apply the fundamental lemma to
+both terms. Decoding their equal results recovers each original term.
+See \lean{ChangeTypes}{reflect}. The types used only inside the terms
+need no maps.
+
+\result{The two branches.} Keep all atoms other than $X$ unchanged.
+For $s,t$ from $\Gamma$ we have the following equivalences, with
+substitution throughout the judgment.
+\[
+\begin{aligned}
+ \Gamma,x:X\vdash s\beq t
+   &\iff s[1+X/X]\beq t[1+X/X],\\
+ \Gamma,n:X\to0\vdash s\beq t
+   &\iff s[0/X]\beq t[0/X].
+\end{aligned}
+\]
+Forward, use $\inl()$ or the identity on $0$ for the new assumption.
+Backward, in the first context use $\inr$ and project with default $x$.
+In the second use $n$ and empty elimination, taking the raw relation
+empty. Any input of $X$ there proves $0$, so every test agrees.
+See \lean{BranchInstances}{present\_branch} and
+\lean{BranchInstances}{absent\_branch}. Thus $\ACase$ is exactly
+\lean{BranchInstances}{TwoInstances}, the assertion that these two
+substitutions jointly reflect $E$. The equivalences leave that assertion open.
+
+\lead{Why keep both?} Substitution is simultaneous and performed once.
+In $1+X$ the new occurrence of $X$ remains untouched. In context
+$n:X\to0$ this substitution makes $\LeftT\beq\RightT$ provable,
+although the two tags differ at $X=0$. In context $u:(X\to0)\to0$,
+substituting $0$ has the same effect, although the tags differ at $X=1$.
+
+\newpage
+\section{One pointed atom and two base types}
+
+\result{Theorem.} $\FRef$ is equivalent to the following statement.
+For $z:Z\vdash s,t:A$, with
+\[
+                A ::= Z\mid \BoolT\mid A\to A,
+                \qquad \BoolT=1+1 ,
+\]
+agreement in every finite interpretation implies $s\beq t$.
+Only the interface is restricted. Terms may still use the full calculus.
+There is no bound on arrow order.
+
+\lead{One atom.} First allow any result built from $Z,0,1,+,\times,\to$.
+This case follows from $\FRef$ since $z$ supplies the only positive
+witness. Conversely, take a marked judgment with finite agreement,
+using \lean{Fixed}{fixed\_iff}. Send atoms marked positive to $Z$ and
+those marked negative to $0$. Add $z:Z$ and abstract all other parameters.
+Finite agreement survives both operations. The one-atom assertion
+gives an equation. Apply both sides to the parameters again.
+
+To return to the original types, replace $Z$ by $X_1+\cdots+X_k+1$,
+listing the original interface atoms. The last summand supplies $z$.
+Each positive atom embeds in its own summand. On other summands its
+decoder uses the original witness. Each negative atom maps to $0$ by
+its refutation. Syntactic transfer now recovers the original equation.
+See \lean{SingleAtom}{unbundle} and \lean{SingleAtom}{fixed\_iff\_point}.
+
+\lead{Removing the remaining type constructors.} In $z:Z$, induction
+on the result type either refutes it or gives a point and a retraction
+into a product of types in the displayed grammar. A refuted result
+together with $s$ proves $0$. The unit retracts into $\BoolT$.
+A sum with one empty side reduces to the other. With both sides inhabited
+use a tag and both payloads, filling the unused slot with a chosen point.
+An empty function domain gives a singleton. An inhabited domain and
+empty codomain refute the function type. Otherwise lift retractions
+through arrows, curry product domains and distribute arrows over
+product results. See \lean{LocalRetract}{withTag} and
+\lean{ArrowBasis}{classify}. Compare the encoded terms projection by
+projection and decode. This proves \lean{ArrowBasis}{fixed\_iff\_arrow}.
+
+\result{Interface reduction.} By \lean{ArrowBasis}{maximum\_iff\_arrow},
+maximum is equivalent to $\mathsf{TwoInstances}$ together with this
+$\mathsf{ArrowReflection}$ statement. Neither follows from the reductions.
+Even $\lambda f.f^3z$ and $\lambda f.fz$ agree at size two and differ
+on a three-cycle. Both have type $(Z\to Z)\to Z$.
+
+\lead{Example of the encoding.} For $(Z+0)\to(Z+\BoolT)$, discard
+the impossible input tag. Store an output as a tag and two payloads.
+Use $z$ and $\LeftT$ to fill unused fields. Projecting the encoded
+function gives three comparisons, at $Z\to\BoolT$, $Z\to Z$ and
+$Z\to\BoolT$. Decoding reads the tag and uses just the selected field.
+
+\newpage
+\section{Removing internal uses of other types}
+
+Call the types of Section~6 simple. A \emph{neutral} is a variable of
+simple type applied to zero or more long arguments. Define \emph{long
+forms} by the following rules.
+\begin{itemize}
+\item At an arrow use a lambda with a long body.
+\item At $Z$ use a neutral of type $Z$. At $\BoolT$ use a tag.
+\item At either base type one may also test a neutral of type
+$\BoolT$ and give a long form for each answer.
+\end{itemize}
+The Boolean operations abbreviate injections of $()$ and case expressions
+ignoring their unit arguments. The grammar allows nested calls to the
+same variable.
+
+\result{Normalization.} In a simple context at a simple result type,
+every term of the full calculus is $E$-equal to a long form.
+For background on normalization with sums see \cite{adhs}. Here we
+only need existence. Write $G_A$ for the following property of terms.
+
+At $Z$ require a long representative. At all other atoms and $0$
+use the empty predicate. At $1$ accept every term. At a product require
+both projections to satisfy their predicates. At an arrow require
+preservation of $G$ on arguments after every renaming. At a sum allow
+a finite tree of neutral Boolean tests with injections of good payloads
+at the leaves, up to $E$.
+
+The predicates respect renaming and $E$. They are closed under testing
+a neutral Boolean by induction on type. At arrows move application
+through the test. At products move the projections through it. At sums
+join the trees. Induction on terms now proves preservation by good
+substitutions. For case elimination, induct on the scrutinee tree.
+At a leaf apply $\beta$. At a test move the case into each branch
+and use closure under testing. See \lean{LongForms}{good\_split}.
+
+Finally, at simple types prove together that neutrals are good and
+good terms have long representatives. A Boolean neutral tests itself
+with the two tags as leaves. At an arrow apply a good function to a
+fresh variable and abstract again by $\eta$. In the other direction,
+replace a good argument by its long representative and extend the
+neutral application. Apply preservation to the identity substitution.
+See \lean{LongForms}{normalize}.
+
+\result{Remaining question.} By \lean{LongForms}{maximum\_iff\_long},
+maximum is equivalent to $\mathsf{TwoInstances}$ and finite reflection
+for these long forms in $z:Z$. Long forms need not be unique.
+For example, $\lambda b.\,(\ite{b}{\LeftT}{\LeftT})$ and
+$\lambda b.\LeftT$ differ as trees but are $E$-equal by sum $\eta$.
+
 {\small\begin{thebibliography}{9}
 \simpsonref
 \schererref
+\bibitem{pitts}Andrew M. Pitts.
+\href{https://doi.org/10.1017/S0960129500003066}{Parametric polymorphism and operational equivalence}.
+MSCS 10, 2000, pp. 321--359.
+\bibitem{adhs}Thorsten Altenkirch, Peter Dybjer, Martin Hofmann and Philip J. Scott.
+\href{https://lics.siglog.org/2001/AltenkirchDybjerHof-NormalizationbyEval.html}{Normalization
+by evaluation for typed lambda calculus with coproducts}. LICS 2001.
 \end{thebibliography}}
 \paperend
 \end{document}
