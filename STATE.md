@@ -6,9 +6,9 @@ remaining mathematical obligation for maximum in this calculus is
 [`FixedReflection`](formal/P15/Fixed.lean), equivalently
 [`PathReflection`](formal/P15/Paths.lean). [Paper 5](paper/finite-traces.pdf)
 gives a provisional mathematical argument for this implication.
-Lean checks the trace criterion, the finite diagrams and the
-construction for adding a fresh name. We have no Lean proof or
-counterexample for the full implication.
+Lean checks the trace criterion, finite diagrams, uniform representation,
+reflection of diagram agreement and the finite extension theorem.
+We have no Lean proof or counterexample for the full implication.
 
 ## Publication tasks
 
@@ -66,7 +66,8 @@ counterexample for the full implication.
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
   before marking a publication task complete. Keep the status of each
-  claim aligned with the Lean evidence.
+  claim aligned with the Lean evidence. Keep the mathematical article
+  format, separate Lean verification sections and existing PDF URLs.
 
 ## Repository and proof guide
 
@@ -401,8 +402,54 @@ This avoids indexing the type of the table by an earlier diagram.
    starting diagram, two distinct tables disagree on some extension.
    Conversely any prescription of outputs on these extensions gives
    a unique table. Reading a lifted table agrees with restricting the
-   diagram and lifting the output. These statements concern the tables.
-   Representing them by object-language terms remains a separate step.
+   diagram and lifting the output.
+
+## Uniform representation
+
+The [ranked forms](formal/P15/Ranked.lean) are witnesses for the
+long forms from paper 4. A head takes its arguments one rank lower.
+Every long form has such a witness at every sufficiently large rank.
+The value of a witness on a diagram is preserved by embeddings of its
+assigned names and by raising the witness and extending the diagram.
+
+[`uniform` and `represent`](formal/P15/Representation.lean) are joint
+inductions. At each rank every structural key has a representative
+call that produces that key independently of the bits. A Boolean
+query can still get different answers on different diagrams. At the
+same rank, every assignment of tables to diagrams has a single long
+term realizing it. The variables must cover all names and the world
+and result must have simple types. The result concerns the auxiliary
+tables in section 4. It gives no definability claim for all functions
+on a finite set. The example in [Smoke](formal/Smoke.lean) proves
+the exclusive-or term realizes the requested table at rank zero.
+
+## From agreement on diagrams to βη
+
+[Head equality](formal/P15/HeadEquality.lean) uses the injective
+assignment of variables to names. Equal keys give the same head.
+Equality one rank lower deals with the argument tables.
+
+[Finite splits](formal/P15/DiagramCover.lean) test one uniform
+representative for every Boolean key. If the new answers conflict
+with the previous rank, use an auxiliary extension of the previous
+diagram to equate the two representatives. Their opposite answers
+make the current guard impossible. No realizability of the conflicting
+diagram is used.
+
+[Guarded reflection](formal/P15/GuardReflection.lean) uses the splits
+under a fresh binder. Disagreement with the old bits forces opposite
+tags on a weakened call. When the bits agree, equal tables give equal
+body readings on the new diagram. Lean proves `reflect_all` for
+all ranks, simple worlds and bijective naming, with explicit rank
+witnesses for both terms.
+
+[Diagram acceptance](formal/P15/Accepting.lean) proves that every
+ranked Boolean long form has a βη refutation or an accepting diagram.
+An accepting trace implies the existence of an accepting diagram at
+each available rank. For maximum it suffices to reverse this implication
+for paths in simple contexts with a term of Z. The conclusion asks for
+one compatible trace of the path. It need not realize every diagram bit.
+We do not claim that this sufficient condition is necessary.
 
 ## Fresh names
 
@@ -414,21 +461,35 @@ of every subset formed by this name and some of the old names.
 The new name determines the colour on all those subsets. No other
 name can do so. The tests also cover adding the very first name.
 
+## A single diagram for all bounded extensions
+
+The [decoder](formal/P15/Decoder.lean) reads a key at its least set
+of names. A name in that set can supply the answer if it dominates
+the others and gives them distinct codes. When it does, taking a
+larger set on which it still works gives the same answer.
+
+The [finite construction](formal/P15/Network.lean) stores an entire
+diagram on a finite set of typed bit vectors. The new name has a
+reserved place. The selector bits distinguish all earlier names before
+we choose the diagram to store. This order removes the need to sort
+subsets of the names. The proof applies to every finite family with the
+intersection property in [Faces](formal/P15/Faces.lean).
+
+[Extensions](formal/P15/Extensions.lean) proves the result persists
+at lower ranks. We can embed any context diagram and extend an existing
+embedding by a whole block of binders. The final size must be at most
+the chosen bound plus one. The finite alphabet must supply the requested
+types. The test cases cover the empty old world and one common rank-one
+diagram for all assignments to a two-variable context.
+
 ## Remaining work
 
 `TraceReflection` asks for a βη refutation of a path whenever no
-compatible trace accepts it. The proposed argument in sections 7–11
-of [paper 5](paper/finite-traces.pdf) still needs the following Lean proofs.
-
-1. Read long forms as tables. Represent the auxiliary tables by terms.
-   Prove that splitting on Boolean calls exhausts the required diagram
-   extensions and gives the conditional βη equations under binders.
-2. Encode the diagram instructions as finitely many colours. Decode
-   a consistent global diagram and use the fresh name lemma repeatedly
-   to realize prescribed extensions.
-3. For each accepting diagram, build compatible rows and derive a trace.
-   In particular, show that two rows with different outputs require
-   different answers on the same tuple of fresh names.
+compatible trace accepts it. The proposed proof in section 11 of
+[paper 5](paper/finite-traces.pdf) still needs to build compatible
+rows and derive a trace. In particular, we need to show that two rows
+with different outputs require different answers on the same tuple of
+fresh names.
 
 The sizes depend on the given path. The [size bound](formal/P15/Many.lean)
 rules out a single fixed finite size for all terms.

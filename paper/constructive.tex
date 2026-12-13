@@ -22,52 +22,56 @@ question \cite{simpson} open.
 
 \section{A support lemma for arbitrary contexts}
 
-Types have atoms, functions, binary products and sums, the unit $1$
-and the empty type $0$. Ground types contain no atoms.
-The \emph{support} of a model is the set of atoms with nonempty
-interpretation. For every atom $X$ prescribe an inhabited ground type
-$K(X)$ with a chosen value.
+Types have atoms, functions, binary products and sums, the unit $1$ and
+the empty type $0$. Ground types contain no atoms. The \emph{support} of a
+model is the set of atoms with nonempty interpretation. For every atom
+$X$ prescribe an inhabited ground type $K(X)$ with a chosen value.
 
-\result{Lemma.} For every finite context $\Gamma$ we can construct either
-a term $\Gamma\vdash q:0$ or a ground substitution $M$ with
+\begin{lemma}[Support]\label{constructive:support}
+For every finite context $\Gamma$ we can construct either a term
+$\Gamma\vdash q:0$ or a ground substitution $M$ with
 $M(X)\in\{0,K(X)\}$ at every atom and a valuation of $M\Gamma$.
+\end{lemma}
+\begin{proof}
+Branch on the finitely many atom occurrences in $\Gamma$. In the
+positive branch add a variable of $X$ and interpret $X$ by $K(X)$. In the
+negative branch add a variable of $X\to0$ and interpret $X$ by $0$. A
+positive sign supplies a term and a semantic witness. A negative one
+supplies a refutation and a proof of semantic emptiness. For repeated
+occurrences update the sign and leave earlier hypotheses available but
+unused.
 
-\lead{Proof.} Branch on the finitely many atom occurrences in $\Gamma$.
-In the positive branch add a variable of $X$ and interpret $X$ by
-$K(X)$. In the negative branch add a variable of $X\to0$ and interpret
-$X$ by $0$. A positive sign supplies a term and a semantic witness.
-A negative one supplies a refutation and a proof of semantic emptiness.
-For repeated occurrences update the sign and leave earlier hypotheses
-available but unused.
-
-Propagate signs through types. A product is positive if both factors
-are positive, a sum if either is. For $A\to B$, a negative $A$ gives
-the empty eliminator after applying its refutation. A positive $B$
-gives a constant function. Otherwise an inhabitant of $A$ and a
-refutation of $B$ refute the arrow by application. Each construction
-works for terms and for the semantic values after substitution.
+Propagate signs through types. A product is positive if both factors are
+positive, a sum if either is. For $A\to B$, a negative $A$ gives the
+empty eliminator after applying its refutation. A positive $B$ gives a
+constant function. Otherwise an inhabitant of $A$ and a refutation of
+$B$ refute the arrow by application. Each construction works for terms
+and for the semantic values after substitution.
 
 At a leaf a negative entry of $\Gamma$ contradicts its original variable.
 If all entries are positive return the values. If both branches at $X$
-give contradictions, abstract them to $n:X\to0$ and $m:(X\to0)\to0$.
-Then $m\,n$ refutes the unsplit context. There is no appeal to excluded
-middle in the object calculus. See \lean{Support}{Support.find}.
+give contradictions, abstract them to $n:X\to0$ and
+$m:(X\to0)\to0$. Then $m\,n$ refutes the unsplit context. There is no
+appeal to excluded middle in the object calculus. See
+\lean{Support}{Support.find}.
+\end{proof}
 
-If $\Gamma$ proves $X$, any successful $M$ must give $X$ its
-$K(X)$ value space. Otherwise evaluation of that proof would inhabit
-the empty set. Thus a sufficiently large $K(X)$ allows distinct codes
-for every named variable. A valuation of the context alone need not
-satisfy a prescribed list of equations between observations.
+If $\Gamma$ proves $X$, any successful $M$ must give $X$ its $K(X)$ value
+space. Otherwise evaluation of that proof would inhabit the empty set.
+Thus a sufficiently large $K(X)$ allows distinct codes for every named
+variable. A valuation of the context alone need not satisfy a prescribed
+list of equations between observations.
 
-\newpage
 \section{A finite search for open terms}
 
-Write $\BoolT=1+1$, $\LeftT=\inl()$ and $\RightT=\inr()$.
-Choose a finite list $U$ of atoms allowed to be empty. Enumerate
-assignments sending each listed atom independently to $0$ or $\BoolT$,
-and all other atoms to $\BoolT$. Let $G$ range over ground types.
-Let $N$ denote a refutation $A_1\to\cdots\to A_k\to0$, including $k=0$,
-with arbitrary domains. Write $N[U]$ when every atom in it belongs to $U$.
+Write $\BoolT=1+1$, $\LeftT=\inl()$ and $\RightT=\inr()$. Choose a
+finite list $U$ of atoms allowed to be empty. Enumerate assignments sending
+each listed atom independently to $0$ or $\BoolT$, and all other atoms to
+$\BoolT$. Let $G$ range over ground types. Let $N$ denote a refutation
+$A_1\to\cdots\to A_k\to0$, including $k=0$, with arbitrary domains.
+Write $N[U]$ when every atom in it belongs to $U$.
+
+\begin{definition}[Input and output types]
 \[
  \begin{aligned}
   \text{input } I &::= X\mid 0\mid 1\mid I\times I\mid I+I
@@ -76,50 +80,54 @@ with arbitrary domains. Write $N[U]$ when every atom in it belongs to $U$.
                          \mid I\to O\mid N .
  \end{aligned}
 \]
+\end{definition}
 
-\result{Theorem 1.} At a context of inputs and any output, two terms
-are $\beta\eta$-equal if and only if all the enumerated interpretations
-agree at all environments. Internal annotations are unrestricted.
-When $U$ is empty a single two-point assignment suffices.
+\begin{theorem}[Finite search]\label{constructive:finite-search}
+At a context of inputs and any output, two terms are $\beta\eta$-equal if
+and only if all the enumerated interpretations agree at all environments.
+Internal annotations are unrestricted. When $U$ is empty a single
+two-point assignment suffices.
+\end{theorem}
 
-\lead{Reduce the contexts.} A base context has only atomic variables
-and refutations of type $N[U]$. Say a context is tested if all
-substitutions into base contexts together reflect arbitrary $\beta\eta$
-equations over it. Every base context is tested by identity.
-Adding a base variable preserves this property by abstraction, extension
-of substitutions and application of the resulting function equality
-to a fresh variable.
+\begin{proof}
+\medskip\noindent\emph{Reduction of the contexts.}\par
+A base context has only atomic variables and refutations of type $N[U]$.
+Say a context is tested if all substitutions into base contexts together
+reflect arbitrary $\beta\eta$ equations over it. Every base context is
+tested by identity. Adding a base variable preserves this property by
+abstraction, extension of substitutions and application of the resulting
+function equality to a fresh variable.
 
 Unpack product variables and split sum variables by strong $\eta$.
-Density handles $0$ and $1$. Being tested descends along retractions
-of inputs. The four retractions for ground domains described in the
+Density handles $0$ and $1$. Being tested descends along retractions of
+inputs. The four retractions for ground domains described in the
 \noteurl{maximum}{maximum paper} turn $G\to I$ into cases already handled.
 This proves the context claim by induction on $I$. See
 \lean{Points}{Tested} and \lean{Retractions}{ground\_small}.
 
-\lead{Test the base contexts.} Apply the support lemma with
-$K(X)=\BoolT$. If the context proves $0$, empty $\eta$ gives all
-equations. Otherwise the context has a valuation in the enumerated
-list. Match the found model on $U$ and use $\BoolT$ elsewhere.
-All covered refutation types stay the same. Any atomic variable
-already had an inhabited interpretation. Distinct variables of one
-atom may be assigned independent bits, keeping every other entry fixed
-since the types are nondependent. See \lean{Masks}{BasisCtx.satisfy}.
+\medskip\noindent\emph{Testing the base contexts.}\par
+Apply the support lemma with $K(X)=\BoolT$. If the context proves $0$,
+empty $\eta$ gives all equations. Otherwise the context has a valuation
+in the enumerated list. Match the found model on $U$ and use $\BoolT$
+elsewhere. All covered refutation types stay the same. Any atomic variable
+already had an inhabited interpretation. Distinct variables of one atom
+may be assigned independent bits, keeping every other entry fixed since
+the types are nondependent. See \lean{Masks}{BasisCtx.satisfy}.
 
 Every variable of this consistent base context satisfies the logical
-predicate of Lemma~2 in the maximum paper. At an atom use the variable
-itself. At a refutation, any full application would yield an impossible
-term of $0$. Hence terms at atoms convert by $\beta$ to variables and
-terms at sums convert to injections with good payloads.
+predicate of the canonicity lemma in the maximum paper. At an atom use the
+variable itself. At a refutation, any full application would yield an
+impossible term of $0$. Hence terms at atoms convert by $\beta$ to
+variables and terms at sums convert to injections with good payloads.
 
-\newpage
-\lead{Induct on the output.} For atoms reduce to a base context and
-distinguish variables as above. At sums a single valuation forces the
-same tag. The payloads then agree at every valuation, so use induction.
-At products compare projections. For $I\to O$ add the input variable,
-apply both sides to it and use function $\eta$. At any negative result
-apply to fresh variables down to $0$, use empty $\eta$ and abstract back.
-Soundness gives the converse. See \lean{TwoPoint}{supports\_complete}.
+\medskip\noindent\emph{Induction on the output.}\par
+For atoms reduce to a base context and distinguish variables as above. At
+sums a single valuation forces the same tag. The payloads then agree at
+every valuation, so use induction. At products compare projections. For
+$I\to O$ add the input variable, apply both sides to it and use function
+$\eta$. At any negative result apply to fresh variables down to $0$, use
+empty $\eta$ and abstract back. Soundness gives the converse. See
+\lean{TwoPoint}{supports\_complete}.
 
 Enumerating environments and reading finite values now converts a
 disagreement into a closing context. An empty list of environments gives
@@ -127,112 +135,115 @@ universal agreement. For example, with $\neg A=A\to0$, the assumptions
 $\neg\neg X,\neg Y$ force the search for a separator of $\LeftT,\RightT$
 to take $X=\BoolT$ and $Y=0$. The algorithm is
 \lean{Algorithm}{compareSupports}.
+\end{proof}
 
-\lead{Limit of two points.} For $f:X\to X$ and $x:X$, the terms
-$f^3x$ and $fx$ agree whenever $X$ has at most two values.
-Among $x,fx,f^2x$ two must coincide. Each of the three possible
-coincidences gives the equation. A three-cycle separates the terms.
-The input type $X\to X$ lies outside the grammar.
-See \lean{Boundary}{bitsMiss} and \lean{Boundary}{witness}.
+\begin{example}[The two-point boundary]
+For $f:X\to X$ and $x:X$, the terms $f^3x$ and $fx$ agree whenever $X$
+has at most two values. Among $x,fx,f^2x$ two must coincide. Each of the
+three possible coincidences gives the equation. A three-cycle separates
+the terms. The input type $X\to X$ lies outside the grammar. See
+\lean{Boundary}{bitsMiss} and \lean{Boundary}{witness}.
+\end{example}
 
 \section{Paired tests of higher-order variables}
 
-Fix an arbitrary background context $\Gamma$ and any finite sequence
-of types $A_i$. Add fresh independent variables
+Fix an arbitrary background context $\Gamma$ and any finite sequence of
+types $A_i$. Add fresh independent variables
 \[
                     f_i:(A_i\to\BoolT)\to\BoolT .
 \]
 At level $i$ ask $f_i$ about $\K{L}=\lambda x:A_i.\,\LeftT$ and
-$\K{R}=\lambda x:A_i.\,\RightT$. Branch on both answers.
-Each path performs each pair once in the same order. A table assigns
-a literal $\LeftT$ or $\RightT$ to every leaf. The leaves never inspect
-$\Gamma$.
+$\K{R}=\lambda x:A_i.\,\RightT$. Branch on both answers. Each path
+performs each pair once in the same order. A table assigns a literal
+$\LeftT$ or $\RightT$ to every leaf. The leaves never inspect $\Gamma$.
 
-\result{Theorem 2.} For a row $r$, let $P_r$ be the product, starting
-at $1$, of the $A_i$ for which the two replies \emph{of that observer}
-differ. Two tables are $\beta\eta$-equal precisely when their literals
-agree on every row for which the context $\Gamma,p:P_r$, with $p$
-fresh, has no term of type $0$. This is exactly the set of rows
-realized by valuations in ground models. Lean checks both statements
-in \lean{Rows}{table\_iff\_rows} and \lean{Rows}{reachable\_iff}.
+\begin{theorem}[Paired-test characterization]\label{constructive:paired}
+For a row $r$, let $P_r$ be the product, starting at $1$, of the $A_i$
+for which the two replies \emph{of that observer} differ. Two tables are
+$\beta\eta$-equal precisely when their literals agree on every row for
+which the context $\Gamma,p:P_r$, with $p$ fresh, has no term of type $0$.
+This is exactly the set of rows realized by valuations in ground models.
+Lean checks both statements in \lean{Rows}{table\_iff\_rows} and
+\lean{Rows}{reachable\_iff}.
+\end{theorem}
 
 \subsection{A reachable difference gives a separator}
 
-Apply the support lemma to this extended context with $K(X)=1$.
-A consistent context gives a valuation. An equal pair of replies needs
-only a constant observer. For a mixed pair, take the indicated point
-$x:A_i$ from $P_r$. Use $\lambda k.\,k\,x$ for $\LeftT,\RightT$ or
-its Boolean negation for $\RightT,\LeftT$. Independent variables allow
-these assignments simultaneously. The table follows the row. If its
-literals differ, the finite reader gives the desired orientation of
-the two answers.
+Apply the support lemma to this extended context with $K(X)=1$. A
+consistent context gives a valuation. An equal pair of replies needs only
+a constant observer. For a mixed pair, take the indicated point
+$x:A_i$ from $P_r$. Use $\lambda k.\,k\,x$ for $\LeftT,\RightT$ or its
+Boolean negation for $\RightT,\LeftT$. Independent variables allow these
+assignments simultaneously. The table follows the row. If its literals
+differ, the finite reader gives the desired orientation of the two
+answers.
 
-\newpage
 Conversely, a mixed pair cannot occur with an empty domain. The two
-constant functions would coincide. In a finite model one can inspect
-the domain list for a point whenever the answers differ. Thus every
-realized row has the required support. A separate syntactic argument
-is needed to discard the other rows.
+constant functions would coincide. In a finite model one can inspect the
+domain list for a point whenever the answers differ. Thus every realized
+row has the required support. A separate syntactic argument is needed to
+discard the other rows.
 
-\subsection{Discarding an impossible difference}
+\subsection{Discarding an impossible difference}\label{constructive:discarding}
 
 At a node let $a=f\,\K{L}$ and $b=f\,\K{R}$. Write
 $\Q(a,b,l,u,w,r)$ for the four-way case with children in
-$\mathsf{LL},\mathsf{LR},\mathsf{RL},\mathsf{RR}$ order.
-Suppose that the diagonal children already agree. For the two mixed
-children suppose only
+$\mathsf{LL},\mathsf{LR},\mathsf{RL},\mathsf{RR}$ order. Suppose that
+the diagonal children already agree. For the two mixed children suppose
+only
 \[
  \Gamma',x:A\vdash u\beq v:\BoolT,\qquad
  \Gamma',x:A\vdash w\beq z:\BoolT ,
 \]
-where the terms are weakened from $\Gamma'$. We need to show in $\Gamma'$
+where the terms are weakened from $\Gamma'$. We need to show in
+$\Gamma'$
 \[
            \Q(a,b,l,u,w,r)\beq\Q(a,b,l,v,z,r).
 \]
-Let $p$ be the Boolean test that $u,v$ agree and $w,z$ agree.
-Under $x:A$, $p\beq\LeftT$. Apply function $\eta$ and commute the case
-through application to the variable $x$. This yields
+Let $p$ be the Boolean test that $u,v$ agree and $w,z$ agree. Under
+$x:A$, $p\beq\LeftT$. Apply function $\eta$ and commute the case through
+application to the variable $x$. This yields
 \[
    (\ite{p}{\K{L}}{\K{R}})\beq\K{L}\qquad\text{at } A\to\BoolT .
 \]
 Apply $f$ and commute the case through its argument. This gives
 $(\ite{p}{a}{b})\beq a$. Replace $a$ on both sides by this conditional.
-The result is a ground Boolean identity lifted by substitution.
-When $p$ is left the respective mixed children agree. When it is right,
-both tests use $b$ and neither mixed child is reached.
-See \lean{Gates}{mixed}. No point of $A$ in $\Gamma'$ is assumed.
+The result is a ground Boolean identity lifted by substitution. When $p$
+is left the respective mixed children agree. When it is right, both tests
+use $b$ and neither mixed child is reached. See \lean{Gates}{mixed}.
+No point of $A$ in $\Gamma'$ is assumed.
 
 \subsection{Recursion and scope}
 
 The solver carries a type $P$ of required witnesses. Its equality answer
-is stable under every substitution into a context supplying $P$.
-A differing leaf calls the support lemma on $\Gamma,p:P$. A contradiction
-gives empty $\eta$, and a valuation supplies a witness. Recurse with
-$P$ for the diagonal and $P\times A$ for mixed replies. The preceding
+is stable under every substitution into a context supplying $P$. A
+differing leaf calls the support lemma on $\Gamma,p:P$. A contradiction
+gives empty $\eta$, and a valuation supplies a witness. Recurse with $P$
+for the diagonal and $P\times A$ for mixed replies. The preceding
 argument joins four successes. A failure propagates the chosen observer
 assignment up one level. Start with $P=1$.
 
 \lean{ProbeSearch}{compareTables} returns a proof or a separator.
 \lean{ProbeSearch}{table\_maximum} gives the inclusion for every candidate.
-For the \noteurl{separation-audit}{four-test example}, the exceptional
-row needs both $X$ and $Y$ against $c:X\to Y\to0$. Removing $c$ permits a
+For the \noteurl{separation-audit}{four-test example}, the exceptional row
+needs both $X$ and $Y$ against $c:X\to Y\to0$. Removing $c$ permits a
 separator. Even a single observer shows the effect of emptiness. Change
 just the $\mathsf{LR}$ leaf. At domain $0$ the two programs are equal,
 while at domain $1$ evaluation at $()$ reaches the changed leaf.
 
-\newpage
 \section{Two arbitrary arguments to one observer}
 
-In an arbitrary context $\Gamma$ choose $x,y:B$ and two lists $s,t$
-of four Boolean terms. Add a fresh $f:B\to\BoolT$. Both programs
-ask $f$ about the same $x,y$ in that order, then select the
-corresponding entry of $s$ or $t$ using $\Q$.
-Neither the arguments nor the entries mention $f$. In $\Gamma$ let $p$
-be the Boolean test for both $s_{\mathsf{LR}}=t_{\mathsf{LR}}$ and
+In an arbitrary context $\Gamma$ choose $x,y:B$ and two lists $s,t$ of
+four Boolean terms. Add a fresh $f:B\to\BoolT$. Both programs ask $f$
+about the same $x,y$ in that order, then select the corresponding entry
+of $s$ or $t$ using $\Q$. Neither the arguments nor the entries mention
+$f$. In $\Gamma$ let $p$ be the Boolean test for both
+$s_{\mathsf{LR}}=t_{\mathsf{LR}}$ and
 $s_{\mathsf{RL}}=t_{\mathsf{RL}}$.
 
-\result{Theorem 3.} Finite equality of the two programs is equivalent to
-finite equality in the following three comparisons in $\Gamma$.
+\begin{theorem}[Two-argument reduction]\label{constructive:two-argument}
+Finite equality of the two programs is equivalent to finite equality in
+the following three comparisons in $\Gamma$:
 \[
   s_{\mathsf{LL}}=t_{\mathsf{LL}},\qquad
   s_{\mathsf{RR}}=t_{\mathsf{RR}},\qquad
@@ -240,68 +251,80 @@ finite equality in the following three comparisons in $\Gamma$.
 \]
 If these three equations hold by $\beta\eta$, so does the original
 equation. Both claims allow arbitrary $\Gamma$ and $B$.
+\end{theorem}
 
-\lead{Removing the observer.} Fix a ground model and environment.
-Constant observers give the two diagonal equations. If $x$ and $y$
-denote the same value, the third equation holds automatically.
-Otherwise finite equality of values is decidable. An observer can
-return $j$ on the value of $y$ and $i$ everywhere else. This realizes
-each mixed pair $i,j$. Thus both mixed entries must agree with their
-counterparts, so $p$ is left and the third equation holds.
+\begin{proof}
+\medskip\noindent\emph{Removing the observer.}\par
+Fix a ground model and environment. Constant observers give the two
+diagonal equations. If $x$ and $y$ denote the same value, the third
+equation holds automatically. Otherwise finite equality of values is
+decidable. An observer can return $j$ on the value of $y$ and $i$
+everywhere else. This realizes each mixed pair $i,j$. Thus both mixed
+entries must agree with their counterparts, so $p$ is left and the third
+equation holds.
 
-\lead{Putting the observer back.} Apply $f$ to the third syntactic
-equation and move the case through application. Replace $f\,x$ by
-$\ite{p}{(f\,x)}{(f\,y)}$. The Boolean identity of Section~3.2
-now applies, using the two diagonal equations. This proves
-\lean{Pair}{pair\_join}. If the three equations hold in all finite
-models, ground completeness gives the three syntactic equations after
-each ground substitution. Apply the same argument there and use
-soundness. See \lean{Pair}{pair\_finite\_iff}.
+\medskip\noindent\emph{Putting the observer back.}\par
+Apply $f$ to the third syntactic equation and move the case through
+application. Replace $f\,x$ by
+$\ite{p}{(f\,x)}{(f\,y)}$. The Boolean identity of subsection~\ref{constructive:discarding}
+now
+applies, using the two diagonal equations. This proves
+\lean{Pair}{pair\_join}. If the three equations hold in all finite models,
+ground completeness gives the three syntactic equations after each ground
+substitution. Apply the same argument there and use soundness. See
+\lean{Pair}{pair\_finite\_iff}.
 
-\lead{Constructive consequence.} If $\Gamma$ consists of inputs and
-$B$ is an output of Theorem~1 for the same $U$, agreement in the tests
-of Theorem~1 suffices. Removing $f$ works at each individual model.
-Theorem~1 turns the three comparisons into $\beta\eta$ equations.
-Thus \lean{Pair}{comparePair} can return a proof or a separator even
-when $B\to\BoolT$ is outside the input grammar. The implementation
-enumerates the finite observer spaces. See \lean{Pair}{pair\_complete}.
+\medskip\noindent\emph{Constructive consequence.}\par
+If $\Gamma$ consists of inputs and $B$ is an output of
+Theorem~\ref{constructive:finite-search} for the same $U$, agreement in
+the tests of Theorem~\ref{constructive:finite-search} suffices. Removing $f$
+works at each individual model. Theorem~\ref{constructive:finite-search}
+turns the three comparisons into $\beta\eta$ equations. Thus
+\lean{Pair}{comparePair} can return a
+proof or a separator even when $B\to\BoolT$ is outside the input grammar.
+The implementation enumerates the finite observer spaces. See
+\lean{Pair}{pair\_complete}.
+\end{proof}
 
-\lead{Example.} Take $b:\BoolT$, $a:X$, $B=X\to X$, $x=\lambda z.z$
-and $y=\ite{b}{x}{(\lambda z.a)}$. Return $b$ on $\mathsf{LR}$ and
-$\RightT$ elsewhere. This agrees with constant $\RightT$. When $b$
-is left the queries coincide. Changing that entry to $\LeftT$ breaks
-the equation. Take $b=\RightT$, $X=\BoolT$, $a=\RightT$ and
-$f=\lambda k.\,k\,\LeftT$. The answers are $\LeftT,\RightT$.
-More calls to the same observer can impose additional constraints.
+\begin{example}[Two arbitrary arguments]
+Take $b:\BoolT$, $a:X$, $B=X\to X$, $x=\lambda z.z$ and
+$y=\ite{b}{x}{(\lambda z.a)}$. Return $b$ on $\mathsf{LR}$ and
+$\RightT$ elsewhere. This agrees with constant $\RightT$. When $b$ is
+left the queries coincide. Changing that entry to $\LeftT$ breaks the
+equation. Take $b=\RightT$, $X=\BoolT$, $a=\RightT$ and
+$f=\lambda k.\,k\,\LeftT$. The answers are $\LeftT,\RightT$. More calls
+to the same observer can impose additional constraints.
+\end{example}
 
-\newpage
 \section{One observer can require arbitrarily many points}
 
-Scherer \cite[Section~7.1]{scherer} discusses Simpson's observation
-that no fixed finite interpretation separates all inequivalent terms.
-Here is a family using one atom, a tuple of data and one observer.
-It gives the exact size needed for each member. We make no priority
-claim for this construction.
+Scherer \cite[Section~7.1]{scherer} discusses Simpson's observation that
+no fixed finite interpretation separates all inequivalent terms. Here is
+a family using one atom, a tuple of data and one observer. It gives the
+exact size needed for each member. We make no priority claim for this
+construction.
 
-\result{Theorem 4.} Write $X^0=1$ and $X^{n+1}=X\times X^n$.
-For every $n$ there are two Boolean programs in the context
+\begin{theorem}[Arbitrarily large separating models]\label{constructive:many}
+Write $X^0=1$ and $X^{n+1}=X\times X^n$. For every $n$ there are two
+Boolean programs in the context
 \[
                 v:X^n,\qquad f:X^n\to\BoolT
 \]
 which differ at some valuation in a given ground model if and only if
-that model assigns at least $n$ points to $X$. A model with exactly
-$n$ points gives a closing context separating them by $\beta$ alone.
+that model assigns at least $n$ points to $X$. A model with exactly $n$
+points gives a closing context separating them by $\beta$ alone.
 
-For $i<j$ let $v[i\gets v_j]$ denote the tuple obtained by replacing
-the $i$th coordinate by the original $j$th coordinate. One program is
+For $i<j$ let $v[i\gets v_j]$ denote the tuple obtained by replacing the
+$i$th coordinate by the original $j$th coordinate. One program is
 constant $\RightT$. The other returns $\LeftT$ just when
 \[
      f(v)=\LeftT\qquad\text{and}\qquad
      f(v[i\gets v_j])=\RightT\quad\text{for all }i<j.
 \]
-Use nested Boolean cases to stop at the first failed test. The
-successful path has $1+\binom n2$ queries, all to the same $f$.
-This count follows by counting pairs on paper.
+Use nested Boolean cases to stop at the first failed test. The successful
+path has $1+\binom n2$ queries, all to the same $f$. This count follows by
+counting pairs on paper.
+\end{theorem}
 
 \begin{center}
 \begin{tabular}{@{}lcc@{}}
@@ -316,30 +339,42 @@ $v[2\gets v_3]$ & $(a,c,c)$ & $\RightT$\\
 \end{tabular}
 \end{center}
 
-\lead{Necessity.} If two coordinates are equal, one changed tuple is
-the original tuple. A function cannot give it opposite replies.
-So $i\mapsto v_i$ must be injective. In particular no two-point
-interpretation distinguishes the displayed example.
+\begin{proof}
+\medskip\noindent\emph{Necessity.}\par
+If two coordinates are equal, one changed tuple is the original tuple. A
+function cannot give it opposite replies. So $i\mapsto v_i$ must be
+injective. In particular no two-point interpretation distinguishes the
+displayed example.
 
-\lead{Sufficiency.} Given an injection of the $n$ indices into the
-interpretation of $X$, use its values for $v$. Take $f$ to return
-$\LeftT$ just on $v$. Equality of ground tuples is decidable.
-Each change now yields a different tuple from $v$, so the program
-succeeds. In Lean, \lean{Many}{detects\_iff} states the threshold as
-the existence of an injection from the $n$ indices into the carrier of
-$X$. A sum of $n$ units has the required size, with inverse maps checked
-by \lean{Many}{index\_code} and \lean{Many}{code\_index}.
+\medskip\noindent\emph{Sufficiency.}\par
+Given an injection of the $n$ indices into the interpretation of $X$, use
+its values for $v$. Take $f$ to return $\LeftT$ just on $v$. Equality of
+ground tuples is decidable. Each change now yields a different tuple from
+$v$, so the program succeeds. In Lean, \lean{Many}{detects\_iff} states
+the threshold as the existence of an injection from the $n$ indices into
+the carrier of $X$. A sum of $n$ units has the required size, with inverse
+maps checked by \lean{Many}{index\_code} and \lean{Many}{code\_index}.
 The finite reader yields \lean{Many}{witness}.
 
-For any bound $k$, choose $n=k+1$. Whenever the carrier of $X$
-embeds in the $k$ indices, the two programs agree. They are still
-$\beta\eta$-inequivalent by the separator. This is
-\lean{Many}{unbounded}. The required size varies with the program.
+For any bound $k$, choose $n=k+1$. Whenever the carrier of $X$ embeds in
+the $k$ indices, the two programs agree. They are still $\beta\eta$-
+inequivalent by the separator. The required size varies with the program.
 This is compatible with finite completeness.
+See \lean{Many}{unbounded}.
+\end{proof}
 
-{\small\begin{thebibliography}{9}
+\section{Lean verification}
+
+The formal links in this paper cover the support search, the restricted
+finite completeness theorem, the paired-row characterization, the
+two-argument reduction and the unbounded observer family. In particular,
+the constructive algorithms return either a checked $\beta\eta$ proof or
+a checked finite separating witness. The paper does not claim that these
+restricted results settle Simpson's unrestricted problem.
+
+\begin{thebibliography}{9}
 \schererref
 \simpsonref
-\end{thebibliography}}
+\end{thebibliography}
 \paperend
 \end{document}

@@ -42,22 +42,26 @@ The conclusion is an equation. No term of $X+(X\to0)$ is requested.
 Eliminating two contradictory branches alone does not prove this rule
 for general equations.
 
+\begin{definition}[Signed judgment]
 Call a judgment \emph{signed} when each atom $X$ in its context
 $\Gamma$ or result type $A$ has either a term of $X$ in $\Gamma$ or
 a term of $X\to0$ there. Call these atoms the interface. Atoms used
 only in internal annotations require no sign.
+\end{definition}
 
-\result{Lemma 1.} Maximum holds if and only if $\ACase$ holds and
+\begin{lemma}[Reduction by support]
+Maximum holds if and only if $\ACase$ holds and
 ground substitutions jointly reflect $E$ for signed judgments.
+\end{lemma}
 
-\lead{Necessity.} In a finite interpretation, inspect the list of
+\begin{proof}
+\emph{Necessity.} In a finite interpretation, inspect the list of
 values of $X$. A nonempty list supplies the first hypothesis. An empty
 list, together with its coverage proof, supplies the second. Either
 equation gives agreement at the original environment. Apply finite
 completeness. Signed reflection is an instance of general reflection.
 
-\newpage
-\lead{Sufficiency.} Start with finite equality and split on each atom of
+\emph{Sufficiency.} Start with finite equality and split on each atom of
 the interface. Add either the atom or its refutation to the context.
 Finite equality survives weakening. Every step records a sign and
 introduces no other atom. At the end, ground completeness gives all
@@ -66,10 +70,12 @@ the splits in reverse order using $\ACase$.
 See \lean{Split}{maximum\_iff\_split}. The restricted
 \lean{Split}{signed\_cases} applies only under the input and output
 hypotheses of the \noteurl{constructive}{open fragment}.
+\end{proof}
 
 \section{Equalizing the sizes of nonempty atoms}
 
-\result{Transfer lemma.} Compare two ground assignments $M,N$.
+\begin{lemma}[Transfer]
+Compare two ground assignments $M,N$.
 Suppose that for each interface atom $X$ there are maps
 \[
  e_X:\den{MX}\to\den{NX},\qquad d_X:\den{NX}\to\den{MX},
@@ -78,8 +84,10 @@ Suppose that for each interface atom $X$ there are maps
 Then agreement at $N$ implies agreement at $M$. In particular a
 disagreement at $M$ survives enlargement to $N$. Higher-order variables
 require care because a function may itself receive functions as inputs.
+\end{lemma}
 
-\lead{Proof.} At each interface atom relate $x$ to $e_X(x)$.
+\begin{proof}
+At each interface atom relate $x$ to $e_X(x)$.
 Use any relation at the other atoms. At $0$ use the empty relation,
 at $1$ the total one. Relate pairs componentwise and injections when
 they have the same tag and related payloads. At arrows put
@@ -110,11 +118,14 @@ use recovery at $C$. Lift each $M$-environment this way. The two
 $M$-results are recovered from the same $N$-result, so they agree.
 See \lean{Transfer}{fundamental}, \lean{Transfer}{liftType} and
 \lean{Transfer}{transfer}.
+\end{proof}
 
-\newpage
-\result{Common size theorem.} It suffices to test every inhabited
+\begin{theorem}[Common size]
+It suffices to test every inhabited
 ground type $K$ and all assignments of either $0$ or $K$ to each atom.
+\end{theorem}
 
+\begin{proof}
 Fix $M$. Let $X_1,\ldots,X_k$ list the interface atoms. Form
 \[
                K=MX_1+\cdots+MX_k+1 .
@@ -131,6 +142,7 @@ Thus \lean{Uniform}{uniform\_maximum} gives the same greatest theory
 using simpler tests. The common size is chosen separately for each
 original model. This construction leaves the size unbounded.
 It proves no lower bound.
+\end{proof}
 
 \section{Fixing the support once}
 
@@ -153,18 +165,20 @@ to type transport. Without a valuation the comparison is vacuous.
 Thus testing precisely this family as $K$ varies is equivalent to
 all finite tests. See \lean{Fixed}{fixed\_iff}.
 
-\result{Reduction by support.} Let $\FRef$ assert that agreement in this
+\begin{theorem}[Reduction by support]
+Let $\FRef$ assert that agreement in this
 family implies syntactic equality for every such marked judgment.
 Lemma~1 and the preceding equivalences give
 \[
        \operatorname{Maximum}(E)\iff\ACase\ \land\ \FRef .
 \]
+\end{theorem}
+
 The theorem \lean{Fixed}{maximum\_iff\_fixed} checks both directions.
 Unrestricted higher-order variables and varying finite sizes remain.
 Section~18 supplies $\ACase$ to recombine the equations, leaving
 only $\FRef$.
 
-\newpage
 \section{Recovering an equation after type substitution}
 
 The two reductions below change the types in a judgment. To undo the
@@ -172,7 +186,8 @@ change, we need a syntactic version of the transfer argument in Section~2.
 Open terms of sum type complicate this step. A variable of type $A+B$
 need not reduce to either injection.
 
-\lead{Observations.} Let $P$ relate terms of types $A,B$ in any common
+\begin{definition}[Observation and closure]
+Let $P$ relate terms of types $A,B$ in any common
 context. An observation in $\Delta$ consists of two terms
 \[
         \Delta,x:A\vdash l:C,\qquad \Delta,y:B\vdash r:C
@@ -185,15 +200,21 @@ the resulting terms. This use of paired observations follows the
 logical relations tradition of Pitts \cite{pitts}. Our observations
 compare open terms by $E$ here. In Section~8 we use the same argument
 with a conditional equation. The present case has constant guard $\RightT$.
+\end{definition}
 
-\result{Composition.} Suppose two open terms $f,g$ send $P$-related
+\begin{lemma}[Composition]
+Suppose two open terms $f,g$ send $P$-related
 arguments to $\overline Q$-related results under all substitutions.
 They send $\overline P$-related arguments to $\overline Q$-related
-results as well. Indeed, precompose any test of $Q$ with $f,g$.
+results as well.
+\end{lemma}
+\begin{proof}
+Precompose any test of $Q$ with $f,g$.
 The assumption makes this a test of $P$. Apply the definition of
 $\overline P$. See \lean{Observations}{Close.bind}.
+\end{proof}
 
-\lead{The relation at a type.} Fix an assignment $M$. For each $A$ define
+\paragraph{The relation at a type.} Fix an assignment $M$. For each $A$ define
 $P_A$ between terms of types $A$ and $MA$. Write $R_A=\overline{P_A}$.
 Choose any $P_X$ at atoms. Take $P_0$ empty and $P_1$ total.
 At products require $R$ on corresponding projections. At sums require
@@ -201,8 +222,12 @@ the same injection and $R$ on its payloads. At arrows require that
 after any substitution, applying the functions to $R$-related arguments
 gives $R$-related results.
 
-\result{Fundamental lemma.} If $\sigma,\tau$ assign $R$-related terms to
+\begin{theorem}[Fundamental lemma]
+If $\sigma,\tau$ assign $R$-related terms to
 the variables of $\Gamma,M\Gamma$, then $R_A(s[\sigma],(Ms)[\tau])$.
+\end{theorem}
+
+\begin{proof}
 Induct on $s$. At a lambda extend the environments by related arguments
 and use $\beta$. For application, composition lets us first handle the
 functions at $P$ and then apply the arrow clause. For case elimination
@@ -210,8 +235,8 @@ use composition on the scrutinees. At $P$ they have matching tags,
 so $\beta$ and the induction hypothesis on the selected branch suffice.
 In a context proving $0$, all observations agree by empty $\eta$.
 See \lean{Parametricity}{fundamental}.
+\end{proof}
 
-\newpage
 \section{Two substitutions in place of two assumptions}
 
 \lead{Lifting maps.} In a context $\Delta$, suppose we have maps
@@ -234,15 +259,22 @@ injection cases follow from the payload clauses. For recovery, first
 check the two matching injections by $\beta$, then test with the
 identity and the decoder. This works even for a neutral $s$.
 
-\result{Syntactic transfer.} If $Ms\beq Mt$, then $s[\sigma]\beq t[\sigma]$
+\begin{theorem}[Syntactic transfer]
+If $Ms\beq Mt$, then $s[\sigma]\beq t[\sigma]$
 for any $\sigma$ assigning terms in $\Delta$ to $\Gamma$, given the
-above maps for the interface. Encode the values of $\sigma$ to get
+above maps for the interface.
+\end{theorem}
+
+\begin{proof}
+Encode the values of $\sigma$ to get
 a related environment for $M\Gamma$. Apply the fundamental lemma to
 both terms. Decoding their equal results recovers each original term.
 See \lean{ChangeTypes}{reflect}. The types used only inside the terms
 need no maps.
+\end{proof}
 
-\result{The two branches.} Keep all atoms other than $X$ unchanged.
+\begin{proposition}[The two branches]
+Keep all atoms other than $X$ unchanged.
 For $s,t$ from $\Gamma$ we have the following equivalences, with
 substitution throughout the judgment.
 \[
@@ -253,6 +285,9 @@ substitution throughout the judgment.
    &\iff s[0/X]\beq t[0/X].
 \end{aligned}
 \]
+\end{proposition}
+
+\begin{proof}
 Forward, use $\inl()$ or the identity on $0$ for the new assumption.
 Backward, in the first context use $\inr$ and project with default $x$.
 In the second use $n$ and empty elimination, taking the raw relation
@@ -261,6 +296,7 @@ See \lean{BranchInstances}{present\_branch} and
 \lean{BranchInstances}{absent\_branch}. Thus $\ACase$ is exactly
 \lean{BranchInstances}{TwoInstances}, the assertion that these two
 substitutions jointly reflect $E$. Section~18 therefore proves it too.
+\end{proof}
 
 \lead{Why keep both?} Substitution is simultaneous and performed once.
 In $1+X$ the new occurrence of $X$ remains untouched. In context
@@ -268,10 +304,10 @@ $n:X\to0$ this substitution makes $\LeftT\beq\RightT$ provable,
 although the two tags differ at $X=0$. In context $u:(X\to0)\to0$,
 substituting $0$ has the same effect, although the tags differ at $X=1$.
 
-\newpage
 \section{One pointed atom and two base types}
 
-\result{Theorem.} $\FRef$ is equivalent to the following statement.
+\begin{theorem}[One pointed atom and two base types]
+$\FRef$ is equivalent to the following statement.
 For $z:Z\vdash s,t:A$, with
 \[
                 A ::= Z\mid \BoolT\mid A\to A,
@@ -280,6 +316,7 @@ For $z:Z\vdash s,t:A$, with
 agreement in every finite interpretation implies $s\beq t$.
 Only the interface is restricted. Terms may still use the full calculus.
 There is no bound on arrow order.
+\end{theorem}
 
 \lead{One atom.} First allow any result built from $Z,0,1,+,\times,\to$.
 This case follows from $\FRef$ since $z$ supplies the only positive
@@ -309,19 +346,22 @@ product results. See \lean{LocalRetract}{withTag} and
 \lean{ArrowBasis}{classify}. Compare the encoded terms projection by
 projection and decode. This proves \lean{ArrowBasis}{fixed\_iff\_arrow}.
 
-\result{Interface reduction.} By \lean{ArrowBasis}{maximum\_iff\_arrow},
+\begin{corollary}[Interface reduction]
+By \lean{ArrowBasis}{maximum\_iff\_arrow},
 maximum is equivalent to $\mathsf{TwoInstances}$ together with this
 $\mathsf{ArrowReflection}$ statement. Only the latter remains open.
 Even $\lambda f.f^3z$ and $\lambda f.fz$ agree at size two and differ
 on a three-cycle. Both have type $(Z\to Z)\to Z$.
+\end{corollary}
 
-\lead{Example of the encoding.} For $(Z+0)\to(Z+\BoolT)$, discard
+\begin{example}[The encoding]
+For $(Z+0)\to(Z+\BoolT)$, discard
 the impossible input tag. Store an output as a tag and two payloads.
 Use $z$ and $\LeftT$ to fill unused fields. Projecting the encoded
 function gives three comparisons, at $Z\to\BoolT$, $Z\to Z$ and
 $Z\to\BoolT$. Decoding reads the tag and uses just the selected field.
+\end{example}
 
-\newpage
 \section{Removing internal uses of other types}
 
 Call the types of Section~6 simple. A \emph{neutral} is a variable of
@@ -337,10 +377,15 @@ The Boolean operations abbreviate injections of $()$ and case expressions
 ignoring their unit arguments. The grammar allows nested calls to the
 same variable.
 
-\result{Normalization.} In a simple context at a simple result type,
+\begin{theorem}[Normalization]
+In a simple context at a simple result type,
 every term of the full calculus is $E$-equal to a long form.
 For background on normalization with sums see \cite{adhs}. Here we
-only need existence. Write $G_A$ for the following property of terms.
+only need existence.
+\end{theorem}
+
+\begin{proof}
+Write $G_A$ for the following property of terms.
 
 At $Z$ require a long representative. At all other atoms and $0$
 use the empty predicate. At $1$ accept every term. At a product require
@@ -364,27 +409,34 @@ fresh variable and abstract again by $\eta$. In the other direction,
 replace a good argument by its long representative and extend the
 neutral application. Apply preservation to the identity substitution.
 See \lean{LongForms}{normalize}.
+\end{proof}
 
-\result{Reduction.} By \lean{LongForms}{maximum\_iff\_long},
+\begin{corollary}[Long-form reduction]
+By \lean{LongForms}{maximum\_iff\_long},
 maximum is equivalent to $\mathsf{TwoInstances}$ and finite reflection
 for these long forms in $z:Z$. Long forms need not be unique.
 For example, $\lambda b.\,(\ite{b}{\LeftT}{\LeftT})$ and
 $\lambda b.\LeftT$ differ as trees but are $E$-equal by sum $\eta$.
+\end{corollary}
 
-\newpage
 \section{Discharging the split for Boolean results}
 
-\result{Theorem.} $\ACase$ holds for $s,t:\BoolT$ in every context.
+\begin{theorem}[Boolean atom case]
+$\ACase$ holds for $s,t:\BoolT$ in every context.
 The context can include arbitrary higher-order variables and types
 involving $0$. We first prove a stronger test for a single Boolean $b$.
 Suppose that $Mb\beq\LeftT$ for every simultaneous substitution with
 \[
                 MX\in\{0,1+X\}\qquad\text{for every atom }X .
 \]
-Then $b\beq\LeftT$. The proof is constructive. We explain how it works
-without first deciding whether each type has a term.
+Then $b\beq\LeftT$.
+\end{theorem}
 
-\lead{Conditional equations.} For $c:\BoolT$ in $\Omega$, write
+The proof is constructive. We explain how it works without first deciding
+whether each type has a term.
+
+\begin{definition}[Conditional equations]
+For $c:\BoolT$ in $\Omega$, write
 $u\equiv_c v$ for terms of type $A$ in any common context $\Gamma$ if
 \[
   (\ite{c[\rho]}{z}{u[\sigma]})\beq
@@ -392,7 +444,9 @@ $u\equiv_c v$ for terms of type $A$ in any common context $\Gamma$ if
 \]
 for every $\Delta$, independent substitutions $\rho,\sigma$ assigning
 terms in $\Delta$ to $\Omega,\Gamma$, and every $\Delta\vdash z:A$.
-With the closed guard $\RightT$ this is just $E$. Two properties matter.
+With the closed guard $\RightT$ this is just $E$.
+\end{definition}
+The relation has the following two elementary properties.
 \begin{enumerate}
 \item If $\Omega,a:D\vdash c\beq\LeftT$ and $\Gamma$ has a term of
 type $D$, then $u\equiv_c v$ for any $u,v$. Substitute this term,
@@ -416,20 +470,26 @@ by sum $\eta$. See \lean{GuardEq}{EqAt.use}, \lean{GuardEq}{EqAt.ext}
 and \lean{GuardEq}{EqAt.bySum}. Thus the arguments of Sections~4--5
 work with $\equiv_c$ for the answers and for recovery.
 
-\lead{A finite list of types.} Say $D$ is handled if there is a term
+\begin{definition}[Handled type]
+Say $D$ is handled if there is a term
 of $D$ or if $c\beq\LeftT$ after adding $a:D$. The latter condition
 does not require a term of $D\to0$. Both alternatives survive substitution.
+\end{definition}
+
+\begin{lemma}[Finite list reduction]
 To prove $c\beq\LeftT$, it suffices to do so after any substitution
 when each type of a given finite list is handled.
+\end{lemma}
 
+\begin{proof}
 Indeed, induct on the list. Once the tail is handled, run the proposed
 proof first in the context extended by the head type $D$. The new
 variable handles $D$. The equation just obtained is precisely the second
 alternative for $D$ in the smaller context. Run the proposed proof
 there. The empty list uses the identity substitution.
 See \lean{Activity}{explore}.
+\end{proof}
 
-\newpage
 \section{Lifting only the types that have terms}
 
 Apply the list argument to $b$ and all proper subexpressions of the
@@ -448,10 +508,14 @@ For example, an empty domain gives a function by empty elimination.
 The second alternative contradicts the value of $mx$
 at the chosen valuation. See \lean{Activity}{defaultAt}.
 
-\result{Conditional lifting.} Given $x:D$ with all proper subexpressions
+\begin{lemma}[Conditional lifting]
+Given $x:D$ with all proper subexpressions
 handled, construct maps between $D$ and $MD$ as in Section~5 with recovery
 up to $\equiv_c$. At an expanded atom relate $a$ to $\inr(a)$ up to
 $E$. At an atom sent to $0$ take the empty relation.
+\end{lemma}
+
+\begin{proof}
 \begin{itemize}
 \item A term of $X$ forces $mX=1$. Use $\inr$ and decode the other
 tag using the given term. The cases $0,1$ use the ordinary lifts.
@@ -474,17 +538,19 @@ ordinary Boolean decoder recover $c$ and $\LeftT$ up to $\equiv_c$.
 The two encoded results are equal since $(Mb)[\tau]\beq\LeftT$.
 Hence $c\equiv_c\LeftT$, giving the required equation by Section~8.
 See \lean{BooleanCase}{reflect\_yes}.
+\end{proof}
 
 For two Booleans $s,t$, take $b$ to test equality of the tags. By
 the four Boolean cases, $b\beq\LeftT$ iff $s\beq t$. Every $M$ supplies
 one branch hypothesis at $X$, either $\inl()$ or the identity on $0$.
 Thus $Mb\beq\LeftT$. This proves \lean{BooleanCase}{boolean\_atomCase}.
 
-\newpage
 \section{Reducing the rule to distinct atoms}
 
-\result{Theorem.} It suffices to prove $\ACase$ for a split on $X$
+\begin{theorem}[Reduction to distinct atoms]
+It suffices to prove $\ACase$ for a split on $X$
 and a result atom $Y\ne X$. We allow all contexts in this statement.
+\end{theorem}
 
 \lead{Recovering a sum.} For $s,t:A+B$ compare their Boolean tags.
 Also compare their left projections using a fresh default $a:A$, and
@@ -510,7 +576,8 @@ is unrestricted. At $0,1$ use uniqueness. At $X$ the term $s$ itself
 supplies the positive assumption. Only other result atoms remain.
 See \lean{AtomicTarget}{by\_targets}.
 
-\lead{Example.} Split on $X$ at result type
+\begin{example}[Distinct split and result atoms]
+Split on $X$ at result type
 \[
      ((Y\to X)\to Y)\to\bigl(X+(\BoolT\times(Y\to X))\bigr).
 \]
@@ -518,8 +585,10 @@ After applying the function, compare the tag and descend into each
 payload. Both atomic conclusions have type $X$. The occurrences of
 $Y$ are all in argument types. This instance of
 \lean{AtomicTarget}{single\_target} is in the Lean tests.
+\end{example}
 
-\result{Reduction.} Write $\mathsf{OtherAtom}$ for the rule with
+\begin{corollary}[Other-atom reduction]
+Write $\mathsf{OtherAtom}$ for the rule with
 distinct split and result atoms. By \lean{AtomicTarget}{maximum\_iff\_other},
 \[
  \operatorname{Maximum}(E)\iff
@@ -528,11 +597,14 @@ distinct split and result atoms. By \lean{AtomicTarget}{maximum\_iff\_other},
 Applying a fresh $k:Y\to\BoolT$ gives $k(s)\beq k(t)$ by Section~9.
 Recovering $s\beq t$ from this observation is the key step in
 Sections~14--18.
+\end{corollary}
 
-\lead{Another formulation.} Call the rule taking $k(s)\beq k(t)$ to
+\begin{definition}[Cancellation]
+Call the rule taking $k(s)\beq k(t)$ to
 $s\beq t$ for a fresh Boolean predicate \emph{cancellation}. Allow
 arbitrary contexts and result types in this definition. Cancellation
 proves $\ACase$ by applying Section~9 after adding $k$.
+\end{definition}
 
 Maximum itself would imply cancellation. In a ground model, if the
 values of $s,t$ differ at an environment, give $k$ the characteristic
@@ -542,7 +614,6 @@ in every finite test, and maximum implies $s\beq t$ by finite completeness.
 See \lean{BooleanReflection}{finite\_cancel}. Together with Section~13
 this gives \lean{BooleanReflection}{maximum\_iff\_cancel}.
 
-\newpage
 \section{Recording the arguments of a call}
 
 Return to the simple types $Z,\BoolT,A\to B$ of Section~6. We will prove
@@ -555,7 +626,8 @@ Here $k$ is fresh. We use a second component at each atom to learn
 which variable produced a value and which arguments it received.
 Terms in the premise may still have arbitrary internal types.
 
-\lead{Equality along a path.} For $p:\BoolT$ in $\Gamma$ write
+\begin{definition}[Equality along a path]
+For $p:\BoolT$ in $\Gamma$ write
 $s=_p t$ if for every $z$ of the same type,
 \[
      (\ite p s z)\beq(\ite p t z).
@@ -565,12 +637,15 @@ $(\ite p s t)\beq t$. The converse follows by the repeated-test law.
 It is stable under substitution and application. It also permits
 abstraction when the test comes from the outer context.
 See \lean{Along}{Along.mk} and \lean{Along}{Along.abs}.
+\end{definition}
 
+\begin{definition}[Predicate observation along a path]
 Write $s\sim_p t$ if $k(s)=_p k(t)$ for a fresh Boolean predicate $k$.
 Equivalently, this holds after every substitution, for every predicate
 in the new context. One direction substitutes for the fresh variable,
 the other weakens by it. This condition survives type substitution by
 the fresh-variable formulation. See \lean{Seen}{Seen.inst}.
+\end{definition}
 
 \lead{Labels.} Let $M$ send every atom $X$ to $X\times\BoolT$.
 Use Section~4 with the raw atomic relation $x\beq\pi_1 y$. Pairing
@@ -597,11 +672,17 @@ It also gives $p[\sigma]\beq(Mp)[\tau]$, since the Boolean relation
 preserves both tags. Thus the recorded information does not alter
 the path on which we compare calls.
 
-\newpage
 \section{Cancelling a fresh predicate}
 
-\result{Call lemma.} Suppose two fully applied variable calls of
-result type $Z$ satisfy $f\,\vec a\sim_p g\,\vec b$. Apply the type
+\begin{lemma}[Call lemma]
+Suppose two fully applied variable calls of
+result type $Z$ satisfy $f\,\vec a\sim_p g\,\vec b$. Then either
+$\LeftT=_p\RightT$ or the heads coincide and the corresponding arguments
+satisfy $a_i\sim_p b_i$.
+\end{lemma}
+
+\begin{proof}
+Apply the type
 substitution of Section~11 and the related environment. Take the
 second projection as the predicate. For every choice of labels,
 \[
@@ -617,8 +698,13 @@ to apply an arbitrary predicate to the first argument and ignore
 all others. This proves $a_1\sim_p b_1$. Ignore the first argument
 instead and repeat for the rest. See \lean{Calls}{Reads.input}
 and \lean{Calls}{Reads.tail}. The zero-argument case requires no tests.
+\end{proof}
 
-\result{Theorem.} For any two long forms, $s\sim_p t$ implies $s=_p t$.
+\begin{theorem}[Long-form cancellation]
+For any two long forms, $s\sim_p t$ implies $s=_p t$.
+\end{theorem}
+
+\begin{proof}
 Induct on the first form, splitting tests of the other form when
 necessary.
 \begin{itemize}
@@ -645,17 +731,20 @@ Application preserves the resulting equalities along $p$.
 See \lean{Cancel}{solves}. Setting $p=\LeftT$ and normalizing both
 sides by Section~7 gives \lean{Cancel}{simple\_cancel}. Neither finite
 completeness nor the unrestricted atom case rule enters this proof.
+\end{proof}
 
-\lead{Example.} Suppose a fresh $k$ equates $k(f^3z)$ and $k(fz)$.
+\begin{example}[Repeated calls]
+Suppose a fresh $k$ equates $k(f^3z)$ and $k(fz)$.
 The outer call to $f$ can record a predicate of its input, giving
 $f^2z\sim_{\LeftT}z$. Now give $f$ and $z$ different constant labels.
 This would equate the two tags, impossible in this context. The
 argument uses the same $f$ throughout.
+\end{example}
 
-\newpage
 \section{The finite question as a single path}
 
-\result{Boolean reduction.} $\FRef$ is equivalent to each of the
+\begin{proposition}[Boolean reduction]
+$\FRef$ is equivalent to each of the
 following statements.
 \begin{enumerate}
 \item In every context, a Boolean term equal to $\LeftT$ in all finite
@@ -663,6 +752,9 @@ tests is provably equal to $\LeftT$.
 \item The same holds for long Boolean forms in simple contexts with
 a term of $Z$.
 \end{enumerate}
+\end{proposition}
+
+\begin{proof}
 For the first implication, split on all interface atoms as in Section~1.
 Only Boolean conclusions occur, so Section~9 suffices to remove the
 splits. The second statement is a restriction. To return to $\FRef$,
@@ -672,6 +764,7 @@ It is always left. The second statement yields $k(s)\beq k(t)$,
 and Section~12 cancels $k$. See \lean{BooleanReflection}{fixed\_iff\_tree}.
 Thus maximum is also equivalent to unrestricted cancellation together
 with statement~1, by Section~10.
+\end{proof}
 
 \lead{Paths.} Start with $\LeftT$. For each required reply to a
 neutral Boolean call $q$, refine the current path $p$ to $p_l$ or
@@ -681,9 +774,14 @@ For example, require $k(f^3z)$ to be left and $k(fz)$ to be right.
 At two points the path is impossible by $f^3=f$. At three points
 take a three-cycle and choose $k$ left only at $z$.
 
-\result{Path reflection.} In a simple context with a term of $Z$,
+\begin{theorem}[Path reflection]
+In a simple context with a term of $Z$,
 suppose every path that is right in every finite test is provably
-right. This implies statement 2. Descend the tree from the initial
+right. This implies statement 2.
+\end{theorem}
+
+\begin{proof}
+Descend the tree from the initial
 path. Maintain that in every finite test satisfying the current path,
 the current subtree evaluates to left. At a left leaf the goal holds.
 At a right leaf the path is impossible, so path reflection gives
@@ -691,6 +789,7 @@ $p\beq\RightT$. Both tags then agree along $p$. At a test combine the
 two results by \lean{Along}{Along.join}. Conversely statement 1 handles
 an impossible path by comparing it with the right tag. This proves
 \lean{Paths}{fixed\_iff\_paths}.
+\end{proof}
 
 Thus \lean{Paths}{maximum\_iff\_paths} gives the exact equivalence
 \[
@@ -700,11 +799,12 @@ Thus \lean{Paths}{maximum\_iff\_paths} gives the exact equivalence
 We now discharge the first conjunct. The second still requires a way
 to account for all uses of each function in one finite model.
 
-\newpage
 \section{Comparing payloads of open sums}
 
-\result{Unrestricted cancellation.} In any context $\Gamma$ and at any
+\begin{theorem}[Unrestricted cancellation]
+In any context $\Gamma$ and at any
 type $A$, if $k(s)\beq k(t)$ with $k:A\to\BoolT$ fresh, then $s\beq t$.
+\end{theorem}
 We prove this in Sections~14--18. The simple proof of Section~12
 explains the idea, but its description of atomic terms no longer works.
 For example, given $u:(X\to Y)+Y$, an atomic result of type $Y$ may
@@ -718,23 +818,32 @@ fresh predicate. Both relations also respect applying the same term
 context to their inputs. For $\sim_p$ precompose the predicate with
 that context. See \lean{OnPath}{Along.restrict} and \lean{OnPath}{Seen.use}.
 
-\lead{Selecting a side.} Let $x:A+B$ and $b=\mathsf{tag}(x)$. When
+\begin{lemma}[Selecting a side]
+Let $x:A+B$ and $b=\mathsf{tag}(x)$. When
 $b=_p\LeftT$, for every $a:A$ we have
 \[
               \inl(L(x,a))=_p x .
 \]
+\end{lemma}
+
+\begin{proof}
 Use $C(\inl(a),x)$ of Section~10. It has the displayed left side as
 its value and agrees with $x$ on matching tags. Consequently, if
 $x=_p y$, then $L(x,a)=_p L(y,a')$ for any two defaults. Apply the
 left projection with default $a'$ to $\inl(L(x,a))=_p y$ and use
 $\beta$. The right side is symmetric. See \lean{Payload}{Along.payloadL}.
+\end{proof}
 
-\result{Joining the branches.} Write $p_l,p_r$ for the refinements of
+\begin{lemma}[Joining the branches]
+Write $p_l,p_r$ for the refinements of
 Section~12 at $b$. With implicit weakening, the following rule holds.
 \[
  \frac{\Gamma,a:A\vdash s=_{p_l} t\qquad
        \Gamma,d:B\vdash s=_{p_r} t}{\Gamma\vdash s=_p t}
 \]
+\end{lemma}
+
+\begin{proof}
 The new variables supply defaults that may be missing in $\Gamma$.
 Neither occurs in $s,t,p,x$. To remove $a$, let $z=\ite{p_l}s t$.
 In the extended context $z\beq t$. In $\Gamma$ we obtain
@@ -749,8 +858,8 @@ equation and the constant case law. Along $p_l$, the outer test selects
 $z$ and the inner test selects $s$. Thus $s=_{p_l}t$ in $\Gamma$.
 Remove $d$ on the other side and join the two refinements.
 See \lean{Payload}{Along.popL} and \lean{Payload}{Along.cover}.
+\end{proof}
 
-\newpage
 \section{A finite description of each atomic term}
 
 Call $(\Delta,q)$ a future of $(\Gamma,p)$ along a renaming $\rho$
@@ -759,7 +868,8 @@ same type. It can add parameters or identify old variables.
 The two children of a split at $x:A+B$ are the extended contexts
 and refined tests in Section~14. They are futures by weakening.
 
-\lead{Local predicates.} Consider a property $F(p,s)$ of terms, with
+\begin{definition}[Local predicates]
+Consider a property $F(p,s)$ of terms, with
 the context implicit. Require stability in every future and under
 replacement by an equal term along $p$. Require it to hold whenever
 $\LeftT=_p\RightT$, and to follow from its two child instances at any
@@ -773,6 +883,8 @@ to $G_F$ results in every future.
 require $G_F$ of the left payload projection for \emph{every} default.
 Use the symmetric condition for the right tag.
 \end{itemize}
+\end{definition}
+
 These clauses obey the same laws by induction on type. In particular,
 to join two function proofs, take a future and an argument there.
 Split on the renamed sum, weaken the argument into both children,
@@ -782,8 +894,13 @@ For a sum result carry the forced tag and the default into both children
 and join at the selected payload type. See \lean{World}{Next.onLeft}
 and \lean{Computable}{Laws.lift}.
 
-\result{Preservation.} A term substituted with $G_F$ terms satisfies
-$G_F$. Induct on the term. At a case split on the substituted scrutinee.
+\begin{theorem}[Preservation]
+A term substituted with $G_F$ terms satisfies
+$G_F$.
+\end{theorem}
+
+\begin{proof}
+Induct on the term. At a case split on the substituted scrutinee.
 In the left child use the fresh $a$ as default. The sum clause supplies
 $G_F$ of the projection $L(x,a)$. Extend the substitution by this
 projection. By Section~14, the scrutinee equals its left injection
@@ -792,6 +909,7 @@ Treat the right child similarly and join. At a lambda extend the
 substitution by any good argument in a future. At empty elimination
 the two tags agree by empty $\eta$. The other constructors follow
 from the clauses and $\beta$. See \lean{Fundamental}{preserve}.
+\end{proof}
 
 \lead{First use.} An \emph{access} starts at a variable. It can project
 a product, apply a function or project a sum with any default when the
@@ -803,14 +921,16 @@ satisfies $G_F$ by induction on type, appending the requested elimination.
 So variables qualify. Apply preservation to the identity substitution.
 \emph{Every atomic term is covered.} See \lean{Access}{coverage}.
 
-\newpage
 \section{Why it suffices to compare two accesses}
 
+\begin{definition}[Robustness]
 A term $s$ is \emph{robust} along $p$ if in every future $(\Delta,q)$
 along $\rho$, for every term $t$ of its type there,
 \[
                 s[\rho]\sim_q t\quad\Longrightarrow\quad s[\rho]=_q t .
 \]
+\end{definition}
+
 This defines a property of the first term only. It obeys the laws of
 Section~15. For the joining law, take a future and a comparison with
 an arbitrary $t$. Split on the renamed sum. Weaken $t$ and the comparison
@@ -834,12 +954,16 @@ the leaf equation and use the lemma. At a split, the first access
 still has robust arguments in each child. Apply induction and join.
 See \lean{Robust}{compare\_cover}.
 
-\result{Second use of preservation.} Take $F$ to be robustness. Prove
-the following two implications together by induction on $A$.
+\begin{theorem}[Second use of preservation]
+Take $F$ to be robustness. For each type $A$ we have
 \[
  \text{access with robust arguments}\ \Longrightarrow\
  G_F(p,s)\ \Longrightarrow\ F(p,s).
 \]
+\end{theorem}
+
+\begin{proof}
+Prove both implications together by induction on $A$.
 At atoms use the preceding paragraph and the definition of $G_F$.
 At $0,1$ use uniqueness. At products append projections in the first
 implication. In the second compare both projections using $\sim_p$
@@ -861,8 +985,8 @@ injections by Section~14 and join. See \lean{Robust}{second\_pass}.
 Variables now satisfy $G_F$. Preservation at the identity substitution
 gives $G_F$ for all terms and hence robustness, conditional only on
 the comparison lemma.
+\end{proof}
 
-\newpage
 \section{Recording a sequence of eliminations}
 
 We prove the comparison lemma without assuming that all terms are
@@ -915,9 +1039,13 @@ as in Section~14, record it, then project by $\beta$. A product uses
 projection $\beta$ directly. Thus at the endpoint the second projection
 reads $u^*(\sigma,\ell_f)$. See \lean{Route}{Route.observe}.
 
-\newpage
 \section{Unrestricted cancellation and the atom case rule}
 
+\begin{theorem}[Atom case rule]
+The rule $\ACase$ holds in every context and at every result type.
+\end{theorem}
+
+\begin{proof}
 Let the accesses $s=u(f)$ and $t=v(g)$ of Section~16 satisfy
 $s\sim_p t$. Instantiate this comparison with $M$, use $\tau$ of
 Section~17 and test with the second projection. The Boolean guard
@@ -952,22 +1080,36 @@ robustness for all terms. Take $p=\LeftT$ and the identity renaming
 to obtain \lean{Discharge}{cancellation}. Apply Section~9 to the
 equation observed by a fresh predicate and cancel it. This proves
 \lean{Discharge}{atomCase} without a finite completeness assumption.
+\end{proof}
 
-\lead{Example.} Let $f:(X\to\BoolT)\to\BoolT$ and
+\begin{example}[Removing both assumptions]
+Let $f:(X\to\BoolT)\to\BoolT$ and
 $g:((X\to0)\to\BoolT)\to\BoolT$. A test passes if the replies to
 constant left and right are left and right respectively. Return $s:Y$
 if both pass and $t:Y$ otherwise. This term equals $t$ even for a
 different atom $Y$. Given $x:X$, the two inputs to $g$ coincide by
 empty $\eta$. Given $n:X\to0$, the same holds for $f$. Each branch
 therefore returns $t$. The rule removes both assumptions.
+\end{example}
 
-\result{What remains.} By \lean{Discharge}{maximum\_iff\_fixed} and
+\begin{corollary}[What remains]
+By \lean{Discharge}{maximum\_iff\_fixed} and
 \lean{Discharge}{maximum\_iff\_paths\_only},
 \[
  \operatorname{Maximum}(E)\iff\FRef\iff\mathsf{PathReflection}.
 \]
 Cancellation starts with a syntactic equation. It cannot turn agreement
 in all finite models into that equation. This is the remaining gap.
+\end{corollary}
+
+\section{Lean verification}
+
+Lean checks the support reductions, the Boolean atom case, cancellation
+of a fresh predicate and the unrestricted atom case rule. The linked
+modules also prove both implications between maximum and path reflection.
+Proving path reflection itself remains open. The
+\noteurl{finite-traces}{fifth paper} reduces this last step to constructing
+an accepting trace from an accepting diagram.
 
 
 {\small\begin{thebibliography}{9}

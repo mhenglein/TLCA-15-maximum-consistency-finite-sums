@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage{tlca15}
-\renewcommand{\ProofRef}{2224f50502410de89c064771640f4db401a149eb}
+\renewcommand{\ProofRef}{13cde34d212b66eafba5951a7d4ce48050b5922b}
 \newcommand{\Dg}{\mathcal D}
 \newcommand{\Tb}{\mathcal T}
 \newcommand{\Ky}{\mathcal K}
@@ -13,11 +13,13 @@
 \workingpaper{05}{Finite traces}{Finite traces for higher-order calls}
 
 \begin{summary}
-\result{Working paper.} When can one finite model give a prescribed
+When can one finite model give a prescribed
 list of Boolean replies? Sections~1--3 give an exact criterion in
-Lean. Sections~4--6 construct finite diagrams and prove how to combine
-them. These results and the finite colouring lemma are checked.
-The argument for $\beta\eta$ refutation in Sections~7--11 is provisional.
+Lean. Sections~4--8 construct diagrams, represent their tables
+and prove that agreement on all diagrams gives a $\beta\eta$
+equation. The remaining step asks whether a diagram accepting a
+path yields a compatible trace. Sections~9--10 prove a finite
+extension theorem. The last argument in Section~11 is provisional.
 \end{summary}
 
 \section{The last question after the atom case rule}
@@ -63,7 +65,6 @@ the functions differ. Evaluating either function there may itself call
 $h$. Defining $h$ in terms of the values of those calls would risk
 circularity. We first give a certificate that avoids this dependency.
 
-\newpage
 \section{Compatible rows give a single model}
 
 Fix a finite pool of typed variable names $P$ and an inhabited finite
@@ -80,13 +81,13 @@ Two rows for the same $f$ are \emph{compatible} if their answers
 agree or, at some input position, they demand different values on
 an identical tuple of names. See \lean{Samples}{Compatible}.
 
-\result{Realization theorem, checked.} For pairwise compatible rows at
+\begin{theorem}[Realization] For pairwise compatible rows at
 each name there is one valuation of the entire pool satisfying them all.
 We may start with arbitrary default values. They exist here since all
 simple types are inhabited. Lean takes them as an explicit argument
 and also allows nonsimple terminal types.
-
-\lead{Construction.} Given a tentative valuation $e$, build a function
+\end{theorem}
+\begin{proof} Given a tentative valuation $e$, build a function
 for each name as follows. For any actual first argument, retain only
 rows whose first list of tests passes using $e$. Remove that list from
 each retained row. The shortened rows are compatible. A conflict on
@@ -112,8 +113,8 @@ for equality everywhere. The empty pool needs no rounds. This gives
 a fixed point whose functions satisfy their rows using that very
 valuation. See \lean{Realization}{stable} and \lean{Realization}{realize}.
 No name needs to denote a distinct value unless the tests force it.
+\end{proof}
 
-\newpage
 \section{Exactly which paths have a finite model?}
 
 A trace maps free variables to pool names of the same type. To check
@@ -125,12 +126,12 @@ and the chosen branch. Check a constant by its tag.
 See \lean{Traces}{Trace} for the rules, including intermediate steps
 of curried applications.
 
-\result{Trace criterion, checked.} A path has a model giving $\LeftT$
+\begin{theorem}[Trace criterion] A path has a model giving $\LeftT$
 if and only if it has a trace giving $\LeftT$ with compatible rows.
 In the forward construction one can use the given model at the atom.
 The reverse construction uses the fixed point of Section~2.
-
-\lead{Proof.} The reverse direction is induction on the trace.
+\end{theorem}
+\begin{proof} The reverse direction is induction on the trace.
 The application step uses every listed test on that argument.
 At a binder the extended map pulls the valuation back to the old
 environment extended by the named input. See \lean{Traces}{Trace.sound}.
@@ -148,8 +149,9 @@ choose the row for the actual argument and use induction on that argument
 for all the tests. A lambda can be checked at every tuple by extending
 the map. The Boolean cases follow their actual values. This proves
 \lean{TraceCriterion}{complete} and \lean{TraceCriterion}{infeasible}.
+\end{proof}
 
-\lead{Worked example.} Take one point $z:Z$ and $h:(Z\to\BoolT)\to\BoolT$.
+\begin{example} Take one point $z:Z$ and $h:(Z\to\BoolT)\to\BoolT$.
 Use two rows. Require $h(a)=\RightT$ if $a(z)=\LeftT$ and
 $h(a)=\LeftT$ if $a(z)=\RightT$. The common probe $z$ distinguishes
 the inputs. Put
@@ -161,16 +163,16 @@ To obtain $r=\LeftT$, check the second row. At $z$ the predicate
 returns $\RightT$ by the first row on the inner call. The same first
 row gives $q=\RightT$ on a separate query. The Lean tests check
 the trace, three iterations of the construction and both replies.
+\end{example}
 
 \result{Missing Lean theorem.} By \lean{TraceCriterion}{fixed\_iff\_traces}
 and \lean{TraceCriterion}{maximum\_iff\_traces}, it remains to prove
 $p\beq\RightT$ when no compatible trace gives $\LeftT$. Constructing
 rows from a known model alone cannot prove this.
 
-\newpage
 \section{A diagram is a string of independent bits}
 
-\result{Structural construction, checked.} We use a finite set $S$
+\begin{definition}[Worlds] We use a finite set $S$
 of typed names, called a world. A map of worlds is a type-preserving
 injection. It can rename old variables and leave room for new ones.
 Write $S+x$ for adjoining one fresh name $x:A$. Throughout,
@@ -178,6 +180,7 @@ $S+X$ means iterating these canonical extensions in binder order,
 as in \lean{BlockTests}{finish}. See
 \lean{Faces}{World} and \lean{Faces}{Map}. For the path argument
 we require the embeddings to preserve a chosen $z:Z$.
+\end{definition}
 
 \lead{Rank.} A tag or nullary call has rank zero. A nonnullary call
 has rank one plus the maximum rank of its arguments. Lambdas keep
@@ -230,7 +233,6 @@ restricts the final diagram to the first new name, reads that string
 and repeats on the remaining arguments. Thus one diagram supplies
 all the strings without a separate choice at each intermediate table.
 
-\newpage
 \section{How a table keeps its meaning under extension}
 
 \lead{Two kinds of embedding.} First keep the rank fixed and use an
@@ -262,11 +264,15 @@ stay old by composition. The intersection property now passes to the
 new keys themselves. See \lean{FreeBits}{new\_iff},
 \lean{RankLinks}{Link.new\_iff} and \lean{RankLinks}{Link.fresh}.
 
-\result{Table step.} For an injection $j$ on new coordinates and an
+\begin{lemma}[Lifting a table] For an injection $j$ on new coordinates and an
 injection $k$ on the outputs, lift a table $t$ by
 \[
                          v\longmapsto k(t(v\circ j)).
 \]
+This lift is injective and preserves the intersection property when
+the embeddings on coordinates and outputs do.
+\end{lemma}
+\begin{proof}
 A bit string downstairs extends by putting false elsewhere. Thus the
 lift is injective. Suppose two tables have equal lifts. Fix a string on
 the common coordinates. Extend it independently to strings on the two
@@ -276,6 +282,7 @@ from a common output by intersection for outputs. Hold one side fixed
 and vary the other. Injectivity on the fixed side makes this common
 output independent of the change. Thus we get a table downstairs.
 This instantiates \lean{Descent}{tables} in \lean{Cubes}{lift\_shared}.
+\end{proof}
 
 The construction commutes with composition and with adding a binder.
 In particular the order of attaching a string and restricting a diagram
@@ -290,7 +297,6 @@ both procedures select the same string on the embedded fresh coordinates.
 For a single rank increase take the family of links
 $b\mapsto\mathrm{step}\ n\ b$. Iterate for several increases.
 
-\newpage
 \section{Combining diagrams and finding the names a key needs}
 
 A face in $(n,S)$ consists of a rank $r\le n$ and a map $H\to S$.
@@ -298,42 +304,55 @@ Write $\iota$ for lifting first along the map and then through the
 rank increases. By \lean{MixedRanks}{Tower.up\_seq} the injections
 compose. Restrict a diagram by precomposition with $\iota$.
 
-\result{Mixed intersection.} For faces $(r,H),(s,J)$ inside $(n,S)$,
+\begin{lemma}[Mixed intersection] For faces $(r,H),(s,J)$ inside $(n,S)$,
 if two keys lift to the same key, they both come from a key on
 \[
                       (\min(r,s), H\cap J).
 \]
-Here we identify the names with their images. Suppose $r\le s$.
+Here we identify the names with their images.
+\end{lemma}
+\begin{proof}
+Suppose $r\le s$.
 Cancel the common injection from $s$ to $n$. The key at $s$ comes
 from $J$ and from rank $r$ on $S$. Apply the mixed square of
 Section~5 successively to obtain a rank $r$ key on $J$. Now intersect
 the two sets of names at rank $r$. The other order is symmetric.
 See \lean{MixedRanks}{Tower.mixed}. This works for both
 \lean{MixedRanks}{keyTower} and \lean{MixedRanks}{tableTower}.
+\end{proof}
 
-\result{Simultaneous extension.} A finite list of diagrams on faces
+\begin{proposition}[Simultaneous extension] A finite list of diagrams on faces
 has a joint extension if and only if they agree on every pairwise
-intersection. Necessity follows by composition. For sufficiency, set
+intersection.
+\end{proposition}
+\begin{proof}
+Necessity follows by composition. For sufficiency, set
 a top bit to true if any face requires true there. If a face requires
 false, a competing true prescription would refer to a shared key.
 Mixed intersection and agreement rule that out. With no prescription
 the construction returns false. See \lean{Amalgamation}{Face.glue}
 and \lean{Amalgamation}{Face.extension}. This includes the empty list.
+\end{proof}
 
-\lead{Example.} Let $S$ have $p:\BoolT$ and $h:\BoolT\to\BoolT$.
+\begin{example} Let $S$ have $p:\BoolT$ and $h:\BoolT\to\BoolT$.
 At rank zero prescribe false on $p$. At rank one prescribe true
 only on $h(\mathrm{true})$. These agree and extend to rank two.
 Changing the first prescription to true makes agreement impossible.
 The Lean tests compute the three lifted answers and prove the conflict.
+\end{example}
 
-\result{Least set of names.} Fix a rank and require some names, for
+\begin{proposition}[Least set of names] Fix a rank and require some names, for
 example $z$, to stay. A key or table comes from a least subset
-containing them. Start with the whole world. For each nonrequired
+containing them.
+\end{proposition}
+\begin{proof}
+Start with the whole world. For each nonrequired
 name, check if the object comes from the world omitting that name.
 If so, intersect the current world with that one. The intersection
 law keeps the object available. If not, every source must contain
 that name, since any map avoiding it factors through the omission.
 This proves \lean{LeastNames}{least}.
+\end{proof}
 
 The least set goes to its image under any extension of names or
 increase in rank. Indeed any competing source intersects the lifted
@@ -343,54 +362,100 @@ maps have the same image by \lean{BlockTests}{Least.unique}. Thus
 the image given by transport is also the image of any least map
 chosen separately upstairs. Ordering that image is a later step.
 
-\result{Testing a whole block.} Fix any starting diagram. Distinct
-nested tables disagree on one extension by the entire block. At an
+\begin{proposition}[Testing a whole block] Fix any starting diagram. Distinct
+nested tables disagree on one extension by the entire block. Conversely, every prescription
+of final outputs on those extensions determines exactly one table.
+\end{proposition}
+\begin{proof}
+At an
 arrow, find a fresh string giving different residual tables. Attach
 it and apply induction to the rest. At a base there is nothing to
-add. See \lean{BlockTests}{separate}. Conversely, every prescription
-of final outputs on those extensions determines exactly one table.
+add. See \lean{BlockTests}{separate}. For the converse, proceed as follows.
 For each first string, apply induction over the resulting diagram.
 Assemble the answers using finite choice, then use separation for
 uniqueness. See \lean{BlockTests}{tabulate} and \lean{BlockTests}{probe\_ext}.
+\end{proof}
 
-\newpage
 \section{Reading a term and representing a table}
 
-\result{Proposed syntax argument.} For a long term $t:A$ of rank
-at most $n$ in $S$ and diagram $d$ at that rank, define
-$\evald{t}{d}\in\Tb_n(A,S)$ as follows.
+\begin{definition}[Ranked syntax] A variable assignment $\rho$ sends
+variables of the context to names of the same type in $S$. It can
+identify variables. The evaluator takes a long form $t:A$, a witness
+of rank at most $n$, this assignment and a diagram $d$ at that rank.
+Write $\evald{t}{d}\in\Tb_n(A,S)$ for its value when the assignment
+and rank witness are clear.
+\end{definition}
+
+Every long form has a rank witness for all large enough $n$ by
+\lean{Ranked}{rank\_exists}. An application at rank $n+1$ takes its
+head at rank $n+1$ and its argument at rank $n$. Thus a head applied
+to several arguments reads them all at the same lower rank. Conversely,
+\lean{Ranked}{Ranked.form} forgets the rank and gives the original
+long or head form.
+
+\lead{Evaluation.} See \lean{Ranked}{Ranked.read}.
 \begin{itemize}
 \item For a lambda, use one fresh formal name. At each string of
 fresh bits, attach it to $d$ and evaluate the body there. Iterate
 for a block $X$.
-\item For a conditional evaluate the Boolean call and follow its
-indicated branch. A tag reads as itself.
+\item For a conditional find the key of the Boolean call and follow
+the branch indicated by its bit. A tag reads as itself.
 \item A nullary call uses its key. For a nonnullary call $f\,\vec a$
 evaluate every argument in the truncation of $d$ at rank $n-1$.
-Use the resulting tables and $f$ as key. Return the key itself for
-a $Z$ result and its assigned bit for a Boolean result.
+Use the resulting tables and $\rho(f)$ as key. A term of type $Z$
+returns the key itself. A partially applied head waits for the
+remaining argument tables before forming its key.
 \end{itemize}
-This evaluation commutes with bijective renaming and with passage to
-a larger face, including increases in rank. Induct on the term.
+\begin{proposition}[Preservation] Embedding the assigned names and extending the
+diagram lifts the result by \lean{Ranked}{Ranked.read\_map}. Raising
+the rank witness by one and extending the diagram does the same by
+\lean{Ranked}{Ranked.read\_raise}. \end{proposition}
+\begin{proof}
+Both proofs induct on the witness.
 For a lambda, attaching bits commutes with restriction by Section~5.
 Apply induction to the body. For a nonnullary call apply induction
 one rank lower on both sides. The resulting input tuple is exactly
 the lifted key of Section~5. Thus a test keeps its bit. Nullary heads
-use the same name at all ranks. This also proves independence from
-parameters not used by the term.
+use the same name at all ranks. In particular the reading is
+independent of unused extra names after lifting the result.
+\end{proof}
 
-\result{Uniform representation.} In a world of simple types every
-assignment of one table of type $A$ to each diagram of rank $n$ is
-represented by a single long form of rank at most $n$. In particular,
-we can ask for the same table on every diagram.
+\begin{example} With a single Boolean variable $p$, ask for a table
+that sends the new Boolean argument $x$ to the exclusive or of
+$p$ and $x$. At rank zero, $p$ is an old key and $x$ is fresh. Use
+\[
+  \lambda x.\,\ite p {(\ite x \RightT \LeftT)} {(\ite x \LeftT \RightT)} .
+\]
+The two columns of the table exchange values when $p$ changes.
+The Lean tests prove the equation for every diagram and check all
+four inputs.
+\end{example}
 
-\lead{First represent keys.} At each rank, represent every key by a
-call that gives that key on \emph{all} diagrams. A Boolean call then
-reads the bit of that key, which may vary. At rank zero use the name.
+\subsection{One term for every diagram}
+
+\begin{theorem}[Uniform representation] Suppose all names in $S$
+and the result type $A$ are simple. Suppose also that $\rho$ covers
+every name of $S$. Fix $n$. Choose any assignment $f$ of one table
+of type $A$ to each diagram. Then
+\[
+  \exists\,t:A\text{ long of rank at most }n,\qquad
+  \forall d:\Ky^{\BoolT}_n(S)\to\lr,\quad \evald{t}{d}=f(d).
+\]
+This is \lean{Representation}{represent}. In particular one term
+can return the same table on every diagram. No chosen diagram is
+an input to the construction of that term.
+\end{theorem}
+\begin{proof}
+First represent keys. At each rank, represent every key by a
+call that gives that key on \emph{all} diagrams. A Boolean call gives
+the key first. The diagram supplies its bit, which may vary.
+At rank zero use the name.
 At rank $n+1$ use the head and, for each argument table, the rank $n$
 representation of the constant assignment of that table. These
 arguments read correctly on every truncation. This uses the independence
-of the set of keys from the chosen diagram.
+of the set of keys from the chosen diagram. Coverage supplies a
+variable for the head. See \lean{Representation}{complete\_head}
+and \lean{Representation}{uniform}.
 
 \lead{Then represent tables.} Work at the same rank and induct on
 the type. At $Z$ or $\BoolT$, test the finitely many Boolean keys
@@ -398,6 +463,14 @@ with the calls just obtained. At each leaf the answers specify the
 whole diagram. Return the required atomic key by its representing call,
 or the required Boolean tag. All tests and leaves have the required
 rank. A conditional adds no application above its branches.
+
+In detail, choose a term giving the desired result on a single
+diagram $d$. To change an existing term just at $d$, test the list
+of keys. Return the new term on exact agreement and the existing
+one at the first difference. This is \lean{Representation}{patch}.
+Iterate over all diagrams starting with a term for the all-false
+diagram. Repetitions in the list are harmless. This gives
+\lean{Representation}{represent\_base}.
 
 For $A\to B$, let $f(d)$ be the prescribed table at $d$ and add
 $x:A$. At each diagram $e$ in the larger world prescribe the table
@@ -407,72 +480,176 @@ $x:A$. At each diagram $e$ in the larger world prescribe the table
 of type $B$. By induction on $B$ one term represents this assignment
 for all $e$. Abstract $x$. Reading that lambda at $d$ and a fresh
 string $v$ attaches $v$ to $d$, so the body returns $f(d)(v)$.
+The extended assignment covers the old names and the new name.
+See \lean{Representation}{represent\_of\_keys}.
+\end{proof}
 
 The proof compares only Boolean replies. This representation theorem
 concerns the auxiliary tables. It does not assert definability of
 arbitrary functions on a finite carrier.
 
-\newpage
 \section{Recovering an equation from the diagrams}
 
-Use $s=_p t$ from paper 4, meaning
-$(\ite p s t)\beq t$. Say a guard $p$ \emph{realizes} a diagram $d$ of
-rank $n$ if every Boolean call of rank at most $n$ equals its indicated
-tag along $p$. A realization of a face in a larger context uses the
-weakened calls of the face. Refining $p$ preserves these equations.
+Recall $s=_p t$ from paper 4, meaning $(\ite p s t)\beq t$.
+Equivalently, $\ite p s u$ and $\ite p t u$ are $\beta\eta$ equal
+for every $u$. Say $q$ refines $p$ if $p=_q\LeftT$. An equation
+along $p$ then holds along $q$. Splitting $p$ on $b$ gives
+\[
+ p_+=\ite b p \RightT,\qquad p_-=\ite b \RightT p .
+\]
+Both refine $p$. They force $b$ to be $\LeftT$ and $\RightT$,
+respectively. An equation along both holds along $p$. If the tags
+are equal along a guard, every equation holds there. These facts
+use only $\beta\eta$.
 
-\result{Two claims at rank $n$.}
+Assume the variables name the world $S$ bijectively and all its
+types are simple, as in \lean{DiagramCover}{Naming}. The conditions
+persist when adding a binder. Let $p$ \emph{realize} a diagram $d$
+of rank $n$ if every Boolean call of rank at most $n$ equals its
+indicated tag along $p$. This is \lean{DiagramCover}{Realizes}.
+The definition quantifies over rank witnesses. A refinement
+preserves realization, as does truncation to a lower rank by
+\lean{DiagramCover}{Realizes.down} and Section~7.
+
+\begin{theorem}[Guarded equations]\label{thm:guards}
+For every $n$ the following two assertions hold in all such worlds.
 \begin{enumerate}
-\item Suppose $p$ in $S$ realizes a rank $n$ diagram on $H\subseteq S$.
-There is a finite tree refining $p$ by Boolean tests in $S$ whose
-leaf guards realize extensions of that diagram to $S$.
-\item If $p$ realizes $d$ on $S$, two long forms over $S$ of rank
+\item To prove $s=_p t$, it suffices to prove $s=_q t$ for every
+refinement $q$ of $p$ realizing some diagram of rank $n$.
+\item If $p$ realizes $d$ of rank $n$, then two long forms of rank
 at most $n$ with equal tables at $d$ are equal along $p$.
 \end{enumerate}
-Induct jointly for all worlds, proving 1 before 2 at each rank.
-At rank zero
-split on the extra Boolean variables. For $n>0$, first use claim 1
-one rank lower to get a diagram $e$ of rank $n-1$ throughout $S$
-at each leaf. This works because old calls keep their bits under
-lifting. Work separately at each such leaf.
+\end{theorem}
 
-\lead{Extending the bits.} At rank $n$ over $e$, keep the bits from
-$e$ and the specified diagram on $H$. Section~6 gives consistency of
-these prescriptions. For each still free Boolean key split on its head
-applied to representatives of its arguments at $e$. Keep the indicated
-bit on each side. This finite splitting assigns a diagram to each
-leaf. We require only guard equations, regardless of feasibility.
+\begin{proof}
+Induct on $n$, proving the first assertion before the second at
+each rank. This order matters under a lambda.
 
-Consider any Boolean call. For a new bit the tested representative
-has exactly its key. For an inherited bit use a call representing
-the old key in the preceding rank or in $H$ by Section~7. Its
-answer is forced and its key lifts to the required one. Either way
-the heads agree. For nonnullary calls the input tables at $e$ agree,
-so claim 2 at rank $n-1$ equates corresponding arguments along the
-leaf guard. Congruence then equates the calls.
+\emph{Comparing calls.} Suppose two fully applied calls have the same
+structural key at $d$. The head names agree and hence the variables
+agree. At rank zero there are no arguments. At rank $n+1$ assume
+that the guard realizes the rank $n$ truncation of $d$. Each pair of
+corresponding arguments has equal tables on that truncation. By
+the second assertion at rank $n$ the arguments are equal along the
+guard. Repeated application of congruence gives equality of the
+calls there. See \lean{HeadEquality}{same\_call}. This comparison
+does not require the guard to realize the higher diagram.
 
-\lead{Equality.} For claim 2 at a base result, the guard reduces all
-tests to their chosen branches. At a Boolean result the tags agree.
-At $Z$ the keys agree, giving identical heads and equal input tables
-one rank lower. Apply claim 2 there to the arguments, with nothing
-needed for a nullary key. For arrows rename both binder blocks to
-$X$, weaken the guard into $S+X$ and use claim 1 with old world $S$.
-The bodies have equal outputs at each extension by equality of tables.
-Use the base case, join the finite splits and abstract $X$.
+\emph{Splitting.} For every Boolean key choose the uniform call of
+Section~7. Split on those calls in sequence. On each branch the
+chosen answers give a diagram $d$, with a representative for every
+key and the equation recording its answer. This is the finite
+elimination rule \lean{DiagramCover}{sample}. The proof splits a
+list, then gathers one answer per key. Repetitions do no harm.
+At rank zero the comparison of calls shows that every call has
+its indicated answer. This proves the first assertion there.
 
-Start with the unique diagram on $\{z\}$, realized by $\LeftT$ since
-there is no Boolean head. Thus if every diagram at the rank of a
-path gives $\RightT$, then $p\beq\RightT$ by the two claims.
+At rank $n+1$, first apply the first assertion at rank $n$ to
+obtain a guard realizing $a$ of rank $n$. Now split on \emph{all}
+the representative calls at rank $n+1$. At a leaf with diagram $d$,
+write $d^-$ for its truncation. If $d^-=a$, compare each call at
+$d$ with the representative of its key. This proves realization.
+If $d^-\ne a$, choose a key $k$ on which they differ. The lower
+representative of $k$ gives $a(k)$ along the leaf guard. Extend
+$a$ arbitrarily to a rank $n+1$ diagram $D$ by filling new bits
+with false. At $D$ the same call with its rank witness raised
+has the lifted key of $k$. So does the higher representative of
+that key, since it works on every diagram. Compare the two at $D$.
+Their answers along the leaf guard are $a(k)$ and $d^-(k)$.
+Thus both tags are equal there, which proves the required equation.
+The auxiliary $D$ ensures that we use lower-rank equality only on
+a diagram already realized. See \lean{DiagramCover}{cover\_succ}.
 
-\newpage
+\emph{Equality.} At the current rank, induct on the simple result
+type. For a base type, follow the tests to their selected leaves
+using realization. At $\BoolT$ both give the same tag. At $Z$ the
+remaining calls have the same key. Compare them as above using
+truncation in the successor case. See \lean{GuardReflection}{leaf}.
+
+For $A\to B$, weaken the guard into $S+x$, where $x:A$. Use the
+first assertion at the current rank. Let $q$ be a refinement of
+the weakened guard realizing $E$ on $S+x$. If $E|_S\ne d$, use a
+uniform old call at a differing key. Its weakened equation gives
+one tag and realization of $E$ gives the other, by the renaming
+and extension laws. Again every equation holds along $q$. Otherwise
+$E$ is $d$ with its own fresh string attached. Equal function
+tables evaluated on that string give equal body tables at $E$.
+Apply induction on $B$, join the splits and abstract $x$. See
+\lean{GuardReflection}{Realizes.agree},
+\lean{GuardReflection}{reflect\_type} and
+\lean{GuardReflection}{cover\_sound}.
+\end{proof}
+
+\begin{corollary}[Reflection of agreement]
+If two long forms of rank at most $n$ give equal tables on every
+diagram of that rank, they are $\beta\eta$ equal. Every ranked
+Boolean long form $p$ satisfies
+\[
+          p\beq\RightT
+          \quad\text{or}\quad
+          \exists d,\ \evald{p}{d}=\LeftT .
+\]
+\end{corollary}
+\begin{proof}
+Apply both assertions with initial guard $\LeftT$.
+The collection of diagrams and each set of tables have finite
+listings and decidable equality. Thus one can either establish
+pointwise equality or find a diagram witnessing a difference.
+Compare $p$ with $\RightT$. See
+\lean{GuardReflection}{reflect\_all},
+\lean{Accepting}{equation\_or\_difference} and
+\lean{Accepting}{refute\_or\_accept}.
+\end{proof}
+
+\begin{example}
+Take $b:\BoolT$, $F:(\BoolT\to\BoolT)\to\BoolT$ and
+\[
+ u=\lambda x.\,\ite b x \RightT,\qquad v=\lambda x.x .
+\]
+Ask for $b=\LeftT$, $F(u)=\LeftT$ and $F(v)=\RightT$.
+On every rank-one diagram with the first reply, the truncated
+diagram keeps it. It also survives every choice of fresh bits
+for $x$. Thus $u,v$ have equal tables and the two calls to $F$
+have the same key. No diagram accepts. The Lean example expands
+$x$ to $\ite x \LeftT \RightT$, proves a $\beta\eta$ refutation
+by reflection and rules out a compatible trace.
+\end{example}
+
+\paragraph{An alternative split.}
+The earlier proposal started at the unique diagram on $\{z\}$
+and asked for a tree of extensions of any already realized face
+$H\subseteq S$, using its weakened calls. One could try to fix the
+inherited bits from $H$ and from the lower diagram together by
+Section~6, splitting only on the remaining keys. Representatives
+from either source would be raised or weakened before comparing
+calls. The checked proof uses the elimination rule above. It
+does not construct this more restrictive tree.
+
+\paragraph{The remaining implication.}
+A compatible accepting trace implies the existence of an accepting
+diagram by \lean{Accepting}{diagram\_of\_trace}. Indeed a trace rules
+out a $\beta\eta$ refutation by soundness in finite models. For the
+converse needed here take a path in a simple context with a term of
+$Z$. Use one distinct name per variable. The sufficient statement
+\lean{Accepting}{DiagramAcceptance} asks for a compatible accepting
+trace whenever one diagram accepts that path. It asks only for
+the path's replies. It does not require a single model to realize
+every bit of the diagram. By \lean{Accepting}{fixed\_of\_diagrams}
+and \lean{Accepting}{maximum\_of\_diagrams} this suffices for the
+unrestricted problem. We have not proved necessity of this
+particular sufficient statement.
+
 \section{Prescribing all colours at one new name}
 
-\result{Finite extension lemma, checked.} Fix a finite set of types,
-a finite set of colours, and $k\ge 1$. We need a finite set of typed
+\begin{lemma}[Finite extension]\label{lem:colour} Fix a finite set of types,
+a finite set of colours, and $k\ge 1$. There exists a finite set of typed
 names where, given at most $k$ distinct old names, a fresh name of
 a requested type can prescribe the colour of every subset consisting
 of itself and any of the old names. Here we exclude the distinguished
-$z$. The proof uses selected coordinates as in the graph construction
+$z$.
+\end{lemma}
+
+The proof uses selected coordinates as in the graph construction
 of Blass and Rossman \cite{br}. We spell out the finite encoding because
 the new name must distinguish old names that differ only in their
 own choice of coordinates.
@@ -516,10 +693,9 @@ on each old name gives pairwise distinct vectors in $V$. See
 \lean{Coordinates}{separate}. These selectors are chosen independently
 of the new datum, so its colour function is still free.
 
-\newpage
 \section{Using the finite extension lemma for diagrams}
 
-\lead{A unique source of the colour.} Labels are Boolean arrays with
+\begin{proof}[Proof of Lemma~\ref{lem:colour}] Labels are Boolean arrays with
 $k$ rows and columns $0,\ldots,k$. Say $v$ dominates $w$ if $w$'s
 label occurs among $v$'s targets and $v$'s label does not occur among
 $w$'s targets. This is asymmetric. At most one member of a subset
@@ -538,42 +714,138 @@ mark precisely the old indices whose vector belongs to it and return
 the colour prescribed for that mask. This proves
 \lean{Colours}{extend} and \lean{Colours}{fresh}, even when the list
 of old names is empty.
+\end{proof}
 
-\result{Proposed application to diagrams.} Fix the top rank $n$.
-We want a finite diagram $D$ in which every rank $n$ extension by one
-fresh name of a subworld with at most $k$ ordinary names occurs over
-that subworld. The application below is still to be checked in Lean.
+\subsection{A universal finite diagram}
 
-For each nonempty set $H$ of at most $k+1$ ordinary names use its
-colour to specify all rank $n$ bits whose least set of names,
-keeping $z$, is $H\cup\{z\}$. Order the dominating name first if
-present, then the others by a fixed total order. For each ordered
-type list of length at most $k+1$ take the corresponding world with
-$z$ added. A colour gives a bit for every Boolean key of rank $n$
-needing that whole world. There are finitely many indices. At larger
-sets take all bits zero. With only $z$ there are no bits to choose.
+Use a finite alphabet $T$ with a type attached to each letter.
+It can contain several letters of the same type. For the application,
+take $F(S)=\Ky_n^{\BoolT}(S)$. More generally let $F$ be any family of
+finite sets on worlds, with injections preserving identities,
+composition and the intersection property of Section~5.
 
-Read each key at its least set of names by the corresponding
-instruction, using the chosen order to rename the key. Its preimage
-is unique by injectivity. Least sets persist by Section~6 and the
-order depends only on the set, so decoding commutes with restriction.
-For a desired extension prescribe the bits on the sets containing
-the new name. Old sets retain their colours.
-The new name comes first on every new set and the order of the other
-names is known. Thus all required colours can be prescribed before
-choosing the name. The finite extension lemma supplies it. Each required
-bit now reads the prescribed value. For a lower rank extension first
-join it with the higher diagram on the old names by Section~6.
+\begin{theorem}[Finite extension of diagrams]\label{thm:extension}
+For any $k\ge 0$ there exist a finite world $U$ of names typed from
+$T$ and a single assignment $D:F(U)\to\lr$ with the following property.
+Take any injection $f:S\to U$ with $|S|\le k$, and any new name $x$
+of a type supplied by $T$. Every assignment $r$ on $F(S+x)$
+restricting to $D\circ F(f)$ is realized by an injection
+$g:S+x\to U$ extending $f$. That is, $D\circ F(g)=r$.
+\end{theorem}
 
-\newpage
+\begin{proof}
+The construction uses the selectors and domination relation above.
+A name stores a whole diagram in a fixed system of coordinates.
+This avoids choosing a compatible order for all subsets.
+
+\emph{The finite data.} Put $V=\{0,1\}^{J}$ as in Section~9 and
+form a world $W$ with name set $T\times(\{*\}+V)$, typed by its
+first coordinate. Take the set of colours to be
+\[
+                        C=F(W)\to\lr .
+\]
+Use all the names of Section~9 with this alphabet and colour set
+as $U$. Write $a(v)$ for the letter of $v$ and $b_v$ for its
+selectors. Let $c_v$ be its colour function at the empty set of
+vectors. The code assigned by $v$ to a name $w$ is
+\[
+ L_v(w)=
+ \begin{cases}
+  (a(v),*) & w=v,\\
+  (a(w),\operatorname{view}_{b_v}(w)) & w\ne v.
+ \end{cases}
+\]
+The size of $V$ depends only on $k$. Thus $W$ and $C$ are defined
+before the data and the selectors. There is no recursive definition
+of the set of colours.
+
+\emph{Reading a bit.} For $y\in F(U)$ take a least support $H$
+by Section~6, with no compulsory name. Identify $H$ with its image
+in $U$. Write $y_H$ for the unique preimage of $y$. Look for a
+$v\in H$ dominating every other member of $H$ and such that $L_v$
+is injective on $H$. At most one such $v$ exists. Set
+\[
+                D(y)=c_v\big(F(L_v|_H)(y_H)\big)
+\]
+if there is one, and set $D(y)=\RightT$ otherwise. The finite
+tests and the assembly of all the bits are
+\lean{Decoder}{Decoder.one} and \lean{Decoder}{Decoder.assemble}.
+
+Suppose $y$ comes from a larger set $B$ with such a $v$, and
+every support of $y$ contains $v$. Then $v\in H\subseteq B$, so
+the test succeeds on $H$ with the same $v$. Reading the bit using
+$B$ gives the same answer. Indeed the two code maps agree on their
+intersection, and the preimages of the key descend to that
+intersection by Section~5. This argument also works for arbitrary
+injections without choosing representatives for the images.
+
+\emph{Prescribing the extension.} Fix $f$ and $r$ as in the
+theorem. Choose selectors $b$ distinguishing all the names in
+$f(S)$ by Section~9. They can be chosen before choosing the new
+datum. Map the old names $s$ to
+$(a(f(s)),\operatorname{view}_b(f(s)))$ and the new name to
+$(a,*)$ for a letter $a$ of its type. This gives an injection
+$j:S+x\to W$. Since $F(j)$ is injective, extend $r$ along $F(j)$
+to a colour $c$ by filling unused bits with $\RightT$.
+
+Now take a name $v$ with selectors $b$, letter $a$, labels and
+targets dominating $f(S)$, and constant colour function $c$.
+It is fresh by asymmetry. See \lean{Network}{Network.choose}.
+Extend $f$ to $g$ by sending $x$ to $v$. Then $L_v\circ g=j$.
+Old keys give the required answers by the hypothesis on $r$.
+For a new key $q$ on $S+x$, every support of $F(g)(q)$ contains
+$v$. Otherwise intersection with the image of $g$ would give
+a preimage of $q$ on $S$, contradicting newness. This is
+\lean{Decoder}{needs\_new}. The reading rule on $g(S+x)$ now gives
+\[
+ D(F(g)(q))=c\big(F(L_v\circ g)(q)\big)=c(F(j)(q))=r(q).
+\]
+See \lean{Network}{Network.extend} and
+\lean{Network}{Network.universal}.
+\end{proof}
+
+\begin{corollary}[Lower ranks and blocks]
+A universal diagram of rank $n$ restricts to a universal diagram
+at each $r\le n$. One can realize an extension by a whole block of
+binders provided the types are available and the final number of
+names is at most $k+1$. Every initial diagram on at most $k+1$
+variables of available types embeds into the same universal diagram.
+\end{corollary}
+\begin{proof}
+Join the requested lower diagram on the larger world with the existing
+higher diagram on the smaller world by mixed intersection. Apply the
+extension theorem at the higher rank and restrict the answer.
+Iterate one name at a time for a block, taking the prescribed
+restriction at each stage. To start a context, use the empty world,
+which has no Boolean keys at any rank. See
+\lean{Extensions}{Universal.down}, \lean{Extensions}{Universal.block}
+and \lean{Extensions}{Universal.start}. The Lean examples include
+$k=0$ and two variables at rank one.
+\end{proof}
+
+\paragraph{Relation to the earlier proposal.}
+One can instead try to label every nonempty support of at most
+$k+1$ ordinary names with all the instructions on an ordered copy
+of that support, keeping $z$ compulsory. Put its dominating name
+first if present and order the others by a fixed order. Least sets
+persist under extension, so the order on old sets would stay fixed.
+On new sets the new name comes first. This would allow prescribing
+the colours before choosing the new name, with unused bits set
+to zero and no bits on $\{z\}$ alone. The checked construction
+uses the single world $W$ and the injective codes above. It needs
+neither an ordering nor a compulsory point.
+
 \section{Turning an accepting diagram into a trace}
 
-Let $p$ have rank $n$ and let a diagram on its names give $\LeftT$.
+\emph{Proposed proof.} Let $p$ have rank $n$ and let a diagram on its names give $\LeftT$.
 Let $s\ge 1$ bound the number of ordinary names in the context plus the
 total number of lambdas in the syntax tree. Let $m$ bound the arities
 of all the types. Take the diagram $D$ of Section~10 with
-$k=2s+m+1$. Embed the initial diagram into $D$ one name at a time,
-starting at $z$. Only the names need to be distinct here.
+$k=2s+m+1$ and with the types of the context, their arrow
+subexpressions and $Z$ available. Use $F=\Ky_n^{\BoolT}$ and obtain
+the lower ranks by restriction. Embed the initial diagram into $D$ one name at a time,
+starting at $z$. The bound counts the distinguished point separately.
+Only the names need to be distinct here.
 
 Use each distinct name of $D$ once in the pool. Interpret $Z$ by
 distinct ground codes for all rank $n$ atomic keys, including $z$.
@@ -597,7 +869,8 @@ at one position, now at rank $n-1$. Section~6 supplies an extension
 by the canonical binders where they differ. Join it with the rank
 $n$ diagram on $S\cup T$. Realize the resulting tuple by successive
 fresh names using Section~10, since $| (S\cup T)\setminus
-\{z\}|+m\le 2s+m$. Map the canonical binders to those names in order.
+\{z\}|+m\le 2s+m$. Including $z$ gives at most $k$ names.
+Map the canonical binders to those names in order.
 Both lists test that tuple. Each reads the common
 extension restricted to its own rank and names. By the lift formula
 and injectivity of output inclusion their answers differ, as required.
@@ -614,9 +887,23 @@ so $s$ suffices even though different tests may use different names.
 This would give an accepting trace. By Sections~2 and 8, finite
 infeasibility would therefore imply a $\beta\eta$ refutation.
 \textbf{This final implication has not been checked in Lean.} The
-outstanding formal steps are the syntax arguments, the application
-of the colouring lemma to diagrams and the production of compatible
-rows and their traces.
+outstanding formal step is to produce the compatible rows and their
+traces from the diagram of Section~10.
+
+\section{Lean verification}
+
+The Lean 4.33.1 development checks the two trace theorems, the
+finite constructions and reflection in Sections~4--8, and
+the colouring and extension theorems in Sections~9--10. In particular,
+\lean{Representation}{represent} takes a fixed rank and a covering
+assignment of variables as inputs. It produces one term for all
+diagrams of that rank. None of these results assumes an interpretation
+of diagrams as finite models. The links in the text refer to the
+checked proof revision. The verification log reports
+the check of exact axiom sets and both kernel replays.
+The finite extension proof in Section~10 is checked for every family
+satisfying the stated hypotheses. In Section~11 the construction of
+rows and the trace induction remain provisional.
 
 {\small\begin{thebibliography}{9}
 \simpsonref

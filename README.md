@@ -9,9 +9,8 @@ under type substitution lies inside βη.
 
 **Status.** Lean proves `AtomCase` in all contexts. We have a
 [candidate proof of `FixedReflection`](paper/finite-traces.pdf),
-the last step for the unrestricted claim. Lean now checks the finite
-diagrams in sections 4–6. The syntax proof and the construction of
-traces from diagrams remain provisional.
+the last step for the unrestricted claim. Lean checks sections 1–10.
+Section 11 still needs a compatible trace from an accepting diagram.
 [Gabriel Scherer's Corollary 6](https://arxiv.org/pdf/1610.01213v3)
 would imply it. Our [audit](paper/separation-audit.pdf) challenges two
 steps of the published argument. Neither example refutes the conclusion.
@@ -36,12 +35,21 @@ The proof [builds a single model](formal/P15/Realization.lean) even
 when calls repeat and nest. The [exact remaining implication](formal/P15/TraceCriterion.lean)
 asks whether βη can refute the path whenever no trace exists.
 
-The new [diagram construction](formal/P15/KeyTower.lean) assigns
-one bit to each possible Boolean call at a given depth. Lean proves
-that [several diagrams fit together](formal/P15/Amalgamation.lean)
-exactly when they agree on their overlaps, even at different depths.
-Lean also checks [how to add a fresh name](formal/P15/Colours.lean)
-with prescribed colours. We still need to connect these two constructions.
+A [diagram](formal/P15/KeyTower.lean) assigns one bit per possible
+Boolean call at a given depth. Lean checks three further steps.
+
+- A single term can [represent any assignment of tables](formal/P15/Representation.lean)
+  on these diagrams when the variables cover the names and the types are simple.
+- In a simple context, agreement of ranked long forms on all diagrams
+  [implies βη equality](formal/P15/GuardReflection.lean). Each path has
+  a βη refutation or an accepting diagram.
+- [One finite diagram](formal/P15/Network.lean) realizes every allowed
+  extension by a fresh name, up to a chosen size bound. This works
+  [at lower ranks and under binders](formal/P15/Extensions.lean).
+
+The [remaining implication](formal/P15/Accepting.lean) asks for an
+accepting trace in the second case. We prove that a trace gives an
+accepting diagram. The reverse direction remains open.
 
 [`FixedReflection`](formal/P15/Fixed.lean)
 asks for finite completeness when each atom in the context or result
@@ -76,6 +84,10 @@ See the [verification log](results/verification.txt).
 The [paper build](scripts/build-paper.py) uses only the five LaTeX sources
 and [local style](paper/tlca15.sty). It compares every PDF byte for byte.
 Omit `--check` to update the PDFs. Use `--cached` offline after the first build.
+Each article is standalone. To compile just the main paper, put
+`maximum.tex` and `tlca15.sty` together and run `tectonic --untrusted -Z deterministic-mode maximum.tex`
+in that directory. The references are in the article. Use the script
+above to reproduce the published timestamps and file hashes.
 
 [Proof guide and research status](STATE.md) · [Problem](research/problem.md) ·
 [Sources and search limits](sources/README.md) · [Reviews](reviews/2026-12-13.md)
