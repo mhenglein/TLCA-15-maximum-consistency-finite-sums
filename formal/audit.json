@@ -877,6 +877,312 @@
  "P15.Support.signs": [],
  "P15.Support.update": [],
  "P15.SupportedSeparator": [],
+ "P15.SyntaxRel.Admits": [],
+ "P15.SyntaxRel.ArrowReflection": [],
+ "P15.SyntaxRel.Block": [],
+ "P15.SyntaxRel.Block.domain": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Block.fits": [],
+ "P15.SyntaxRel.Classified": [],
+ "P15.SyntaxRel.Close": [],
+ "P15.SyntaxRel.Close.absurd": [],
+ "P15.SyntaxRel.Close.bind": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Close.change": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Close.of": [],
+ "P15.SyntaxRel.Close.sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Close.test": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Embed": [],
+ "P15.SyntaxRel.Embed.admits": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Embed.head": [],
+ "P15.SyntaxRel.Embed.id": [],
+ "P15.SyntaxRel.Embed.tail": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Family": [],
+ "P15.SyntaxRel.Fits": [],
+ "P15.SyntaxRel.Fits.arr": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Fits.before": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Fits.prod": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Lift": [],
+ "P15.SyntaxRel.Lift.recover": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.LocalRet": [],
+ "P15.SyntaxRel.LocalRet.arr": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.LocalRet.id": [],
+ "P15.SyntaxRel.LocalRet.prod": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.LocalRet.thenRet": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.OneName": [],
+ "P15.SyntaxRel.Pairing": [],
+ "P15.SyntaxRel.PointReflection": [],
+ "P15.SyntaxRel.Related": [],
+ "P15.SyntaxRel.Simple": [],
+ "P15.SyntaxRel.Simple.domain": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.Tags": [],
+ "P15.SyntaxRel.Tests": [],
+ "P15.SyntaxRel.Together": [],
+ "P15.SyntaxRel.Together.extend": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.TwoInstances": [],
+ "P15.SyntaxRel.Z": [],
+ "P15.SyntaxRel.absent_branch": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.addPoint": [],
+ "P15.SyntaxRel.atomCase_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.block_reflect": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.bundle": [],
+ "P15.SyntaxRel.byBranches": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.casesMap": [],
+ "P15.SyntaxRel.classify": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.collect": [
+  "propext"
+ ],
+ "P15.SyntaxRel.distribute": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.drop": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.empty_admits": [],
+ "P15.SyntaxRel.eta_twice": [
+  "propext"
+ ],
+ "P15.SyntaxRel.extra": [],
+ "P15.SyntaxRel.fixed_iff_arrow": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.fixed_iff_point": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.fixed_of_point": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.fundamental": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.includeIn": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.liftArr": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.liftProd": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.liftSum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.liftType": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.localize": [],
+ "P15.SyntaxRel.mapArr": [],
+ "P15.SyntaxRel.mapProd": [],
+ "P15.SyntaxRel.mapSum": [],
+ "P15.SyntaxRel.maximum_iff_arrow": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.maximum_iff_one": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.noDomain": [],
+ "P15.SyntaxRel.onlyLeft": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.onlyRight": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.point_apply": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.point_context": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.point_family": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.point_of_arrow": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.point_of_fixed": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.present_branch": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.promote": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.reflect": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.reflect_at": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.related_app": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.related_left": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.related_pair": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.related_right": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.replaceAtom": [],
+ "P15.SyntaxRel.run": [],
+ "P15.SyntaxRel.run_arr": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.run_left": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.run_prod": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.run_right": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.run_split": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.run_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.run_sum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.run_under": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.run_var": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.run_via": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.run_via_same": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.simple_names": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.specialize": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.sum_up": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.unbundle": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.SyntaxRel.unit_fits": [],
+ "P15.SyntaxRel.values": [],
+ "P15.SyntaxRel.withTag": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Tested": [
   "propext"
  ],

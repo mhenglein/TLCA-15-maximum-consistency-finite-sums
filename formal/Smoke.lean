@@ -209,3 +209,49 @@ def winner (n : Nat) : Bool :=
 #check Many.witness
 #check Many.distinct
 #check Many.unbounded
+
+-- One instance alone cannot reflect. In each example a new hypothesis
+-- produces 0 but the two tags are different in the original context.
+open P15.SyntaxRel P15.Tm
+
+example : BetaEta ((yes (Γ := Γ₀)).inst (replaceAtom 0 .zero))
+    ((no (Γ := Γ₀)).inst (replaceAtom 0 .zero)) ∧ ¬ BetaEta (yes (Γ := Γ₀)) no := by
+  refine ⟨(absent_branch 0).mp ?_,differentAtSource⟩
+  exact .zeroη rfl (app (var (.vs .vz)) (var .vz)) _ _
+
+example : BetaEta ((yes (Γ := Γ₁)).inst (replaceAtom 0 (addPoint 0)))
+    ((no (Γ := Γ₁)).inst (replaceAtom 0 (addPoint 0))) ∧ ¬ BetaEta (yes (Γ := Γ₁)) no := by
+  refine ⟨(present_branch 0).mp ?_,?_⟩
+  · exact .zeroη rfl (app (var (.vs .vz)) (var .vz)) _ _
+  · intro h
+    have e := eta_finite h allZero (fun _ => trivial)
+      (Env.push (A := .arr .zero .zero) .nil id)
+    cases e
+
+-- The one-atom arrow problem retains an unbounded size parameter.
+-- Even with just one variable and no tags in the result, size two fails.
+example : Simple (.arr (.arr Z Z) Z) := .arr (.arr .point .point) .point
+example : AtBits (lam thrice) (lam once) := by
+  intro g
+  funext f
+  exact cube f (g .vz)
+
+example : ¬ FiniteEq (lam thrice) (lam once) := by
+  intro p
+  have k := p triple triple_ground (Env.push (A := three) .nil (.inl ()))
+  exact threeDetect (congrFun k cycle)
+
+#guard (replaceAtom 0 (addPoint 0) 0 == Ty.sum .one X)
+#guard (replaceAtom 0 .zero 0 == Ty.zero)
+#guard (addPoint 0 == Ty.sum .one X)
+#guard (replaceAtom 0 .zero 1 == Y)
+#guard (bundle [0,1] == Ty.sum X (.sum Y .one))
+
+#check P15.SyntaxRel.fundamental
+#check P15.SyntaxRel.reflect
+#check present_branch
+#check absent_branch
+#check atomCase_iff
+#check fixed_iff_point
+#check fixed_iff_arrow
+#check maximum_iff_arrow
