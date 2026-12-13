@@ -786,3 +786,21 @@ example : Reflection := reflection_iff_finite.mpr (maximum_iff_finite.mp fullMax
 #print axioms P15.Diagrams.fixedReflection
 #print axioms P15.Diagrams.fullMaximum
 end SolutionExample
+
+-- Both branches are constructive in Prop. A separator uses beta
+-- only for the two final conversions. No assumption on the context.
+example {Γ A} {s t : Tm Γ A} (h : ¬ BetaEta s t) :
+    ∃ M, GroundMap M ∧ ∃ c : Hole (ctx M Γ) (A.inst M) [] two,
+      Beta (c.plug (s.inst M)) yes ∧ Beta (c.plug (t.inst M)) no := by
+  obtain ⟨M,m,⟨w⟩⟩ := Witness.positive h
+  exact ⟨M,m,w.hole,w.l,w.r⟩
+
+example {R : Rel} (h : Theory R) (a : Ambiguous R) {Γ A} {s t : Tm Γ A}
+    (p : R s t) (u : ¬ BetaEta s t) : Total R := Witness.collapse h a p u
+
+#check Witness.alternative
+#check Witness.positive
+#check Witness.collapse
+#print axioms P15.Witness.alternative
+#print axioms P15.Witness.positive
+#print axioms P15.Witness.collapse

@@ -4003,6 +4003,60 @@
  "P15.Var.twice": [
   "propext"
  ],
+ "P15.Witness.Ready": [],
+ "P15.Witness.abstract_all": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.alternative": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.block": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.boolean": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.collapse": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.flip_back": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.point": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.positive": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.reindex": [
+  "propext"
+ ],
+ "P15.Witness.rules": [
+  "propext"
+ ],
+ "P15.Witness.signed": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.simple": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.split_atoms": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.under": [
+  "propext"
+ ],
  "P15.agree_transport": [],
  "P15.ambiguous": [
   "propext"

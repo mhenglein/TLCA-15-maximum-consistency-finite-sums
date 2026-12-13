@@ -11,3 +11,4 @@ import P15.Representation
 import P15.Accepting
 import P15.Extensions
 import P15.Solution
+import P15.Witness
