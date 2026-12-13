@@ -1,5 +1,5 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Clean build passed for 91 modules
+Clean build passed for 93 modules
 P15.Probes.reachable_iff {As : List Ty} (Γ : Cx) (r : Row As) :
   Reachable Γ r ↔ ∀ (a : Tm (r.need Ty.one :: Γ) Ty.zero), False
 P15.Probes.table_iff_rows (Γ : Cx) (As : List Ty) (s t : Table As) :
@@ -205,14 +205,31 @@ P15.Diagrams.probe_ext (K : Ty → Diagrams.Family) (S : World) (A : Ty) (d : Bi
     ∀ (e : Bits (K two) (finish S A)),
       e ∘ (K two).up (Diagrams.embed S A) = d → Diagrams.probe K S A x e = Diagrams.probe K S A y e) :
   x = y
-Exact dependency sets passed for 1374 declarations
-  515  none
+P15.Diagrams.rank_exists {Γ : Cx} {A : Ty} {s : Tm Γ A} {b : Bool} (a : LongForms.Form b s) :
+  ∃ m, ∀ (n : Nat), m ≤ n → Nonempty (Ranked n b s)
+P15.Diagrams.Ranked.form {Γ : Cx} {A : Ty} {s : Tm Γ A} {b : Bool} {n : Nat} (a : Ranked n b s) : LongForms.Form b s
+P15.Diagrams.Ranked.read_map {Γ : Cx} {A : Ty} {s : Tm Γ A} {b : Bool} {n : Nat} {S T : World} (a : Ranked n b s)
+  (f : Map S T) (e : Diagrams.Env Γ S) (d : Diagram n T) :
+  Along n f A b (a.read e (d ∘ (keys n two).up f)) (a.read (e.map f) d)
+P15.Diagrams.Ranked.read_raise {Γ : Cx} {A : Ty} {s : Tm Γ A} {b : Bool} {n : Nat} {S : World} (a : Ranked n b s)
+  (e : Diagrams.Env Γ S) (d : Diagram (n + 1) S) : Higher n S A b (a.read e (cut d)) (a.raise.read e d)
+P15.Diagrams.uniform (n : Nat) : AllKeys n
+P15.Diagrams.represent {Γ : Cx} {S : World} {A : Ty} {n : Nat} {e : Diagrams.Env Γ S} (o : Onto e) (p : AllSimple S)
+  (a : Simple A) : Diagrams.Represents n e A
+def P15.Diagrams.Represents : {Γ : Cx} → {S : World} → Nat → Diagrams.Env Γ S → Ty → Prop :=
+fun {Γ} {S} n e A => ∀ (f : Diagram n S → (table (keys n) A).Obj S), ∃ p, ∀ (d : Diagram n S), Diagrams.run e p d = f d
+def P15.Diagrams.Uniform : {Γ : Cx} → {S : World} → Nat → Diagrams.Env Γ S → Prop :=
+fun {Γ} {S} n e =>
+  ∀ (C : Ty),
+    C = Z ∨ C = two → ∀ (t : Tail n S C C) (k : (keys n C).Obj S), ∃ s a, ∀ (d : Diagram n S), a.read e d C t = k
+Exact dependency sets passed for 1410 declarations
+  522  none
   3  Classical.choice, Quot.sound, propext
   24  Quot.sound
-  668  Quot.sound, propext
-  164  propext
+  696  Quot.sound, propext
+  165  propext
 Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
-Module kernel replay passed for 91 modules
+Module kernel replay passed for 93 modules
 Fresh kernel replay passed including imports
-Formal input SHA-256 5246ea675d8d3a776f41b88d78e7f84c9166589d7848b25aec17c699b28f90c3
+Formal input SHA-256 d3769474e016095ea2f1a4fe8758ba695da2968727d18dddd3dac72c0c3d5973
 PASS
