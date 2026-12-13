@@ -114,6 +114,30 @@ The [verification log](results/verification.txt) records both kernel replays.
   SHA-256 digests are
   - [Main paper](paper/maximum.pdf) `05c7783195d28995b37659c038b2f9bdcd4636c0fba461fefdc89298f7909282`
   - [Finite traces](paper/finite-traces.pdf) `b1d690b6e91c30540a476b4ac45534bea6f907e50bfd56755b4731c6f370f9bb`
+- [x] Published the [fresh review and closed-term maximum](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/8b54604e6720cd199f7225f76495067ac0f101fd)
+  on public `main` at `8b54604e6720cd199f7225f76495067ac0f101fd`.
+  Two new internal AI reviewers checked the statement, the original
+  proof and the added arguments. They found no gap under the structural
+  convention. [Section 8](paper/maximum.pdf) proves the closed version
+  and gives a counterexample only when weakening is absent and the
+  sole evidence of non-totality may be open. See the [editable source](paper/maximum.tex)
+  and [review record](reviews/2026-12-13.md#fresh-review-of-the-statement).
+  The original clean replay matched the previous log. The
+  [new verification](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/eaab7e27e9f7fedbd859ac1acf065d86fffdd63d)
+  passed for 121 modules, 1712 named declarations, 74 executable
+  guards and both kernel replays. The clean publication archive
+  matched the proof input digest and reproduced all five PDFs.
+  We inspected all eight changed pages. The other 46 matched earlier
+  renders. The 12-page main PDF has SHA-256
+  `69abc0fb96f243b2a4a68c17ce42c02ccb808831a71998a883be4715029cb4ee`.
+  We checked 328 Lean citations and verified all 141 distinct GitHub
+  file links in the PDFs at their referenced revisions. Of nine
+  literature links, eight responded directly. The ACM page returned
+  HTTP 403. Crossref confirmed Scherer’s DOI and the linked arXiv
+  version was accessible. All 147 files matched the GitHub tree and
+  anonymous downloads from `main`. We also verified 29 files at the
+  publication commit. Only `main` existed, with no open issues, pull
+  requests or GitHub Actions workflows. All builds ran locally.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
