@@ -14,3 +14,4 @@ import P15.Solution
 import P15.Witness
 import P15.Searching
 import P15.Simpson
+import P15.FiniteSets

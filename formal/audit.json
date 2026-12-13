@@ -4259,6 +4259,7 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.combineListings": [],
  "P15.compareOpen": [
   "Quot.sound",
   "propext"
@@ -4330,6 +4331,22 @@
  ],
  "P15.envChange": [],
  "P15.eta_finite": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.finiteSets": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.finiteSets_exact": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.finiteSets_ground": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.finiteSets_nonThin": [
   "Quot.sound",
   "propext"
  ],
@@ -4435,6 +4452,10 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.listing_iff_bijection": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.maskGround": [
   "Quot.sound",
   "propext"
@@ -4494,6 +4515,9 @@
   "propext"
  ],
  "P15.no": [],
+ "P15.nodup_cover": [
+  "propext"
+ ],
  "P15.openDecision": [
   "Quot.sound",
   "propext"

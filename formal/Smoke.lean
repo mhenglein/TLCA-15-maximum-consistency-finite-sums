@@ -882,3 +882,20 @@ set_option pp.universes true in
 #print axioms P15.simpson
 #print axioms P15.uniform_separation
 end CategoricalExample
+
+-- Arbitrary finite carriers, including the empty set.
+example : Nonempty (Listing Empty) :=
+  (listing_iff_bijection Empty).mpr ⟨0,Empty.elim,Fin.elim0,
+    fun x => Empty.elim x,fun i => Fin.elim0 i⟩
+
+example : Maximum finiteSets.Valid := by
+  rw [finiteSets_exact.{0,0}]
+  exact simpson
+
+#check listing_iff_bijection
+#check finiteSets_nonThin
+#check finiteSets_exact
+#check finiteSets_ground
+#print axioms P15.listing_iff_bijection
+#print axioms P15.finiteSets_exact
+#print axioms P15.finiteSets_ground
