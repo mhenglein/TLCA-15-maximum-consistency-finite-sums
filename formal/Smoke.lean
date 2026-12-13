@@ -61,6 +61,41 @@ def tableCheck (Γ : Cx) (s t : Probes.Table4) : Bool :=
 #guard !tableCheck Probes.background (fun _ _ _ _ => true) Probes.blank
 #guard tableCheck [.zero] (fun _ _ _ _ => true) Probes.blank
 
+open Probes
+
+def exceptional : Row [X,Y] := .cons true false (.cons true false .nil)
+def possible (Γ : Cx) {As : List Ty} (r : Row As) : Bool :=
+  match Support.find (r.need .one :: Γ) units unitsGround (fun _ => ()) with
+  | .inl _ => false
+  | .inr _ => true
+
+#guard exceptional.read special != exceptional.read blank
+#guard exceptional.need .one == .prod (.prod .one X) Y
+#guard !possible background exceptional
+#guard possible [.one] exceptional
+#guard possible background (.cons true false (.cons true true .nil) : Row [X,Y])
+#guard !possible [] (.cons false true .nil : Row [.zero])
+#guard possible [] (.cons false false .nil : Row [.zero])
+#guard possible [] (.cons false true (.cons true false .nil) : Row [X,X])
+
+example : ¬ Reachable background exceptional := by
+  intro h
+  have k := (table_iff_reachable background [X,Y] special blank).mp
+    (by rw [example_as_table, example_as_table]; exact same_program) exceptional h
+  exact differentLeaves k
+
+example : Reachable [.one] exceptional := by
+  apply (reachable_iff _ _).mpr
+  intro z
+  let g : Valuation (ctx units [exceptional.need .one, .one]) :=
+    Env.push (Env.push (A := .one) .nil ()) (A := (exceptional.need .one).inst units)
+      (((),()),())
+  exact Empty.elim ((z.inst units).eval g)
+
+#check reachable_iff
+#check table_iff_rows
+#check table_iff_reachable
+
 #check Probes.table_maximum
 #check Probes.compareTables
 #check Probes.example_as_table
@@ -112,3 +147,46 @@ def larger := expand mixedSize mixedGround [0,1,2]
 #check maximum_iff_fixed
 #check uniform_maximum
 #check fixed_iff
+
+def mixedAlone (A : Ty) : Bool :=
+  match compareTables [] [A] (fun i j => i && !j) (fun _ _ => false) with
+  | .all _ => true
+  | .found _ => false
+
+#guard mixedAlone .zero
+#guard !mixedAlone .one
+
+-- A nonconstant pair of probes to the same fresh observer.
+abbrev baseCtx := [two, X]
+abbrev queryType := Ty.arr X X
+theorem baseOK : Inputs baseCtx := by simp [Inputs,InputsIn,baseCtx,two,X,InputIn]
+theorem queryOK : Output queryType := .inl ⟨trivial,trivial⟩
+
+example : ¬ Inputs (.arr queryType two :: baseCtx) := by
+  intro h
+  rcases h _ List.mem_cons_self with a | b
+  · exact a.1.1
+  · exact b.1
+
+def bit : Tm baseCtx two := .var .vz
+def identityQuery : Tm baseCtx queryType := .lam (.var .vz)
+def constantQuery : Tm baseCtx queryType := .lam (.var (.vs (.vs .vz)))
+def conditionalQuery := iteTm bit identityQuery constantQuery
+def mixedOutput (v : Tm baseCtx two) : Branches baseCtx :=
+  fun i j => if i && !j then v else no
+
+def checkPair (x y : Tm baseCtx queryType) (v : Tm baseCtx two) : Bool :=
+  match comparePair baseOK queryOK x y (mixedOutput v) (fun _ _ => no) with
+  | .all _ => true
+  | .found _ => false
+
+#guard checkPair identityQuery conditionalQuery bit
+#guard !checkPair identityQuery conditionalQuery yes
+#guard !checkPair identityQuery constantQuery bit
+#guard checkPair identityQuery identityQuery yes
+
+#check pair_finite_iff
+#check pair_conditions
+#check pair_complete
+#check pair_maximum
+#check comparePair

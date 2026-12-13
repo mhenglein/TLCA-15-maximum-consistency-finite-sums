@@ -436,11 +436,30 @@
  ],
  "P15.Presentation.zero": [],
  "P15.Probes.Branches": [],
+ "P15.Probes.Conditions": [],
  "P15.Probes.Eight": [],
  "P15.Probes.Failure": [],
+ "P15.Probes.Follows": [],
+ "P15.Probes.Follows.eval": [
+  "Quot.sound"
+ ],
+ "P15.Probes.Follows.points": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Probes.Four": [],
  "P15.Probes.Observer": [],
+ "P15.Probes.Reachable": [],
  "P15.Probes.Root": [],
+ "P15.Probes.Row": [],
+ "P15.Probes.Row.need": [],
+ "P15.Probes.Row.read": [],
+ "P15.Probes.Row.realize": [],
+ "P15.Probes.RowsAgree": [],
+ "P15.Probes.RowsAgree.under": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Probes.SmallSeparator": [],
  "P15.Probes.Solve": [],
  "P15.Probes.Solve.compare": [
@@ -453,6 +472,10 @@
  "P15.Probes.ascend": [
   "Quot.sound"
  ],
+ "P15.Probes.askPair": [],
+ "P15.Probes.ask_eval": [
+  "Quot.sound"
+ ],
  "P15.Probes.background": [],
  "P15.Probes.blank": [],
  "P15.Probes.blank_eq": [
@@ -460,12 +483,19 @@
   "propext"
  ],
  "P15.Probes.checkBoth": [],
+ "P15.Probes.comparePair": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Probes.compareTables": [
   "Quot.sound",
   "propext"
  ],
  "P15.Probes.c₀": [],
  "P15.Probes.differentLeaves": [],
+ "P15.Probes.eval_if": [
+  "Quot.sound"
+ ],
  "P15.Probes.example_as_table": [
   "Quot.sound",
   "propext"
@@ -475,6 +505,7 @@
   "propext"
  ],
  "P15.Probes.f₀": [],
+ "P15.Probes.gate": [],
  "P15.Probes.gate_wk": [
   "Quot.sound",
   "propext"
@@ -512,10 +543,46 @@
  "P15.Probes.observed": [],
  "P15.Probes.oneTest": [],
  "P15.Probes.otherTest": [],
+ "P15.Probes.pair_complete": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.pair_conditions": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.pair_finite": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.pair_finite_iff": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.pair_join": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.pair_masks": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.pair_maximum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.pair_reduce": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Probes.passes": [],
  "P15.Probes.program": [],
  "P15.Probes.programAt": [],
  "P15.Probes.quad": [],
+ "P15.Probes.reachable_iff": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Probes.same": [],
  "P15.Probes.same_observations": [
   "Quot.sound",
@@ -541,11 +608,25 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Probes.stepNeed": [],
+ "P15.Probes.step_point": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.table_iff_reachable": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.table_iff_rows": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Probes.table_maximum": [
   "Quot.sound",
   "propext"
  ],
  "P15.Probes.tag": [],
+ "P15.Probes.tag_inj": [],
  "P15.Probes.tree": [],
  "P15.Probes.tree_sub": [
   "Quot.sound",
