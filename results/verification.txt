@@ -1,5 +1,5 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Clean build passed for 39 modules
+Clean build passed for 47 modules
 P15.Probes.reachable_iff {As : List Ty} (Γ : Cx) (r : Row As) :
   Reachable Γ r ↔ ∀ (a : Tm (r.need Ty.one :: Γ) Ty.zero), False
 P15.Probes.table_iff_rows (Γ : Cx) (As : List Ty) (s t : Table As) :
@@ -69,14 +69,31 @@ P15.Many.unbounded (k : Nat) :
   ¬BetaEta (Many.test (k + 1)) no ∧
     ∀ (M : Assignment) (encode : D (M 0) → Fin k),
       Function.Injective encode → Agree emptyAtoms (Tm.inst M (Many.test (k + 1))) (Tm.inst M no)
-Exact dependency sets passed for 642 declarations
-  304  none
+P15.SyntaxRel.fundamental {Γ Δ : Cx} {A : Ty} {M : Assignment} {R : Family M} (s : Tm Γ A) {σ : P15.Sub Γ Δ}
+  {τ : P15.Sub (ctx M Γ) Δ} (e : SyntaxRel.Together R σ τ) : Related R A (sub σ s) (sub τ (inst M s))
+P15.SyntaxRel.reflect {Γ Δ : Cx} {A : Ty} {M : Assignment} (R : Family M) {s t : Tm Γ A} (σ : P15.Sub Γ Δ)
+  (h : (i : Nat) → i ∈ List.flatMap Support.names Γ ++ Support.names A → SyntaxRel.Lift Δ (R i))
+  (p : BetaEta (inst M s) (inst M t)) : BetaEta (sub σ s) (sub σ t)
+P15.SyntaxRel.present_branch {Γ : Cx} {A : Ty} {s t : Tm Γ A} (i : Nat) :
+  BetaEta s.wk t.wk ↔ BetaEta (inst (replaceAtom i (addPoint i)) s) (inst (replaceAtom i (addPoint i)) t)
+P15.SyntaxRel.absent_branch {Γ : Cx} {A : Ty} {s t : Tm Γ A} (i : Nat) :
+  BetaEta s.wk t.wk ↔ BetaEta (inst (replaceAtom i Ty.zero) s) (inst (replaceAtom i Ty.zero) t)
+P15.SyntaxRel.atomCase_iff : AtomCase ↔ TwoInstances
+P15.SyntaxRel.fixed_iff_point : FixedReflection ↔ PointReflection
+P15.SyntaxRel.fixed_iff_arrow : FixedReflection ↔ ArrowReflection
+P15.SyntaxRel.maximum_iff_arrow : Maximum BetaEta ↔ TwoInstances ∧ ArrowReflection
+P15.LongForms.normalize {Γ : Cx} {A : Ty} (s : Tm Γ A) (c : ∀ ⦃B : Ty⦄ (a : Var Γ B), Simple B) (a : Simple A) :
+  LongForms.HasForm s
+P15.LongForms.fixed_iff_long : FixedReflection ↔ LongForms.LongReflection
+P15.LongForms.maximum_iff_long : Maximum BetaEta ↔ TwoInstances ∧ LongForms.LongReflection
+Exact dependency sets passed for 778 declarations
+  355  none
   3  Classical.choice, Quot.sound, propext
   18  Quot.sound
-  220  Quot.sound, propext
-  97  propext
+  303  Quot.sound, propext
+  99  propext
 Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
-Module kernel replay passed for 39 modules
+Module kernel replay passed for 47 modules
 Fresh kernel replay passed including imports
-Formal input SHA-256 db74092ab2be5ccdfb87102d696579ed79e811dc45c221b6f770ab6056ce77b9
+Formal input SHA-256 b992cfd5af4ea98ca4216ca063c81aed5366b12b0e527db4087cd101cc3aa45f
 PASS

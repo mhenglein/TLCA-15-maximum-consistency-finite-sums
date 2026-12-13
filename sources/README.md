@@ -39,6 +39,19 @@ for the Lean checks.
    [repository description](https://github.com/Linyxus/frontier-formal/blob/2b5b0640169b996ace7b726dc29dade9119e418f/README.md)
    limits reference solutions to smoke tests. None of this code is imported.
 
+## Background for paper 4
+
+Andrew M. Pitts, [Parametric polymorphism and operational equivalence](https://doi.org/10.1017/S0960129500003066),
+MSCS 10 (2000), develops a closure construction for syntactic logical
+relations. Paper 4 uses paired observations for open βη equations.
+The Lean definitions and reduction proofs here are independent.
+
+Thorsten Altenkirch, Peter Dybjer, Martin Hofmann and Philip J. Scott,
+[Normalization by evaluation for typed lambda calculus with coproducts](https://lics.siglog.org/2001/AltenkirchDybjerHof-NormalizationbyEval.html),
+LICS 2001, address strong binary sums. Our `LongForms.normalize` covers
+arbitrary internal types at a simple interface and proves only existence
+of a representative. We use no decision procedure from the literature.
+
 ## Scope of the checks
 
 I searched public web sources for the paper title, finite completeness,
