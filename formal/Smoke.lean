@@ -307,3 +307,46 @@ example (s t : Tm Γ two) (i : Nat) (h : Both i s t) : BetaEta s t :=
 #check Guarded.single_target
 #check Guarded.atomCase_iff_other
 #check Guarded.maximum_iff_other
+
+-- A path that observes the third and first iterates. The head
+-- variable for the two calls is the same fresh predicate.
+abbrev seenIters := Ty.arr Z two :: iters
+def observeIter (x : Tm iters Z) : Tm seenIters two := app (var .vz) x.wk
+def iterPath : Tm seenIters two :=
+  iteTm (observeIter thrice) (iteTm (observeIter once) no yes) no
+
+example : Tracking.Path iterPath := by
+  have z : LongForms.Long (var (.vs (.vs .vz)) : Tm seenIters Z) :=
+    .point (.head _ .point)
+  have f : LongForms.Head (var (.vs .vz) : Tm seenIters (.arr Z Z)) :=
+    .head _ (.arr .point .point)
+  have k : LongForms.Head (var .vz : Tm seenIters (.arr Z two)) :=
+    .head _ (.arr .point .tag)
+  have x : LongForms.Long (once.wk (B := .arr Z two)) := .point (.arg f z)
+  exact .left (.arg k (.point (.arg f (.point (.arg f x)))))
+    (.right (.arg k x) .start)
+
+example : ¬ BetaEta (observeIter thrice) (observeIter once) := by
+  intro h
+  apply distinct
+  apply Tracking.simple_cancel _ Simple.point h
+  intro B j
+  cases j with
+  | vz => exact .arr .point .point
+  | vs k => cases k with
+    | vz => exact .point
+    | vs v => cases v
+
+#guard testModel bits_ground iterPath no
+#guard !testModel triple_ground iterPath no
+#guard Tracking.mark two 1 == Ty.prod Y two
+#guard Tracking.Label two (.arr Z (.arr (.arr Z two) Z)) == Ty.arr Z (.arr (.arr Z two) two)
+
+#check Tracking.track
+#check Tracking.Seen.compare
+#check Tracking.solves
+#check Tracking.simple_cancel
+#check Tracking.fixed_iff_boolean
+#check Tracking.fixed_iff_tree
+#check Tracking.maximum_iff_cancel
+#check Tracking.maximum_iff_paths

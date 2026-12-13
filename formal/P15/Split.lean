@@ -53,7 +53,11 @@ theorem Knows.weaken {i} (h : Knows Γ i) : Knows (B :: Γ) i := by
   · exact .inl ⟨t.wk⟩
   · exact .inr ⟨n.wk⟩
 
-theorem split_many (cut : AtomCase) (last : SignedReflection) (xs : List Nat)
+theorem split_many
+    (cut : ∀ ⦃Δ⦄ (a b : Tm Δ A) (i : Nat),
+      BetaEta (a.wk (B := .atom i)) b.wk →
+      BetaEta (a.wk (B := neg (.atom i))) b.wk → BetaEta a b)
+    (last : SignedReflection) (xs : List Nat)
     (s t : Tm Γ A) (h : FiniteEq s t)
     (left : ∀ i ∈ Γ.flatMap names ++ names A, i ∈ xs ∨ Knows Γ i) : BetaEta s t := by
   induction xs generalizing Γ with
@@ -89,6 +93,6 @@ theorem maximum_iff_split : Maximum BetaEta ↔ AtomCase ∧ SignedReflection :=
     exact ⟨fun _ _ _ _ i p n => k (finite_cases i (eta_finite p) (eta_finite n)),
       fun _ _ _ _ _ g => k (finite_iff_instances.mpr g)⟩
   · rintro ⟨cut,last⟩ Γ A s t h
-    exact split_many cut last (Γ.flatMap names ++ names A) s t h (fun _ e => .inl e)
+    exact split_many (fun _ a b => cut a b) last (Γ.flatMap names ++ names A) s t h (fun _ e => .inl e)
 
 end P15
