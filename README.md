@@ -17,12 +17,14 @@ greatest such congruence. Lean also proves that maximum and maximality
 of βη are equivalent here. We have constructive separation algorithms
 for restricted terms and an example requiring arbitrarily large models.
 
-**New reduction.** [Paper 4](paper/support-reduction.pdf) and
-[the Lean proof](formal/P15/ArrowBasis.lean) reduce the unrestricted
-claim to two questions. Both remain open here.
+**New result.** Suppose an equation follows both after adding an X
+and after adding a function from X to 0. Lean proves the original
+equation for [Boolean results in every context](formal/P15/BooleanCase.lean).
+[Paper 4](paper/support-reduction.pdf) and [the Lean proof](formal/P15/AtomicTarget.lean)
+reduce the unrestricted claim to two questions.
 
-1. Do βη equations after substituting `0` and `1 + X` for X together
-   imply the original equation? This is equivalent to [`AtomCase`](formal/P15/BranchInstances.lean).
+1. Does the same rule hold when the result is a different atom Y?
+   This is equivalent to the full [`AtomCase`](formal/P15/Split.lean).
 2. In context `z : Z`, does finite agreement imply βη for [long forms](formal/P15/LongForms.lean)
    made from lambdas, variable calls and Boolean tests? Lean proves
    this is equivalent to [`FixedReflection`](formal/P15/Fixed.lean).

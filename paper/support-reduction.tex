@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage{tlca15}
-\renewcommand{\ProofRef}{34246fd4daee538a002d18e3f4e975b0280f78ac}
+\renewcommand{\ProofRef}{44c615009be841263b63d2855a1c4b737612a28a}
 \newcommand{\ACase}{\mathsf{AtomCase}}
 \newcommand{\FRef}{\mathsf{FixedReflection}}
 \newcommand{\agree}{\mathrel{\sim}}
@@ -9,11 +9,11 @@
 \workingpaper{04}{Reduction by support}{Separating the two remaining questions}
 
 \begin{summary}
-\result{Exact reduction.} The maximum claim of Simpson \cite{simpson}
-is equivalent to a rule for discharging assumptions about emptiness and
-a completeness statement. We reduce the first to two type substitutions
-and the second to long forms over one pointed atom and Booleans. Lean
-checks both reductions without classical choice. Both questions remain open here.
+\result{Partial solution.} For Simpson's problem \cite{simpson}, Lean
+proves our atom case rule for Boolean results in every context. In general,
+we need only consider a split on $X$ with result a different atom $Y$.
+The other question concerns finite reflection for long forms over one
+pointed atom and Booleans. Both remaining questions are open here.
 \end{summary}
 
 \section{Splitting on one atom}
@@ -32,7 +32,7 @@ the claim is equivalent to finite completeness, meaning that agreement
 in all these tests implies $E$. It is also equivalent to joint reflection
 of $E$ by all ground substitutions.
 
-\lead{First obligation.} The proposed rule $\ACase$ is
+\lead{First obligation.} Our proposed rule $\ACase$ is
 \[
  \frac{\Gamma,x:X\vdash s\beq t\qquad
        \Gamma,n:X\to0\vdash s\beq t}{\Gamma\vdash s\beq t}.
@@ -183,7 +183,8 @@ in the new context. Write $\overline P(s,t)$ if after every substitution
 for the parameters of $s,t$, every such test gives equal answers on
 the resulting terms. This use of paired observations follows the
 logical relations tradition of Pitts \cite{pitts}. Our observations
-compare open terms by $E$.
+compare open terms by $E$ here. In Section~8 we use the same argument
+with a conditional equation. The present case has constant guard $\RightT$.
 
 \result{Composition.} Suppose two open terms $f,g$ send $P$-related
 arguments to $\overline Q$-related results under all substitutions.
@@ -369,6 +370,164 @@ maximum is equivalent to $\mathsf{TwoInstances}$ and finite reflection
 for these long forms in $z:Z$. Long forms need not be unique.
 For example, $\lambda b.\,(\ite{b}{\LeftT}{\LeftT})$ and
 $\lambda b.\LeftT$ differ as trees but are $E$-equal by sum $\eta$.
+
+\newpage
+\section{Discharging the split for Boolean results}
+
+\result{Theorem.} $\ACase$ holds for $s,t:\BoolT$ in every context.
+The context can include arbitrary higher-order variables and types
+involving $0$. We first prove a stronger test for a single Boolean $b$.
+Suppose that $Mb\beq\LeftT$ for every simultaneous substitution with
+\[
+                MX\in\{0,1+X\}\qquad\text{for every atom }X .
+\]
+Then $b\beq\LeftT$. The proof is constructive. We explain how it works
+without first deciding whether each type has a term.
+
+\lead{Conditional equations.} For $c:\BoolT$ in $\Omega$, write
+$u\equiv_c v$ for terms of type $A$ in any common context $\Gamma$ if
+\[
+  (\ite{c[\rho]}{z}{u[\sigma]})\beq
+  (\ite{c[\rho]}{z}{v[\sigma]})
+\]
+for every $\Delta$, independent substitutions $\rho,\sigma$ assigning
+terms in $\Delta$ to $\Omega,\Gamma$, and every $\Delta\vdash z:A$.
+With the closed guard $\RightT$ this is just $E$. Two properties matter.
+\begin{enumerate}
+\item If $\Omega,a:D\vdash c\beq\LeftT$ and $\Gamma$ has a term of
+type $D$, then $u\equiv_c v$ for any $u,v$. Substitute this term,
+transported along $\sigma$, for $a$.
+\item If $c\equiv_c\LeftT$, then $c\beq\LeftT$. Take both substitutions
+to be identities and $z=\LeftT$. The left side reduces by the Boolean
+laws to $c$ and the right side to $\LeftT$.
+\end{enumerate}
+See \lean{GuardEq}{EqAt.dead} and \lean{GuardEq}{close\_guard}.
+
+The relation is stable under substitution and under applying any
+one-input term $f$. To see the latter, insert a second test of $c$
+around the input, with a common left branch. Move $f$ through the
+inner test by \lean{TermOps}{observe}. In the outer right branch
+only the inner right branch matters. This repeated-test law follows
+by the two cases of sum $\eta$. Apply the hypothesis to the inner
+test. Function extensionality follows by applying both sides to a
+fresh variable, moving application through the test and using arrow
+$\eta$. For a sum variable check both injections with arbitrary payloads
+by sum $\eta$. See \lean{GuardEq}{EqAt.use}, \lean{GuardEq}{EqAt.ext}
+and \lean{GuardEq}{EqAt.bySum}. Thus the arguments of Sections~4--5
+work with $\equiv_c$ for the answers and for recovery.
+
+\lead{A finite list of types.} Say $D$ is handled if there is a term
+of $D$ or if $c\beq\LeftT$ after adding $a:D$. The latter condition
+does not require a term of $D\to0$. Both alternatives survive substitution.
+To prove $c\beq\LeftT$, it suffices to do so after any substitution
+when each type of a given finite list is handled.
+
+Indeed, induct on the list. Once the tail is handled, run the proposed
+proof first in the context extended by the head type $D$. The new
+variable handles $D$. The equation just obtained is precisely the second
+alternative for $D$ in the smaller context. Run the proposed proof
+there. The empty list uses the identity substitution.
+See \lean{Activity}{explore}.
+
+\newpage
+\section{Lifting only the types that have terms}
+
+Apply the list argument to $b$ and all proper subexpressions of the
+types in $\Gamma$. Write $\sigma$ for the resulting substitution into
+$\Delta$ and $c=b[\sigma]$. For $\Delta$ the support construction of
+the \noteurl{constructive}{constructive paper} gives either a term of
+$0$, which finishes the proof, or an assignment $mX\in\{0,1\}$ with
+a valuation. Expand this assignment to $M$ by keeping $0$ and replacing
+$1$ at $X$ by $1+X$.
+
+\lead{Defaults.} Given $x:D$ in $\Delta$, we have a term of $MD$.
+Indeed, induction on $D$ gives either a term of $MD$ and a value of
+$mD$, or a refutation of $MD$ and a proof that $mD$ has no value.
+The cases use the usual rules for inhabited products, sums and functions.
+For example, an empty domain gives a function by empty elimination.
+The second alternative contradicts the value of $mx$
+at the chosen valuation. See \lean{Activity}{defaultAt}.
+
+\result{Conditional lifting.} Given $x:D$ with all proper subexpressions
+handled, construct maps between $D$ and $MD$ as in Section~5 with recovery
+up to $\equiv_c$. At an expanded atom relate $a$ to $\inr(a)$ up to
+$E$. At an atom sent to $0$ take the empty relation.
+\begin{itemize}
+\item A term of $X$ forces $mX=1$. Use $\inr$ and decode the other
+tag using the given term. The cases $0,1$ use the ordinary lifts.
+At a product the projections give both terms needed for recursion.
+\item For $D=A\to B$, a term of $A$ supplies a term of $B$ by
+application. Recurse on both. Otherwise use the second alternative for
+$A$. Encode constantly at the default for $MD$ and decode constantly at
+$x$. Any related arguments supply an $A$, so all conditional answers
+agree. For recovery apply both functions to a fresh $A$ and use the
+same argument. See \lean{GuardedLift}{ignoredDomain}.
+\item At $A+B$ handle each side separately. If a term of the side
+is supplied, lift its payload and restore the tag. In the other case
+use the defaults for the whole sum in both directions. Any original
+payload then makes every conditional equation hold. Use the sum
+argument of Section~5. See \lean{GuardedLift}{bySides}.
+\end{itemize}
+This proves \lean{Activity}{liveLift}. Apply it to the terms of $\sigma$
+to obtain a related environment $\tau$. The fundamental lemma and the
+ordinary Boolean decoder recover $c$ and $\LeftT$ up to $\equiv_c$.
+The two encoded results are equal since $(Mb)[\tau]\beq\LeftT$.
+Hence $c\equiv_c\LeftT$, giving the required equation by Section~8.
+See \lean{BooleanCase}{reflect\_yes}.
+
+For two Booleans $s,t$, take $b$ to test equality of the tags. By
+the four Boolean cases, $b\beq\LeftT$ iff $s\beq t$. Every $M$ supplies
+one branch hypothesis at $X$, either $\inl()$ or the identity on $0$.
+Thus $Mb\beq\LeftT$. This proves \lean{BooleanCase}{boolean\_atomCase}.
+
+\newpage
+\section{The remaining atomic equation}
+
+\result{Theorem.} It suffices to prove $\ACase$ for a split on $X$
+and a result atom $Y\ne X$. We allow all contexts in this statement.
+
+\lead{Recovering a sum.} For $s,t:A+B$ compare their Boolean tags.
+Also compare their left projections using a fresh default $a:A$, and
+their right projections using a fresh default $b:B$. For example,
+$L(s,a)$ returns the left payload of $s$ when present and $a$ otherwise.
+No default in the original context is required.
+
+Form $C(s,t)$ by cases on $s$. On $\inl(a)$ return $\inl(L(t,a))$.
+On $\inr(b)$ return $\inr(R(t,b))$. By the four cases of sum $\eta$,
+\[
+ C(s,t)\beq\ite{\mathsf{same}(\mathsf{tag}(s),\mathsf{tag}(t))}{t}{s}.
+\]
+Thus $C(s,s)\beq s$, and when the tags agree $C(s,t)\beq t$.
+The two projection equations give $C(s,s)\beq C(s,t)$ by congruence
+in the branches. See \lean{SumRecovery}{recover\_sum}.
+
+\lead{Induction on the result.} Both branch premises survive substitution,
+weakening and applying a common observation. Use Section~9 on the tags
+and induction on the payload projections just described. For products
+compare both projections. For functions apply to a fresh argument and
+compare results. Use $\eta$ to recover the original terms. The domain
+is unrestricted. At $0,1$ use uniqueness. At $X$ the term $s$ itself
+supplies the positive assumption. Only other result atoms remain.
+See \lean{AtomicTarget}{by\_targets}.
+
+\lead{Example.} Split on $X$ at result type
+\[
+     ((Y\to X)\to Y)\to\bigl(X+(\BoolT\times(Y\to X))\bigr).
+\]
+After applying the function, compare the tag and descend into each
+payload. Both atomic conclusions have type $X$. The occurrences of
+$Y$ are all in argument types. This instance of
+\lean{AtomicTarget}{single\_target} is in the Lean tests.
+
+\result{Exact residual.} Write $\mathsf{OtherAtom}$ for the rule with
+distinct split and result atoms. By \lean{AtomicTarget}{maximum\_iff\_other},
+\[
+ \operatorname{Maximum}(E)\iff
+ \mathsf{OtherAtom}\ \land\ \mathsf{LongReflection}.
+\]
+Applying a fresh $k:Y\to\BoolT$ gives $k(s)\beq k(t)$ by Section~9.
+Recovering $s\beq t$ from this observation would need a further argument.
+Neither conjunct is proved in general here.
 
 {\small\begin{thebibliography}{9}
 \simpsonref

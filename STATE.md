@@ -19,6 +19,10 @@
   Every PDF matched its clean build. GitHub matched all 63 files and
   17 anonymous downloads. Rechecking found only `main` and no open
   issues or pull requests.
+- [x] Published the [long form reduction](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/65f94937eb949ef588431ee6d6bbff0bb3670c4a).
+  The four PDFs reproduced from the clean archive, with seven pages in
+  the fourth paper. All 71 GitHub files matched the commit, with 26
+  anonymous downloads checked against the commit and `main`.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
@@ -54,6 +58,8 @@ of the same type. See [the checked example](formal/P15/Examples.lean).
 | The two branch premises are exactly βη at X replaced by 1 + X and 0. | [Branch equations](formal/P15/BranchInstances.lean) |
 | One variable z of type Z and result types built from Z, Booleans and arrows suffice for fixed reflection. | [One atom](formal/P15/SingleAtom.lean), [retractions](formal/P15/LocalRetract.lean), [arrow types](formal/P15/ArrowBasis.lean) |
 | Every term at a simple interface has a βη-equal long form. This removes arbitrary intermediate types from the last question. | [Normalization and the final equivalence](formal/P15/LongForms.lean) |
+| The atom case rule holds for Booleans in every context. | [Conditional equations](formal/P15/GuardEq.lean), [lifts](formal/P15/GuardedLift.lean), [handling subtypes](formal/P15/Activity.lean), [Boolean proof](formal/P15/BooleanCase.lean) |
+| Only a split on X with result a different atom Y remains for this rule. | [Sum recovery](formal/P15/SumRecovery.lean), [induction on results](formal/P15/AtomicTarget.lean) |
 | Context consistency admits a constructive finite witness, allowing empty atoms. | [Support](formal/P15/Support.lean) |
 | A finite search returns a βη proof or an explicit β separator for an open fragment, including covered negations. | [Scope](formal/P15/TwoPoint.lean), [search](formal/P15/Algorithm.lean), [boundary](formal/P15/Boundary.lean) |
 | Two distinct decision trees have βη-equal ordinary terms. The link to the published focusing rules needs a mathematical reading. | [Terms](formal/P15/Probes.lean), [focused fragment](formal/P15/Focused.lean), [erasure](formal/P15/Exchange.lean), [names and selector](formal/P15/Labels.lean) |
@@ -203,11 +209,36 @@ existence, with no uniqueness or algorithm for equality. For example,
 `λb. if b then L else L` and `λb. L` are different long forms and are
 βη-equal. The smoke tests check this example.
 
+## Boolean results in every context
+
+[`Guarded.reflect_yes`](formal/P15/BooleanCase.lean) proves that a Boolean
+term equals the left tag if it does so after every simultaneous
+substitution sending each X to either 0 or 1 + X. The proof uses
+conditional equations. When adding a variable of type A makes the
+guard left, the proof can ignore an A input in a function or an A
+payload of a sum. It needs no proof that A is empty. A finite induction
+on subexpressions of context types supplies either a term or that
+conditional equation. See sections 8 and 9 of [paper 4](paper/support-reduction.pdf).
+
+This gives `boolean_atomCase` by comparing Boolean tags. It works for
+arbitrary contexts. At a sum the tags can now be compared in this way.
+Each payload can be compared using a fresh variable as a default.
+For a split on X, any equation of result type X already supplies an X.
+Induction on the result type gives [`Guarded.maximum_iff_other`](formal/P15/AtomicTarget.lean).
+
+```text
+Maximum BetaEta ↔ OtherAtom ∧ LongReflection.
+```
+
 ## Remaining work
 
-We have no proof or counterexample for either new statement. A possible
-next step is to separate long forms by a finite list of calls, keeping
-the answers to repeated calls compatible.
+We have no proof or counterexample for either conjunct. In `OtherAtom`
+the result is an atom Y distinct from the atom X of the split. A fresh
+predicate `k : Y → 2` gives `k s = k t` by the Boolean proof. Recovering
+`s = t` still needs justification.
+
+For `LongReflection` a possible next step is to separate long forms
+by a finite list of calls, keeping the answers to repeated calls compatible.
 
 Queries can refer to the observer being queried. Even with independent
 arguments, many calls to one observer may require a large finite model.
