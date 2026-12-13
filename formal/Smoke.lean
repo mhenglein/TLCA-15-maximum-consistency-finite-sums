@@ -538,3 +538,27 @@ example : ¬ Face.Compatible [high,low true] := by
 #check Diagrams.least
 #check Diagrams.Least.map
 end DiagramExample
+
+namespace BlockExample
+open P15.Diagrams
+
+abbrev A := Ty.arr two (.arr two two)
+def constTable (b : Bool) : (table (keys 1) A).Obj DiagramExample.W := fun _ _ => b
+
+example (d : Diagram 1 DiagramExample.W) :
+    ∃ e : Diagram 1 (finish DiagramExample.W A),
+      e ∘ (keys 1 two).up (embed DiagramExample.W A) = d ∧
+      probe (keys 1) DiagramExample.W A (constTable true) e ≠
+        probe (keys 1) DiagramExample.W A (constTable false) e := by
+  apply Diagrams.separate
+  intro h
+  have e : true = false := congrFun (congrFun h (fun _ => false)) (fun _ => false)
+  cases e
+
+#check Diagrams.Least.unique
+#check Diagrams.separate
+#check Diagrams.probe_map
+#check Diagrams.probe_link
+#check Diagrams.tabulate
+#check Diagrams.probe_ext
+end BlockExample

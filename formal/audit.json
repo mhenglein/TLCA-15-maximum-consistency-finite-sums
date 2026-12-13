@@ -347,6 +347,10 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.Final": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.Hits": [],
  "P15.Diagrams.Keeps": [],
  "P15.Diagrams.Key": [
@@ -358,6 +362,7 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.Least.unique": [],
  "P15.Diagrams.Link": [],
  "P15.Diagrams.Link.add": [
   "Quot.sound",
@@ -467,7 +472,21 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Diagrams.differ": [
+  "Quot.sound"
+ ],
+ "P15.Diagrams.embed": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.endType": [
+  "propext"
+ ],
  "P15.Diagrams.extend_bits": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.finish": [
   "Quot.sound",
   "propext"
  ],
@@ -565,11 +584,35 @@
  "P15.Diagrams.outputs": [
   "propext"
  ],
+ "P15.Diagrams.over": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.over_seq": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.part": [
   "Quot.sound",
   "propext"
  ],
  "P15.Diagrams.present_or_new": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.probe": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.probe_ext": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.probe_link": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.probe_map": [
   "Quot.sound",
   "propext"
  ],
@@ -587,6 +630,10 @@
   "propext"
  ],
  "P15.Diagrams.search": [],
+ "P15.Diagrams.separate": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.skip": [
   "Quot.sound",
   "propext"
@@ -604,6 +651,10 @@
   "propext"
  ],
  "P15.Diagrams.tableTower": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.tabulate": [
   "Quot.sound",
   "propext"
  ],
