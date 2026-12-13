@@ -28,10 +28,11 @@ is the greatest consistent typically ambiguous congruence containing
 $\beta$. We prove this for open judgments with weakening and for
 relations on closed terms alone.
 
-Scherer's Corollary~6 already states the contextual characterization
-needed for the answer. We show the short deduction and give an independent
-proof using a case rule for atoms and a finite model of higher-order
-calls. For every pair we obtain either a strong $\beta\eta$ equation
+Scherer's Corollary~6 states a characterization that suffices for
+this result. We identify a gap in the proof of his Theorem~11 and a
+conditional objection to Theorem~13. Our independent Lean proof uses
+a case rule for atoms and a finite model of higher-order calls.
+For every pair we obtain either a strong $\beta\eta$ equation
 or a ground substitution and a closing context giving opposite
 Boolean tags by $\beta$ alone. The same substitution distinguishes
 the pair in every bicartesian closed category that is not a preorder.
@@ -426,23 +427,25 @@ category above. The conditional Lean theorem for $E$ is
 \lean{Maximum}{maximum}.
 \end{proof}
 
-\subsection{Why give another proof?}
+\subsection{Two tests of Scherer's separation argument}
 
-The rest of this paper proves the premise of
-Corollary~\ref{maximum:short}. Two examples explain why the choice of
-model matters. Write $\neg X=X\to0$. At
+\emph{A gap in the appendix proof of Theorem~11.}
+Definition~12 of \cite{scherer} counts variables of atomic type at
+a disagreement. Write $\neg X=X\to0$. In the judgment
 \[
  u:\neg\neg X\ \vdash\ \LeftT,\RightT:\BoolT
 \]
-there is no variable of type $X$. Yet interpreting $X$ as $1$
-allows $u=\lambda k.k()$ and the tags differ. Choosing $0$ for $X$
-instead makes $u\,(\lambda z:0.z)$ a term of $0$, so the resulting
-judgment cannot distinguish them. Conversely, $v:\neg X$ rules out
-every inhabited interpretation of $X$. See
+there is no variable of type $X$. The context is consistent since
+$X=1$ allows $u=\lambda k.k()$ and the tags differ. The count gives
+$X=0$, making $u\,(\lambda z:0.z)$ a term of $0$. Thus the proposed
+model loses the consistency required by the proof. Giving every
+unnamed atom a point also fails, since $v:\neg X$ rules out every
+inhabited interpretation of $X$. See
 \lean{Examples}{lostInNeutralModel} and \lean{Examples}{needsEmpty}.
 
-Even when a context has a valuation, the answers chosen along a
-path need not hold together. In the context
+\emph{A conditional objection to Theorem~13.}
+Even when the context has a valuation, the answers on a path may be
+jointly impossible. In the context
 \[
  f:(X\to\BoolT)\to\BoolT,\quad g:(Y\to\BoolT)\to\BoolT,\quad
  c:X\to Y\to0,\quad z:1
@@ -455,16 +458,18 @@ inhabited, which contradicts the type of $c$. The context by itself
 has a valuation with both carriers empty. The corresponding
 syntactic refutation is \lean{Probes}{incompatible}.
 
-Definition~12 of \cite{scherer} counts variables of atomic type
-at a disagreement. In the first example that count gives zero for
-$X$ and loses the consistency needed in the proof of Theorem~11.
-In the second, two trees differing only on the impossible row raise
-a question about Theorem~13 that depends on how one reads the
-focused rules. Our \noteurl{separation-audit}{separation audit}
-gives that reading. Neither example refutes Corollary~6. Nothing
-below depends on the outcome of this issue. We split on the atoms
-before asking which paths are possible and prove that all the
-replies on an accepted path have a common interpretation.
+Compare a tree returning $\LeftT$ only on that row with one returning
+$\RightT$ everywhere. Lean checks that the ordinary terms are
+$\beta\eta$-equal and that the local exchange rules cannot identify
+the trees. See \lean{Exchange}{local\_failure}. The challenge to
+Theorem~13 depends on whether the full printed rules also keep the
+trees distinct. Our \noteurl{separation-audit}{separation audit}
+explains this manual step.
+
+Neither example refutes Corollary~6. We prove the premise of
+Corollary~\ref{maximum:short} independently. We split on the atoms
+first and prove that all replies on an accepted path have a common
+interpretation.
 
 \section{The greatest candidate from finite observations}
 

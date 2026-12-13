@@ -11,19 +11,35 @@ and [closed terms alone](formal/P15/ClosedMaximum.lean). Both results
 cover arbitrary type order, products, sums, 0 and 1. The competing
 congruence need not contain η. Maximality among extensions follows.
 
-**What Scherer already stated.** [Gabriel Scherer’s Corollary 6](https://arxiv.org/pdf/1610.01213v3#page=12)
-identifies contextual equivalence with strong βη, including the empty
-type. It suffices for the full maximum. A competing congruence must
-give the same answer to every closed Boolean test. Equating opposite
-answers would equate every pair of terms by β alone.
+**Our independent proof.** We prove the required separation in Lean
+without assuming Scherer’s Corollary 6 or using his canonicity argument.
+We split on whether each atom is empty, then build one finite model that
+realizes all the answers along an accepted path. Sections 4–6 and the
+appendices of the [self-contained paper](paper/maximum.pdf) give the proof.
+Sections 7–8 cover the constructive separator, single-atom tests and closed terms.
 
-**What this paper adds.** The [self-contained proof](paper/maximum.pdf)
-gives that short deduction in Sections 1–3. Sections 4–6 and the
-appendices prove the required separation result independently, using
-an atom case rule and one finite interpretation of all the calls on a
-path. Lean checks the proof through to categorical equality. Sections
-7–8 give the constructive separator, single-atom tests and closed proof.
-The companion papers are optional.
+**What Scherer stated.** [Gabriel Scherer’s Corollary 6](https://arxiv.org/pdf/1610.01213v3#page=12)
+identifies contextual equivalence with strong βη, including the empty
+type. Sections 1–3 explain why this suffices for Simpson’s maximum.
+Every candidate must respect all closing Boolean tests after type
+substitution. Equating opposite answers would equate every pair of
+terms by β alone.
+
+**What we found in Scherer’s argument.** Section 3.1 and the
+[detailed audit](paper/separation-audit.pdf) distinguish two findings.
+
+- **Theorem 11, gap in the appendix proof.** The proposed model can
+  turn a consistent context into one that proves a contradiction.
+  [Lean checks the example](formal/P15/Examples.lean). A different
+  interpretation separates the terms.
+- **Theorem 13, conditional objection.** Two decision trees differ only
+  on an impossible combination of answers. [Lean checks](formal/P15/Exchange.lean)
+  that their ordinary terms are βη-equal and that the trees are distinct
+  under the local rules we formalized. Whether the full published rules
+  also distinguish them depends on our reading of the permitted permutations.
+
+Neither example refutes Corollary 6. See the [research note](research/problem.md)
+for the precise examples and attribution.
 
 **Which terms?** Simpson omits contexts in the question. His
 [earlier paper, Section 5](https://www.pure.ed.ac.uk/ws/portalfiles/portal/12417852/download.pdf#page=10)
@@ -44,10 +60,8 @@ every such category.
 
 **Prior work.** Simpson proposed the single-category formulation.
 [Tabatabai’s Corollary 7.2.14](https://arxiv.org/pdf/2408.09488v2#page=97)
-derives it from finite completeness.
-Our [audit](paper/separation-audit.pdf) questions two steps in Scherer’s
-argument. Neither example refutes the conclusion. Our proof uses
-neither corollary. We make no claim of priority.
+derives it from finite completeness. We do not assume that corollary
+or claim priority for the result.
 
 ## How the proof works
 

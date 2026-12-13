@@ -49,3 +49,26 @@ Scherer’s Corollary 6. Sections 4–6 and the appendices establish the
 same upper bound independently of Scherer’s canonicity argument.
 To compile the [LaTeX](../paper/maximum.tex), place
 [the shared style](../paper/tlca15.sty) beside it.
+
+## Scherer’s proof and attribution · 13 December 2026
+
+Credit Gabriel Scherer for stating that contextual equivalence coincides
+with strong βη in [Corollary 6, POPL 2017, long version](https://arxiv.org/pdf/1610.01213v3#page=12).
+That result suffices for Simpson’s maximum. This project gives an
+independent Lean proof via the atom case rule and finite diagrams.
+Neither finding below refutes Corollary 6.
+
+- **Theorem 11, appendix proof.** The proposed model can destroy consistency.
+  The context `u : (X → 0) → 0` has a valuation when X is a singleton.
+  There is no variable of type X, so Definition 12 assigns X the empty
+  type. Then `u (λz : 0. z)` derives 0. [Lean checks the example](../formal/P15/Examples.lean),
+  including separation under a different assignment.
+- **Theorem 13, conditional challenge.** Two decision trees differ only
+  on a row that would require both X and Y to be inhabited, ruled out
+  by `c : X → Y → 0`. Lean checks [the impossible row](../formal/P15/Probes.lean)
+  and [the ordinary βη equality and local tree distinction](../formal/P15/Exchange.lean).
+  Whether the full printed rules distinguish these trees still depends
+  on a manual reading of the allowed permutations.
+
+See the [detailed audit](../paper/separation-audit.pdf) for the arguments
+and the limits of the formal checks.
