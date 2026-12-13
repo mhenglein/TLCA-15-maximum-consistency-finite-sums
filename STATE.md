@@ -21,6 +21,53 @@
   before marking a publication task complete. Keep the status of each
   claim aligned with the Lean evidence.
 
+## Repository and proof guide
+
+The only branch at the publication review was `main`. There were no open
+issues or pull requests. No branch, issue or pull request needed action.
+The four LaTeX files are the editable sources. The PDFs keep their original
+paths. The [previous Markdown editions](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/tree/3c65fa449dd31802296832b8a932ebddd3831004/paper)
+remain available in Git history. The proof guide below preserves the
+implementation references and examples from those editions.
+
+## A test you can do by hand
+
+In a context with variables `x,y : X`, set `X = 1+1`. Write `L = inl ()` and
+`R = inr ()`. The closing context `(λy. (λx. [·]) L) R` produces `L` from
+`x` and `R` from `y` by β alone. Once a congruence equates the two tags,
+a case expression with arbitrary constant branches equates any two terms
+of the same type. See [the checked example](formal/P15/Examples.lean).
+
+## Checked results
+
+| Result | Location |
+| --- | --- |
+| Candidate equations survive closing tests. The candidate needs no η rules. | [Bridge](formal/P15/Bridge.lean), [canonicity](formal/P15/Canonicity.lean), [maximum](formal/P15/Maximum.lean) |
+| Finite equality is greatest. Maximum and maximality of βη are equivalent here. | [Separation](formal/P15/Separation.lean), [characterization](formal/P15/Characterization.lean) |
+| Ground types are complete. The exact remaining step is `JointReflection`. | [Ground](formal/P15/Ground.lean) |
+| One common nonempty size per model suffices. The remaining implication splits into two statements. | [Splitting](formal/P15/Split.lean), [transfer](formal/P15/Transfer.lean), [common size](formal/P15/Uniform.lean), [fixed signs](formal/P15/Fixed.lean) |
+| Context consistency admits a constructive finite witness, allowing empty atoms. | [Support](formal/P15/Support.lean) |
+| A finite search returns a βη proof or an explicit β separator for an open fragment, including covered negations. | [Scope](formal/P15/TwoPoint.lean), [search](formal/P15/Algorithm.lean), [boundary](formal/P15/Boundary.lean) |
+| Two distinct decision trees have βη-equal ordinary terms. The link to the published focusing rules needs a mathematical reading. | [Terms](formal/P15/Probes.lean), [focused fragment](formal/P15/Focused.lean), [erasure](formal/P15/Exchange.lean), [names and selector](formal/P15/Labels.lean) |
+| Tables of paired constant tests are βη-equal exactly when they agree on every reachable row. | [Joining branches](formal/P15/Gates.lean), [algorithm](formal/P15/ProbeSearch.lean), [row criterion](formal/P15/Rows.lean) |
+| Two arbitrary arguments to one fresh observer reduce to three equations. A finite search works for the background and argument types of paper 3, section 4. | [Reduction and search](formal/P15/Pair.lean) |
+| With more queries, the smallest model separating a tuple test from constant right has exactly n points at its atom, for every n. | [Size bound and separator](formal/P15/Many.lean) |
+
+In [Examples](formal/P15/Examples.lean), `variablesSeparated` excludes
+the example equation for every candidate. In [Labels](formal/P15/Labels.lean)
+`Neutral` bounds eligible types. Its full application to the published
+rules remains a mathematical check. [Split](formal/P15/Split.lean) proves
+`signed_cases` under `InputsIn` and `OutputIn`.
+
+In [Rows](formal/P15/Rows.lean), `Follows` records each pair of replies.
+`reachable_iff` characterizes feasibility. `table_iff_rows` and
+`table_iff_reachable` give the two criteria, even with repeated domain
+types for independent observers. In [Pair](formal/P15/Pair.lean),
+`pair_maximum` gives inclusion for every candidate under the fragment's
+assumptions. The [executable checks](formal/Smoke.lean) cover both
+answers for the example in paper 3, section 4. Search can return
+a different separating witness from the worked example.
+
 ## The unrestricted question
 
 Let E denote strong βη, F equality in all closed-type finite models, C
@@ -92,7 +139,7 @@ C = E in Corollary 6. Two issues affect the route through Theorems 11–13.
 
 ## A stronger reduction
 
-The [support reduction](paper/support-reduction.md) proves the exact statement
+The [support reduction](paper/support-reduction.pdf) proves the exact statement
 
 ```text
 Maximum BetaEta ↔ AtomCase ∧ FixedReflection.
@@ -115,8 +162,8 @@ general proof still needs a way to realize compatible observations or
 discard infeasible paths by equations. The size bound rules out one
 fixed finite size for all programs.
 
-The [mathematical proof](paper/maximum.md), [direct rule comparison](paper/separation-audit.md),
-[constructive proofs](paper/constructive.md) and [review](reviews/2026-12-13.md)
+The [mathematical proof](paper/maximum.pdf), [direct rule comparison](paper/separation-audit.pdf),
+[constructive proofs](paper/constructive.pdf) and [review](reviews/2026-12-13.md)
 give the scope of the results.
 
 The source search is bounded. See the [search record](sources/README.md).

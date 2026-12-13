@@ -24,4 +24,4 @@ It may not assume that the candidate contains eta or commuting conversions.
    Investigate a constructive finite interpretation route. Track separately
    the fully formalized results and the results using published proofs.
 4. Check exact axioms, replay from a fresh build, review the wording,
-   quantifiers and proofs independently. Keep all work local.
+   quantifiers and proofs independently. Publish checked sources and papers in the project repository.
