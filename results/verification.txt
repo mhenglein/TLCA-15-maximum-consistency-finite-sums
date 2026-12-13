@@ -1,5 +1,5 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Clean build passed for 109 modules
+Clean build passed for 117 modules
 P15.Probes.reachable_iff {As : List Ty} (Γ : Cx) (r : Row As) :
   Reachable Γ r ↔ ∀ (a : Tm (r.need Ty.one :: Γ) Ty.zero), False
 P15.Probes.table_iff_rows (Γ : Cx) (As : List Ty) (s t : Table As) :
@@ -316,14 +316,47 @@ P15.Witness.collapse {Γ : Cx} {A : Ty} {R : Rel} (h : Theory R) (a : Ambiguous 
 'P15.Witness.collapse' depends on axioms: [propext, Quot.sound]
 P15.Searching.separator {Γ : Cx} {A : Ty} (s t : Tm Γ A) (ne : ¬BetaEta s t) : Result s t
 'P15.Searching.separator' depends on axioms: [propext, Quot.sound]
-Exact dependency sets passed for 1594 declarations
-  554  none
+def P15.Categorical.{u, v} : Rel :=
+fun {x} {x_1} s t => ∀ (C : BCCC.{u, v}), BCCC.Valid.{u, v} C s t
+def P15.BCCC.Valid.{u_1, u_2} : BCCC → Rel :=
+fun C {x} {x_1} s t => ∀ (U : Nat → C.Obj), C.den U s = C.den U t
+def P15.BCCC.Thin.{u_1, u_2} : BCCC → Prop :=
+fun C => ∀ (X Y : C.Obj) (f g : C.Hom X Y), f = g
+P15.BCCC.sound.{u_1, u_2} (C : BCCC) (V : Nat → C.Obj) {Γ : Cx} {A : Ty} {e : Bool} {s t : Tm Γ A} (p : Conv e s t) :
+  C.den V s = C.den V t
+P15.BCCC.total_iff.{u_1, u_2} (C : BCCC) : Total C.Valid ↔ C.Thin
+P15.BCCC.sets_nonThin.{u, v} : ¬BCCC.sets.Thin
+P15.BCCC.completeness.{u_1, u_2} (C : BCCC) (h : ¬C.Thin) : C.Valid = BetaEta
+P15.identification.{u, v} : Categorical = BetaEta
+P15.simpson.{u, v} : Maximum Categorical
+P15.simpson_maximal.{u, v} : Maximal Categorical
+P15.BCCC.exact_theory.{u, v, u_1, u_2} (C : BCCC.{u_1, u_2}) (h : ¬BCCC.Thin.{u_1, u_2} C) :
+  Eq.{1} (BCCC.Valid.{u_1, u_2} C) Categorical.{u, v}
+P15.Separator.distinguishes.{u_1, u_2} {Γ : Cx} {A : Ty} {s t : Tm Γ A} {M : Assignment} (w : Separator M s t)
+  (C : BCCC) (h : ¬C.Thin) (V : Nat → C.Obj) : C.den (C.reassign V M) s ≠ C.den (C.reassign V M) t
+P15.uniform_separation.{u, v, w, z} {Γ : Cx} {A : Ty} {s t : Tm Γ A} (ne : ¬Categorical s t) :
+  ∃ M, GroundMap M ∧ ∀ (C : BCCC), ¬C.Thin → ∀ (V : Nat → C.Obj), C.den (C.reassign V M) s ≠ C.den (C.reassign V M) t
+'P15.BCCC.sound' depends on axioms: [propext]
+'P15.BCCC.completeness' depends on axioms: [propext, Quot.sound]
+'P15.identification' depends on axioms: [propext, Quot.sound]
+'P15.simpson' depends on axioms: [propext, Quot.sound]
+'P15.uniform_separation' depends on axioms: [propext, Quot.sound]
+P15.listing_iff_bijection (X : Type) :
+  Nonempty (Listing X) ↔ ∃ n f g, (∀ (x : X), g (f x) = x) ∧ ∀ (i : Fin n), f (g i) = i
+P15.finiteSets_nonThin : ¬finiteSets.Thin
+P15.finiteSets_exact.{u, v} : finiteSets.Valid = Categorical
+P15.finiteSets_ground : finiteSets.Valid = FiniteEq
+'P15.listing_iff_bijection' depends on axioms: [propext, Quot.sound]
+'P15.finiteSets_exact' depends on axioms: [propext, Quot.sound]
+'P15.finiteSets_ground' depends on axioms: [propext, Quot.sound]
+Exact dependency sets passed for 1664 declarations
+  600  none
   3  Classical.choice, Quot.sound, propext
-  24  Quot.sound
-  833  Quot.sound, propext
-  180  propext
+  26  Quot.sound
+  845  Quot.sound, propext
+  190  propext
 Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
-Module kernel replay passed for 109 modules
+Module kernel replay passed for 117 modules
 Fresh kernel replay passed including imports
-Formal input SHA-256 1243b32b81be6bda2def7647ed4e4fa5f33d6d0e6898ade0e3345ca9b8760ae5
+Formal input SHA-256 75611cd350d2d2e6bf3ef879c8994b1531cd17a6abc1d7a418570a5f2dd0e0ff
 PASS
