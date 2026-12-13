@@ -7,8 +7,9 @@ distinguished below. The Lean namespace is `P15`.*
 consistent typically ambiguous congruence containing β. It is also exactly
 agreement under every ground substitution followed by syntactic βη.
 Simpson’s proposed answer follows if ground substitutions jointly reflect
-βη. The converse holds too. This note gives the reduction, two positive
-fragments and the reason for leaving the last step open.
+βη. The converse holds too. This note gives the reduction and explains
+the remaining implication. [The constructive paper](constructive.md)
+gives three restricted results and a bound on model size.
 
 ## 1. Precise statement
 

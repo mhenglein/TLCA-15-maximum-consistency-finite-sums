@@ -44,7 +44,9 @@ of the same type. See [the checked example](formal/P15/Examples.lean).
 | Context consistency admits a constructive finite witness, allowing empty atoms. | [Support](formal/P15/Support.lean) |
 | A finite search returns a βη proof or an explicit β separator for an open fragment, including covered negations. | [Scope](formal/P15/TwoPoint.lean), [search](formal/P15/Algorithm.lean), [boundary](formal/P15/Boundary.lean) |
 | Two distinct decision trees have βη-equal ordinary terms. The link to the published focusing rules needs a mathematical reading. | [Terms](formal/P15/Probes.lean), [focused fragment](formal/P15/Focused.lean), [erasure](formal/P15/Exchange.lean), [names and selector](formal/P15/Labels.lean) |
-| The reachability problem has a constructive solution for all tables of paired constant-function tests. | [Joining branches](formal/P15/Gates.lean), [algorithm](formal/P15/ProbeSearch.lean) |
+| Tables of paired constant tests are βη-equal exactly when they agree on every reachable row. | [Joining branches](formal/P15/Gates.lean), [algorithm](formal/P15/ProbeSearch.lean), [row criterion](formal/P15/Rows.lean) |
+| Two arbitrary arguments to one fresh observer reduce to three equations. A finite search works for the background and argument types of paper 3, section 4. | [Reduction and search](formal/P15/Pair.lean) |
+| With more queries, the smallest model separating a tuple test from constant right has exactly n points at its atom, for every n. | [Size bound and separator](formal/P15/Many.lean) |
 
 `JointReflection` says that if every simultaneous replacement of atoms by
 atom-free types makes two terms βη-equal, then they were already βη-equal.
@@ -87,7 +89,7 @@ python3 -B scripts/check.py
 ```
 
 The checker copies the standalone sources into a new local directory,
-builds without external Lean packages, runs [21 executable checks](formal/Smoke.lean),
+builds without external Lean packages, runs [39 executable checks](formal/Smoke.lean),
 compares [exact axiom sets](formal/audit.json) and runs `leanchecker` twice,
 including `--fresh`. See [the recorded result](results/verification.txt).
 This uses Lean’s own kernel. No third-party proof checker is involved.

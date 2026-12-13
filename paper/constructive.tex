@@ -1,5 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage{tlca15}
+% This revision adds Rows, Pair and Many. Pin their verified sources.
+\renewcommand{\ProofRef}{0436bf2c341d6fe03ab74d175d6ba8f55f546b82}
 \newcommand{\K}[1]{K_{\mathsf{#1}}}
 \newcommand{\Q}{\mathsf{Q}}
 
@@ -7,13 +9,15 @@
 \workingpaper{03}{Constructive separation}{Constructive separation with empty types}
 
 \begin{summary}
-\result{Two restricted results.} Each algorithm returns a $\beta\eta$
+\result{Three restricted results and a bound.} Each algorithm returns a $\beta\eta$
 proof or a ground type substitution and a closing context separating
 the terms by $\beta$ alone. The first restricts the input and output
-types. The second restricts how higher-order variables are queried.
-Both algorithms avoid classical choice and the disputed canonicity step
-in Scherer \cite{scherer}. Neither settles Simpson's unrestricted
-question \cite{simpson}.
+types. The second handles paired constant tests of arbitrary domains.
+The third lets one fresh observer receive two arbitrary terms of an
+admissible type. With more calls to one observer we can force arbitrarily
+large models. All three algorithms avoid classical choice and the disputed
+canonicity step in Scherer \cite{scherer}. They leave Simpson's unrestricted
+question \cite{simpson} open.
 \end{summary}
 
 \section{A support lemma for arbitrary contexts}
@@ -144,12 +148,13 @@ Each path performs each pair once in the same order. A table assigns
 a literal $\LeftT$ or $\RightT$ to every leaf. The leaves never inspect
 $\Gamma$.
 
-\result{Theorem 2 (on paper).} For a row $r$, let $P_r$ be the product, starting
+\result{Theorem 2.} For a row $r$, let $P_r$ be the product, starting
 at $1$, of the $A_i$ for which the two replies \emph{of that observer}
 differ. Two tables are $\beta\eta$-equal precisely when their literals
-agree on every row for which $\Gamma,p:P_r$ does not prove $0$.
-This criterion describes the recursion. Lean checks the solver and its
-two possible outcomes. The explicit statement about rows is separate.
+agree on every row for which the context $\Gamma,p:P_r$, with $p$
+fresh, has no term of type $0$. This is exactly the set of rows
+realized by valuations in ground models. Lean checks both statements
+in \lean{Rows}{table\_iff\_rows} and \lean{Rows}{reachable\_iff}.
 
 \subsection{A reachable difference gives a separator}
 
@@ -211,8 +216,126 @@ assignment up one level. Start with $P=1$.
 \lean{ProbeSearch}{table\_maximum} gives the inclusion for every candidate.
 For the \noteurl{separation-audit}{four-test example}, the exceptional
 row needs both $X$ and $Y$ against $c:X\to Y\to0$. Removing $c$ permits a
-separator. General nonconstant arguments could require witnesses that
-depend on other calls, including calls to the same variable.
+separator. Even a single observer shows the effect of emptiness. Change
+just the $\mathsf{LR}$ leaf. At domain $0$ the two programs are equal,
+while at domain $1$ evaluation at $()$ reaches the changed leaf.
+
+\newpage
+\section{Two arbitrary arguments to one observer}
+
+In an arbitrary context $\Gamma$ choose $x,y:B$ and two lists $s,t$
+of four Boolean terms. Add a fresh $f:B\to\BoolT$. Both programs
+ask $f$ about the same $x,y$ in that order, then select the
+corresponding entry of $s$ or $t$ using $\Q$.
+Neither the arguments nor the entries mention $f$. In $\Gamma$ let $p$
+be the Boolean test for both $s_{\mathsf{LR}}=t_{\mathsf{LR}}$ and
+$s_{\mathsf{RL}}=t_{\mathsf{RL}}$.
+
+\result{Theorem 3.} Finite equality of the two programs is equivalent to
+finite equality in the following three comparisons in $\Gamma$.
+\[
+  s_{\mathsf{LL}}=t_{\mathsf{LL}},\qquad
+  s_{\mathsf{RR}}=t_{\mathsf{RR}},\qquad
+  (\ite{p}{x}{y})=x .
+\]
+If these three equations hold by $\beta\eta$, so does the original
+equation. Both claims allow arbitrary $\Gamma$ and $B$.
+
+\lead{Removing the observer.} Fix a ground model and environment.
+Constant observers give the two diagonal equations. If $x$ and $y$
+denote the same value, the third equation holds automatically.
+Otherwise finite equality of values is decidable. An observer can
+return $j$ on the value of $y$ and $i$ everywhere else. This realizes
+each mixed pair $i,j$. Thus both mixed entries must agree with their
+counterparts, so $p$ is left and the third equation holds.
+
+\lead{Putting the observer back.} Apply $f$ to the third syntactic
+equation and move the case through application. Replace $f\,x$ by
+$\ite{p}{(f\,x)}{(f\,y)}$. The Boolean identity of Section~3.2
+now applies, using the two diagonal equations. This proves
+\lean{Pair}{pair\_join}. If the three equations hold in all finite
+models, ground completeness gives the three syntactic equations after
+each ground substitution. Apply the same argument there and use
+soundness. See \lean{Pair}{pair\_finite\_iff}.
+
+\lead{Constructive consequence.} If $\Gamma$ consists of inputs and
+$B$ is an output of Theorem~1 for the same $U$, agreement in the tests
+of Theorem~1 suffices. Removing $f$ works at each individual model.
+Theorem~1 turns the three comparisons into $\beta\eta$ equations.
+Thus \lean{Pair}{comparePair} can return a proof or a separator even
+when $B\to\BoolT$ is outside the input grammar. The implementation
+enumerates the finite observer spaces. See \lean{Pair}{pair\_complete}.
+
+\lead{Example.} Take $b:\BoolT$, $a:X$, $B=X\to X$, $x=\lambda z.z$
+and $y=\ite{b}{x}{(\lambda z.a)}$. Return $b$ on $\mathsf{LR}$ and
+$\RightT$ elsewhere. This agrees with constant $\RightT$. When $b$
+is left the queries coincide. Changing that entry to $\LeftT$ breaks
+the equation. Take $b=\RightT$, $X=\BoolT$, $a=\RightT$ and
+$f=\lambda k.\,k\,\LeftT$. The answers are $\LeftT,\RightT$.
+More calls to the same observer can impose additional constraints.
+
+\newpage
+\section{One observer can require arbitrarily many points}
+
+Scherer \cite[Section~7.1]{scherer} discusses Simpson's observation
+that no fixed finite interpretation separates all inequivalent terms.
+Here is a family using one atom, a tuple of data and one observer.
+It gives the exact size needed for each member. We make no priority
+claim for this construction.
+
+\result{Theorem 4.} Write $X^0=1$ and $X^{n+1}=X\times X^n$.
+For every $n$ there are two Boolean programs in the context
+\[
+                v:X^n,\qquad f:X^n\to\BoolT
+\]
+which differ at some valuation in a given ground model if and only if
+that model assigns at least $n$ points to $X$. A model with exactly
+$n$ points gives a closing context separating them by $\beta$ alone.
+
+For $i<j$ let $v[i\gets v_j]$ denote the tuple obtained by replacing
+the $i$th coordinate by the original $j$th coordinate. One program is
+constant $\RightT$. The other returns $\LeftT$ just when
+\[
+     f(v)=\LeftT\qquad\text{and}\qquad
+     f(v[i\gets v_j])=\RightT\quad\text{for all }i<j.
+\]
+Use nested Boolean cases to stop at the first failed test. The
+successful path has $1+\binom n2$ queries, all to the same $f$.
+This count follows by counting pairs on paper.
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+For $n=3$ & Argument to $f$ & Required reply\\
+\midrule
+Original & $(a,b,c)$ & $\LeftT$\\
+$v[1\gets v_2]$ & $(b,b,c)$ & $\RightT$\\
+$v[1\gets v_3]$ & $(c,b,c)$ & $\RightT$\\
+$v[2\gets v_3]$ & $(a,c,c)$ & $\RightT$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Necessity.} If two coordinates are equal, one changed tuple is
+the original tuple. A function cannot give it opposite replies.
+So $i\mapsto v_i$ must be injective. In particular no two-point
+interpretation distinguishes the displayed example.
+
+\lead{Sufficiency.} Given an injection of the $n$ indices into the
+interpretation of $X$, use its values for $v$. Take $f$ to return
+$\LeftT$ just on $v$. Equality of ground tuples is decidable.
+Each change now yields a different tuple from $v$, so the program
+succeeds. In Lean, \lean{Many}{detects\_iff} states the threshold as
+the existence of an injection from the $n$ indices into the carrier of
+$X$. A sum of $n$ units has the required size, with inverse maps checked
+by \lean{Many}{index\_code} and \lean{Many}{code\_index}.
+The finite reader yields \lean{Many}{witness}.
+
+For any bound $k$, choose $n=k+1$. Whenever the carrier of $X$
+embeds in the $k$ indices, the two programs agree. They are still
+$\beta\eta$-inequivalent by the separator. This is
+\lean{Many}{unbounded}. The required size varies with the program.
+This is compatible with finite completeness.
 
 {\small\begin{thebibliography}{9}
 \schererref

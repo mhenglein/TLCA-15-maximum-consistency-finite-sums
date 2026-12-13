@@ -1,14 +1,16 @@
 # Constructive separation with empty types
 
-This note gives two restricted positive answers. Each algorithm returns
+This note gives three restricted positive answers. Each algorithm returns
 a βη derivation or **syntax** for a type substitution and a closing context
-that computes L and R by β. Neither algorithm uses Scherer’s contested
+that computes L and R by β. None uses Scherer’s contested
 canonicity implication or classical choice.
 
 They treat different restrictions. The first restricts the types of the
 free variables and result but accepts arbitrary terms at those types.
 The second restricts the form of the observations while admitting arbitrary
 types in the background and in the arguments of those observations.
+The third admits two arbitrary terms as arguments to a fresh observer.
+It allows open branches and uses the types of the first result.
 
 ## 1. A support lemma for arbitrary contexts
 
@@ -210,19 +212,125 @@ up one level. At the root use P = 1. This proves the criterion, and
 the candidate inclusion follows from Boolean collapse.
 
 [`compareTables` and `table_maximum`](../formal/P15/ProbeSearch.lean)
-check the algorithm and its two possible outcomes. The explicit
-row-by-row criterion above is a mathematical description of the
-recursion. The Lean return type carries the equality proof or
-separator directly.
+check the algorithm and its consequence for every candidate. In
+[Rows](../formal/P15/Rows.lean), `Follows` records the two actual replies
+of each observer. The theorem `reachable_iff` characterizes the rows
+realized by ground valuations. The theorems `table_iff_rows` and
+`table_iff_reachable` prove the two forms of the criterion. They cover
+repeated types with independent observers.
 
 The [four-test example](separation-audit.md) has X,Y as the two
 domains. Only the row L,R,L,R differs. Its witness would have to
 supply X and Y together, contradicting `c : X → Y → 0`. The checked
 algorithm returns equality. Removing c yields a separator. These
-are executable [regression checks](../formal/Smoke.lean).
+are executable [regression checks](../formal/Smoke.lean). Changing only
+the LR leaf for a single observer gives equality at domain 0. At domain 1,
+evaluation at () reaches that row.
 
 The construction handles higher-order Aᵢ and arbitrary Γ, but the calls
 are to constant predicates. With general arguments, distinct replies
 require a point where *those arguments* disagree. The point may depend
 on other calls, including calls to the same variable. The product P
 alone no longer records the required conditions.
+
+## 4. Two arbitrary arguments to one observer
+
+Choose any terms `x,y : B` in a context Γ. Add one fresh variable
+`f : B → 2`. Both programs ask `f x` and `f y`, then use the two
+answers to choose among four Boolean terms from Γ. The two programs
+share x and y, but their four terms, called s and t, can differ. Neither
+the questions nor the entries can mention f.
+
+Let p test whether s and t agree at **both** mixed entries LR and RL.
+It is a Boolean term in Γ. Consider the three equations
+
+```text
+s(LL) = t(LL)        s(RR) = t(RR)        (if p then x else y) = x.
+```
+
+**Finite interpretations.** Equality of the two programs at all finite
+interpretations is equivalent to validity of these three equations at
+all finite interpretations. This works for every Γ and B.
+
+Fix a model and valuation. Constant observers give the diagonal equations.
+If x and y have the same value the third equation holds. If their values
+differ, return j on the value of y and i on every other input. Decidable
+equality of finite values makes this possible even at a function type.
+Both mixed rows can therefore be reached, forcing p to be L.
+
+**Syntactic implication.** Suppose the three equations hold by βη.
+Apply f to the third equation and commute the case through its argument.
+This gives `(if p then f x else f y) = f x`. Replace the first observation
+by this conditional. When p is L the mixed entries agree. When p is R
+the two observations are the same and the diagonal equations suffice.
+This is the Boolean identity from section 3 applied by substitution.
+
+This also gives the converse for finite interpretations. After a fixed
+ground substitution, ground completeness turns the three semantic
+equations into syntactic ones. Use the syntactic implication there, then
+soundness. No reflection from ground equations back to the original
+terms is involved. See [`pair_join` and `pair_finite_iff`](../formal/P15/Pair.lean).
+
+**Constructive consequence.** Suppose Γ consists of inputs and B is an
+output as in section 2 for the same U. The first direction above works at
+each tested model. The three smaller equations lie entirely in Γ and
+have result types 2, 2 and B. Theorem 1 gives all three syntactic
+equations from agreement in the listed tests. Now apply the syntactic
+implication. The extra variable `f : B → 2` need not be an input type.
+[`pair_complete`, `pair_maximum` and `comparePair`](../formal/P15/Pair.lean)
+give the equivalence, the inclusion for every candidate and an explicit
+search. The search enumerates the observer spaces and can be expensive.
+
+**Example.** Take `b : 2` and `a : X`. Set `x = λz:X. z` and
+`y = if b then x else (λz:X. a)`. Return b on LR and R on every other
+row. The result always equals R. If b is L the two queries coincide,
+and if b is R every entry is R. Replace the LR entry by L and the terms
+are separable. Take `X = 2`, `b = a = R` and `f = λk. k L`.
+The answers are L and R by direct calculation. [The tests](../formal/Smoke.lean)
+check that the search reports equality in the first case and returns
+a separator in the second. They also check that this augmented context
+falls outside section 2. The search may choose a different witness.
+
+This still leaves programs with more than two distinct queries to the
+same variable, or queries that themselves mention it, outside the result.
+
+## 5. One observer can require arbitrarily many points
+
+[Scherer, section 7.1](https://arxiv.org/pdf/1610.01213v3#page=12)
+discusses Simpson’s observation that no fixed finite interpretation
+separates all inequivalent terms. Here is an explicit family in a narrow
+fragment. We make no priority claim.
+
+Take `X⁰ = 1` and `Xⁿ⁺¹ = X × Xⁿ`. Add a tuple `v : Xⁿ` and a single
+observer `f : Xⁿ → 2`. Compare the constant R with the following test.
+
+1. Ask f about v. Stop with R if the answer is R.
+2. For each i < j, ask f about the original tuple with coordinate i
+   replaced by coordinate j. Stop with R if any answer is L.
+3. Otherwise return L.
+
+**Exact bound.** At a given ground assignment some valuation makes the
+programs differ if and only if the interpretation of X contains at least
+n distinct points. On a successful path there are `1 + n(n−1)/2` queries.
+The count follows by counting pairs. Lean checks the conditions on the
+individual queried pairs and the exact size criterion.
+
+If two coordinates agree, one changed tuple is v. The answers demanded
+of f would conflict. Conversely choose n distinct points for v and take
+f to be L exactly on v. This works because equality of ground data is
+decidable. A sum of n units supplies exactly n points. The finite reader
+turns this model into a closing context.
+
+At n = 3, the four tuples are `(a,b,c)`, `(b,b,c)`, `(c,b,c)` and
+`(a,c,c)`. They must receive L, R, R and R. Two points cannot suffice.
+For three points [the executable test](../formal/Smoke.lean) evaluates
+the indicator directly, avoiding a search through all 2²⁷ observers.
+
+[Many](../formal/P15/Many.lean) states `detects_iff` using an injection
+from `Fin n` into the interpretation of X. The constructions `code` and
+`index` are inverses for the n-unit sum. Lean constructs `witness`
+and proves `unbounded`. The latter takes an explicit injection of the
+atom carrier into `Fin k` and proves agreement of the programs for
+`n = k+1`. At their own size they have a separator. This limits any
+fixed model bound. The general finite-completeness question permits
+the size to depend on the programs.

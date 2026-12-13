@@ -7,6 +7,8 @@
   A clean archive reproduced all four PDFs byte for byte. All 17 pages
   were inspected. The remote tree matched the commit and anonymous downloads
   matched the README, source files, style, build script and PDFs.
+- [ ] Publish the updated constructive paper with the explicit row criterion,
+  two arbitrary arguments and the size bound. Verify the public files.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
@@ -70,6 +72,17 @@ C = E in Corollary 6. Two issues affect the route through Theorems 11–13.
   variables queried on the two constant predicates, with arbitrary domain
   types and background assumptions. It proves βη equality or constructs
   a separator using only 0 and 1 for atoms. It covers the two trees above.
+  [Rows](formal/P15/Rows.lean) proves the exact characterization of
+  reachable rows and both directions of the row criterion.
+- [Pair](formal/P15/Pair.lean) eliminates one fresh observer from finite
+  equality when both programs query it on the same two terms. The three
+  resulting equations suffice syntactically. `Probes.comparePair` returns
+  a βη proof or a β separator for `InputsIn U Γ` and `OutputIn U B`, where
+  B is the argument type. The four Boolean branches may depend on Γ.
+- [Many](formal/P15/Many.lean) uses one observer on n-tuples. Its program
+  can differ from constant right exactly when the atom admits n distinct
+  points. It has an explicit β separator at that size. For n = 3 this
+  already defeats the two-point test with four queries.
 
 ## A stronger reduction
 
@@ -89,11 +102,12 @@ general.
 
 ## Remaining work
 
-General queries can contain nonconstant functions that refer to other
-observations or to the same observer. Their possible responses need a
-joint realization theorem or an equational rule for discarding infeasible
-paths. The current paired-test construction uses a fresh observer and
-two fixed arguments at each step. It does not supply this generalization.
+Queries can refer to the observer being queried. Even with independent
+arguments, many calls to one observer may require a large finite model.
+The three-equation reduction handles a shared pair of arguments. A
+general proof still needs a way to realize compatible observations or
+discard infeasible paths by equations. The size bound rules out one
+fixed finite size for all programs.
 
 The [mathematical proof](paper/maximum.md), [direct rule comparison](paper/separation-audit.md),
 [constructive proofs](paper/constructive.md) and [review](reviews/2026-12-13.md)
