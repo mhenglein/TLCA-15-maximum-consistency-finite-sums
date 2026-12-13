@@ -40,6 +40,22 @@ for the Lean checks.
    [repository description](https://github.com/Linyxus/frontier-formal/blob/2b5b0640169b996ace7b726dc29dade9119e418f/README.md)
    limits reference solutions to smoke tests. None of this code is imported.
 
+## Closed equations in paper 1
+
+Alex K. Simpson, [Categorical completeness results for the simply-typed
+lambda-calculus](https://www.pure.ed.ac.uk/ws/portalfiles/portal/12417852/download.pdf),
+1995. Section 2 fixes the language and notation for closed terms.
+Section 5, just before Theorem 3, tests congruence by application of a
+fixed closed function, consistency by an unrelated closed pair and
+typical ambiguity by arbitrary simultaneous type substitution.
+The earlier language has no coproducts. Its base type named 0 is
+an atom. That theorem assumes βη. Problem 15 adds finite sums,
+including the initial object, and asks about competitors containing β.
+Our closed proof uses the earlier convention with the Problem 15
+language and hypothesis. It does not reconstruct Simpson’s quotient
+argument. We consulted the linked copy online, separately from the
+six local PDF digests.
+
 ## Background for paper 4
 
 Andrew M. Pitts, [Parametric polymorphism and operational equivalence](https://doi.org/10.1017/S0960129500003066),

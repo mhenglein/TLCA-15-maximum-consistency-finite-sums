@@ -6,14 +6,24 @@
 **Yes.** [Alex Simpson’s Problem 15](https://tlca.di.unito.it/opltlca/opltlcasu22.html)
 asks whether equality in all bicartesian closed categories is the greatest
 consistent typed congruence containing β and closed under type substitution.
-**[Lean proves this end to end](formal/P15/Simpson.lean)** for open terms,
-arbitrary type order, products, sums, 0 and 1. The competing congruence
-need not contain η. Maximality among extensions follows.
+Lean proves this end to end for [open terms with weakening](formal/P15/Simpson.lean)
+and [closed terms alone](formal/P15/ClosedMaximum.lean). Both results
+cover arbitrary type order, products, sums, 0 and 1. The competing
+congruence need not contain η. Maximality among extensions follows.
 
-**What changed.** `P15.identification` proves that Simpson’s categorical
-equality is exactly strong βη. `P15.simpson` transfers the previously
-checked syntactic maximum to that equality. Each category that is not a
-preorder already gives the same equations. This includes
+**Fresh review.** Simpson omits contexts in the question. His
+[earlier paper, Section 5](https://www.pure.ed.ac.uk/ws/portalfiles/portal/12417852/download.pdf#page=10)
+uses closed terms. The new proof covers this convention with finite sums
+and β alone. The [review](reviews/2026-12-13.md#fresh-review-of-the-statement)
+found no gap in the structural proof. There is a
+[counterexample](formal/P15/LocalRules.lean) if equations need not
+survive adding a variable *and* a distinction in an open context
+counts as consistency even when all closed pairs agree.
+Section 8 of the main paper explains the distinction.
+
+**Result.** `P15.identification` proves that Simpson’s categorical
+equality is exactly strong βη. Each category that is not a preorder
+already gives the same equations. This includes
 [all finite sets and functions](formal/P15/FiniteSets.lean).
 For each unequal pair, one ground type substitution separates it in
 every such category.
@@ -46,9 +56,13 @@ neither corollary. We make no claim of priority.
   [type substitution](formal/P15/Reindex.lean) make the equations of each
   category a candidate whenever some parallel arrows differ. The
   syntactic maximum then gives the reverse inclusion.
+- On closed terms, [application of fixed closed functions](formal/P15/ClosedTerms.lean)
+  suffices. The upper bound needs only one atom replaced at a time by a
+  ground type. [Ordinary β](formal/P15/Reduction.lean) consists exactly
+  of the five contraction rules closed under constructors and equivalence.
 
 **Scope.** The main theorem has no open Lean premise. The categorical
-proof uses [chosen universal properties](formal/P15/Bicartesian.lean)
+proof uses natural numbers as atom names, [chosen universal properties](formal/P15/Bicartesian.lean)
 and allows separate universe levels for objects and arrows.
 The general disjunction lives in `Prop`. The executable separator
 requires evidence of inequivalence. Paper 3 gives decision procedures

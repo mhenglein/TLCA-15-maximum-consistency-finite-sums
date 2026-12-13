@@ -12,6 +12,13 @@ The weaker question only considers extensions of that equality. A proof of
 the main inclusion may use beta conversion inside the candidate congruence.
 It may not assume that the candidate contains eta or commuting conversions.
 
+The question leaves the context implicit. We check both ordinary
+structural judgments and the closed-term convention used in
+[Simpson’s earlier work, Section 5](https://www.pure.ed.ac.uk/ws/portalfiles/portal/12417852/download.pdf#page=10).
+In the latter case only application of a fixed closed function is needed.
+Here the language includes finite sums and the competitor need only
+contain beta. These are changes from the earlier paper.
+
 ## Proof route, 13 December 2026
 
 1. Make closing contexts and type substitutions explicit. Prove that a
@@ -28,6 +35,11 @@ It may not assume that the candidate contains eta or commuting conversions.
 5. Interpret open terms as arrows in arbitrary bicartesian closed
    categories. Prove that each non-preorder gives a candidate. Use the
    syntactic maximum and soundness to identify the two theories.
+6. [Check beta directly](../formal/P15/Reduction.lean). Prove the
+   [closed maximum](../formal/P15/ClosedMaximum.lean) and test the
+   [effect of dropping weakening](../formal/P15/LocalRules.lean).
+   If consistency may be witnessed only on open judgments, dropping
+   weakening allows a proper extension of categorical equality.
 
 The [categorical theorem](../formal/P15/Simpson.lean) proves the
 requested maximum. The [finite-set instance](../formal/P15/FiniteSets.lean)

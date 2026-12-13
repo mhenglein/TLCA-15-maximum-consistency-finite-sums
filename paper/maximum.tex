@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage{tlca15}
-\renewcommand{\ProofRef}{7cd75a558134ffa320f2c9a511452a3f924adc26}
+\renewcommand{\ProofRef}{eaab7e27e9f7fedbd859ac1acf065d86fffdd63d}
 
 \begin{document}
 \workingpaper{01}{The maximum question}{Which maximum follows from separation?}
@@ -10,7 +10,8 @@ Strong $\beta\eta$ is the greatest consistent typically ambiguous
 congruence containing $\beta$. For any two parallel terms, either
 they are $\beta\eta$-equal or a ground type substitution and one
 closing context give opposite Boolean tags by $\beta$ alone.
-The proof covers open terms, the empty type and arbitrary order.
+We treat both structural open equations and relations on closed
+terms alone, including the empty type and arbitrary order.
 We explain why Scherer's Corollary~6 suffices and give an independent
 proof of the implication needed here. Lean checks the maximum for
 equality in all bicartesian closed categories. One ground substitution
@@ -42,9 +43,8 @@ $M$ of types for atoms,
 \]
 The substituted types can themselves contain atoms. The formalization
 uses natural numbers for atoms, de Bruijn indices for variables and
-explicit weakening. This states the structural convention on contexts
-used throughout. Simpson credits Richard Statman for the notion of
-typical ambiguity \cite{simpson}.
+explicit weakening. Section~8 also treats closed equations alone.
+Simpson credits Richard Statman for typical ambiguity \cite{simpson}.
 \end{definition}
 
 Let $E$ be strong $\beta\eta$ equality. Both questions require $E$ to be a
@@ -683,6 +683,137 @@ arbitrary non-preorder.
 \end{example}
 
 \newpage
+\section{Which terms must the congruence compare?}
+
+Problem~15 writes an equation without a context. Simpson's earlier
+calculus without coproducts \cite[Section~5]{simpson95} uses closed
+terms and tests compatibility by applying a fixed closed function.
+There the relation already contains $\beta\eta$ and the symbol $0$
+names a base type. Here we retain the closed convention, add finite
+sums including a genuine initial type and require only $\beta$ as
+in Problem~15. An arbitrary relation on closed terms does not come
+equipped with an extension to open judgments.
+
+\subsection{A maximum on closed terms alone}
+
+\begin{theorem}[Closed maximum]\label{maximum:closed}
+Restrict $E_{\mathrm{cat}}$ to closed terms. It is the greatest
+typically ambiguous equivalence $T$ on parallel closed terms containing
+$\beta$, leaving some pair unrelated and satisfying
+\[
+ s\ T\ t:A \ \Longrightarrow\ f\,s\ T\ f\,t:B
+ \qquad\text{for every closed } f:A\to B .
+\]
+For the upper bound the proof uses only preservation of the equation
+under each replacement of one atom occurring in $A$ by any ground type.
+\end{theorem}
+\begin{proof}
+The restriction qualifies by Theorem~\ref{maximum:categorical}
+and the two distinct tags. Conversely, if $\LeftT\ T\ \RightT$,
+apply the closed function $\lambda b.\,\ite b s t$ for any parallel
+closed $s,t$. Two $\beta$ computations give $s\ T\ t$. Hence the tags
+must differ in $T$. This also turns a proof of non-totality into an
+explicit unrelated pair. See \lean{ClosedTerms}{Closed.consistent\_iff}
+and \lean{ClosedTerms}{Closed.nontotal\_iff}.
+
+First let $s\ T\ t:A$ with $A$ ground. Interpret any internal atoms
+by empty sets. If the values differ, the construction in Section~4 gives
+a closed $f:A\to\BoolT$ with $f\,s\bconv\LeftT$ and
+$f\,t\bconv\RightT$ by Boolean canonicity. This contradicts the
+tag test. Decidable equality at $A$ now gives equal values, so
+ground completeness gives $s\beq t$. See
+\lean{ClosedTerms}{Closed.observe\_ground} and
+\lean{ClosedMaximum}{Closed.at\_ground}.
+
+For arbitrary $A$, fix a ground assignment $M$. Process the finite
+list of atoms in $A$. If $i$ still occurs, substitute $N=[i:=M(i)]$
+throughout the equation, leaving other names fixed. The result type
+loses $i$ and gains no atoms. Once it is ground we have an equation
+in $E$. Apply $M$ to this last equation in $E$. Each earlier step
+is absorbed, since $M(N(j))=M(j)$ on every atom $j$ and hence
+$M(N(w))=M(w)$ on the entire annotated term $w$. Thus $Ms\beq Mt$
+for every $M$. By soundness we have $s\ F\ t$, and Sections~4--6
+give $F=E=E_{\mathrm{cat}}$. See \lean{ClosedMaximum}{Closed.absorb},
+\lean{ClosedMaximum}{Closed.descend} and \lean{ClosedMaximum}{Closed.simpson}.
+\end{proof}
+
+\begin{example}[An atom absent from the result type]
+The closed term
+\[
+ (\lambda h:X\to X.\,\LeftT)(\lambda x:X.\,x):\BoolT
+\]
+mentions $X$ only internally. It contracts to $\LeftT$ without
+substitution. In general the ground case above requires only the
+result type to be ground. The final substitution acts on all
+annotations by stability of $E$. We never assume that the atoms in
+the result type include all the atoms in the term.
+\end{example}
+
+\newpage
+\subsection{What weakening does}
+
+Suppose now that a relation compares terms at every judgment.
+By \emph{constructor compatibility} we mean that plugging the two
+sides into the same typed one-hole constructor context preserves
+the relation, as in \lean{LocalRules}{Local.Rules}. This permits
+binding a free variable. Weakening separately carries an equation
+into a larger context by adding an unused variable.
+
+\begin{corollary}[Open equations]\label{maximum:local}
+For the upper bound, assume constructor compatibility, equivalence,
+$\beta$, and just the single substitutions of
+Theorem~\ref{maximum:closed} on closed equations. If some closed
+pair is unrelated, every open equation belongs to $E_{\mathrm{cat}}$.
+With weakening it suffices that the relation is not total.
+\end{corollary}
+\begin{proof}
+Restrict to the empty context. Compatibility with application gives
+the closed function test. Abstract each free variable on both sides
+of a related pair. Apply the upper bound of Theorem~\ref{maximum:closed},
+then undo the abstractions in $E$ by weakening, application to a
+fresh variable and $\beta$. This last step uses
+\lean{Points}{lam\_injective} only in the target. With weakening,
+equality of the closed tags collapses every context by
+Lemma~\ref{maximum:collapse}. See \lean{LocalRules}{Local.upper},
+\lean{LocalRules}{Local.consistency} and \lean{LocalRules}{Local.single\_atom}.
+\end{proof}
+
+Thus even without weakening, full typical ambiguity and a distinct
+closed pair give the same maximum under constructor compatibility.
+The target still satisfies all these conditions. This is
+\lean{LocalRules}{Local.maximum}.
+
+\begin{proposition}[A weaker convention fails]
+If we drop weakening and require only non-totality somewhere among
+open or closed judgments, even maximality can fail.
+\end{proposition}
+\begin{proof}
+Set $\Gamma\vdash s\ T\ t:A$ exactly when $\Gamma$ is empty or
+$s\beq t$. This equivalence contains $E$ and survives all type
+substitutions. In a one-hole constructor context, passing from the
+hole to the whole term preserves or reduces the context length.
+Thus an equation at the empty context stays there. All other cases
+follow by compatibility of $E$. Now $T$ relates the tags in the
+empty context, although their set denotations differ. Under $x:1$
+the set model still separates the tags at its unique input, so $T$
+does not relate them there. This proper extension fails weakening and has no
+unrelated closed pair. See \lean{LocalRules}{Local.boundary}.
+\end{proof}
+
+\begin{lemma}[Ordinary beta]
+Explicit weakening in the definition of $\beta$ adds no equations.
+\end{lemma}
+\begin{proof}
+Start with application, the two projections and the two case
+contractions. Close under constructors and equivalence. Renaming
+preserves each contraction because it commutes with filling a binder.
+It lifts through every constructor, extending the renaming by the
+identity on each bound variable. Thus by induction the closure admits
+all renamings, in particular weakening. The converse inclusion follows
+from the five generating equations. See \lean{Reduction}{Reduction.beta\_iff}.
+\end{proof}
+
+\newpage
 \section{Lean verification}
 
 The Lean 4.33.1 statements \lean{Simpson}{simpson},
@@ -708,7 +839,8 @@ Fixed reflection & \lean{Solution}{Diagrams.fixedReflection}\\
 Syntactic maximum & \lean{Solution}{Diagrams.fullMaximum}\\
 Chosen categorical structure & \lean{Bicartesian}{BCCC}\\
 Categorical identification & \lean{Simpson}{identification}\\
-Simpson's maximum & \lean{Simpson}{simpson}\\
+Simpson's maximum, open & \lean{Simpson}{simpson}\\
+Closed maximum & \lean{ClosedMaximum}{Closed.simpson}\\
 One non-preorder & \lean{Simpson}{BCCC.exact\_theory}\\
 Finite sets & \lean{FiniteSets}{finiteSets\_exact}\\
 Equation or separator & \lean{Witness}{Witness.alternative}\\
@@ -734,6 +866,9 @@ formalize Scherer's full focusing calculus or use its canonicity theorem.
 
 \begin{thebibliography}{9}
 \simpsonref
+\bibitem{simpson95}Alex K. Simpson.
+\href{https://www.pure.ed.ac.uk/ws/portalfiles/portal/12417852/download.pdf}{Categorical completeness results for the simply-typed lambda-calculus}.
+1995, Section~5, Theorem~3.
 \schererref
 \bibitem{tabatabai}Amirhossein Akbar Tabatabai.
 \href{https://arxiv.org/pdf/2408.09488v2}{An introduction to categorical proof theory}.
