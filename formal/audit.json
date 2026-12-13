@@ -1,0 +1,1221 @@
+{
+ "P15.Agree": [],
+ "P15.Ambiguous": [],
+ "P15.Assignment": [],
+ "P15.AtBits": [],
+ "P15.AtMasks": [],
+ "P15.Atoms": [],
+ "P15.Basic": [
+  "propext"
+ ],
+ "P15.BasisCtx": [
+  "propext"
+ ],
+ "P15.BasisCtx.cons": [
+  "propext"
+ ],
+ "P15.BasisCtx.distinguish": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.BasisCtx.good": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.BasisCtx.nil": [
+  "propext"
+ ],
+ "P15.BasisCtx.satisfy": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.BasisCtx.tested": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Beta": [],
+ "P15.BetaEta": [],
+ "P15.Boundary.arg": [],
+ "P15.Boundary.beyond": [
+  "propext"
+ ],
+ "P15.Boundary.bitsMiss": [
+  "propext"
+ ],
+ "P15.Boundary.cube": [
+  "propext"
+ ],
+ "P15.Boundary.cycle": [],
+ "P15.Boundary.distinct": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Boundary.endo": [],
+ "P15.Boundary.iters": [],
+ "P15.Boundary.once": [],
+ "P15.Boundary.three": [],
+ "P15.Boundary.threeDetect": [],
+ "P15.Boundary.thrice": [],
+ "P15.Boundary.triple": [],
+ "P15.Boundary.triple_ground": [],
+ "P15.Boundary.v": [],
+ "P15.Boundary.witness": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Candidate": [],
+ "P15.Candidate.reflectBool": [],
+ "P15.Canonical": [],
+ "P15.Consistent": [],
+ "P15.Contextual": [],
+ "P15.Conv": [],
+ "P15.Covered": [],
+ "P15.Cx": [],
+ "P15.D": [],
+ "P15.DataInput": [
+  "propext"
+ ],
+ "P15.DataInput.prod": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.DataInput.retract": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.DataInput.sum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Dense": [],
+ "P15.Dense.ofRetraction": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Dense.prod": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Dense.sum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Detects": [
+  "propext"
+ ],
+ "P15.Detects.arr": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Detects.prod": [
+  "propext"
+ ],
+ "P15.Detects.sum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Drop": [],
+ "P15.Env": [],
+ "P15.Env.nil": [],
+ "P15.Env.push": [],
+ "P15.Examples.NN": [],
+ "P15.Examples.X": [],
+ "P15.Examples.Y": [],
+ "P15.Examples.allOne": [],
+ "P15.Examples.allZero": [],
+ "P15.Examples.bothTags": [],
+ "P15.Examples.consistentSource": [],
+ "P15.Examples.contradiction": [],
+ "P15.Examples.differentAtSource": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Examples.emptyCloses": [],
+ "P15.Examples.emptySeparates": [],
+ "P15.Examples.first": [],
+ "P15.Examples.inhabited": [],
+ "P15.Examples.lostInNeutralModel": [],
+ "P15.Examples.needsEmpty": [],
+ "P15.Examples.neg": [],
+ "P15.Examples.noName": [],
+ "P15.Examples.noValuation": [],
+ "P15.Examples.observation": [],
+ "P15.Examples.otherModelSeparates": [],
+ "P15.Examples.repaired": [],
+ "P15.Examples.second": [],
+ "P15.Examples.variablesSeparated": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Examples.vars": [],
+ "P15.Examples.worked": [],
+ "P15.Examples.Γ₀": [],
+ "P15.Examples.Γ₁": [],
+ "P15.FiniteCompleteness": [],
+ "P15.FiniteEq": [],
+ "P15.Focused.Arg": [],
+ "P15.Focused.Ask": [],
+ "P15.Focused.Axis": [],
+ "P15.Focused.Axis.test": [],
+ "P15.Focused.Bit": [],
+ "P15.Focused.Covers": [],
+ "P15.Focused.Exchange": [],
+ "P15.Focused.Exchange.invariant": [
+  "propext"
+ ],
+ "P15.Focused.Expr": [],
+ "P15.Focused.F": [],
+ "P15.Focused.FinitePool": [],
+ "P15.Focused.J": [
+  "propext"
+ ],
+ "P15.Focused.Neutral": [],
+ "P15.Focused.Neutral.reachable": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Focused.Neutral.spine": [
+  "propext"
+ ],
+ "P15.Focused.NeutralArg": [],
+ "P15.Focused.NeutralArg.available_arg": [
+  "propext"
+ ],
+ "P15.Focused.Ordered": [],
+ "P15.Focused.Permute": [],
+ "P15.Focused.Permute.forget": [],
+ "P15.Focused.Phase": [],
+ "P15.Focused.Pool": [],
+ "P15.Focused.Safe": [],
+ "P15.Focused.Spine": [
+  "propext"
+ ],
+ "P15.Focused.Strong": [],
+ "P15.Focused.Tree": [],
+ "P15.Focused.Tree.forget": [],
+ "P15.Focused.U": [],
+ "P15.Focused.ValidAt": [],
+ "P15.Focused.argSafe": [
+  "propext"
+ ],
+ "P15.Focused.available": [
+  "propext"
+ ],
+ "P15.Focused.base": [],
+ "P15.Focused.blocker": [],
+ "P15.Focused.body": [],
+ "P15.Focused.body_ok": [
+  "propext"
+ ],
+ "P15.Focused.certificate": [
+  "propext"
+ ],
+ "P15.Focused.chooseHere": [],
+ "P15.Focused.choose_ok": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Focused.constant": [],
+ "P15.Focused.distinct_bodies": [
+  "propext"
+ ],
+ "P15.Focused.erase": [
+  "propext"
+ ],
+ "P15.Focused.eraseBody": [
+  "propext"
+ ],
+ "P15.Focused.eraseQuery": [
+  "propext"
+ ],
+ "P15.Focused.erased": [
+  "propext"
+ ],
+ "P15.Focused.exists_selector": [
+  "Classical.choice",
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Focused.fresh": [
+  "propext"
+ ],
+ "P15.Focused.hasLeft": [
+  "propext"
+ ],
+ "P15.Focused.heads": [],
+ "P15.Focused.inResults": [
+  "propext"
+ ],
+ "P15.Focused.leafSafe": [
+  "propext"
+ ],
+ "P15.Focused.leaf_count": [],
+ "P15.Focused.lit": [],
+ "P15.Focused.literal": [
+  "propext"
+ ],
+ "P15.Focused.local_failure": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Focused.merged": [],
+ "P15.Focused.named": [],
+ "P15.Focused.named_distinct": [
+  "propext"
+ ],
+ "P15.Focused.noMore": [
+  "propext"
+ ],
+ "P15.Focused.order": [],
+ "P15.Focused.ordered": [],
+ "P15.Focused.preferred": [],
+ "P15.Focused.queries": [],
+ "P15.Focused.query": [],
+ "P15.Focused.query_ok": [
+  "propext"
+ ],
+ "P15.Focused.restricted": [],
+ "P15.Focused.results": [
+  "propext"
+ ],
+ "P15.Focused.results_nested": [
+  "propext"
+ ],
+ "P15.Focused.rootSafe": [
+  "propext"
+ ],
+ "P15.Focused.saturated": [],
+ "P15.Focused.selector": [],
+ "P15.Focused.selector_valid": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Focused.shape": [
+  "propext"
+ ],
+ "P15.Focused.shift": [
+  "propext"
+ ],
+ "P15.Focused.units": [],
+ "P15.Focused.valid": [
+  "propext"
+ ],
+ "P15.Good": [],
+ "P15.Good.back": [],
+ "P15.GoodSub": [],
+ "P15.GoodSub.push": [],
+ "P15.GroundCtx": [],
+ "P15.GroundInstances": [],
+ "P15.GroundMap": [],
+ "P15.GroundMap.cx": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.GroundMap.ty": [],
+ "P15.Hole": [],
+ "P15.Hole.inst": [],
+ "P15.Hole.inst_plug": [
+  "propext"
+ ],
+ "P15.Hole.plug": [],
+ "P15.Hole.preserve": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Included": [],
+ "P15.Input": [
+  "propext"
+ ],
+ "P15.InputIn": [
+  "propext"
+ ],
+ "P15.Inputs": [
+  "propext"
+ ],
+ "P15.InputsIn": [
+  "propext"
+ ],
+ "P15.JointReflection": [],
+ "P15.Listing": [],
+ "P15.Listing.Table": [],
+ "P15.Listing.allDec": [],
+ "P15.Listing.arr": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Listing.blank": [],
+ "P15.Listing.empty": [],
+ "P15.Listing.funEq": [
+  "Quot.sound"
+ ],
+ "P15.Listing.prod": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Listing.put": [
+  "propext"
+ ],
+ "P15.Listing.put_restrict": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Listing.sum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Listing.tables": [
+  "propext"
+ ],
+ "P15.Listing.tables_cover": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Listing.total": [],
+ "P15.Listing.unit": [
+  "propext"
+ ],
+ "P15.Maximal": [],
+ "P15.Maximum": [],
+ "P15.Maximum.maximal": [],
+ "P15.Negative": [
+  "propext"
+ ],
+ "P15.Negative.good": [
+  "propext"
+ ],
+ "P15.Negative.unique": [
+  "propext"
+ ],
+ "P15.Op": [],
+ "P15.Op.pre": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Op.pre_apply": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Op.respect": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Op.wk": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Output": [
+  "propext"
+ ],
+ "P15.OutputIn": [
+  "propext"
+ ],
+ "P15.PositiveSeparation": [],
+ "P15.Presentation": [],
+ "P15.Presentation.arr": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Presentation.one": [
+  "propext"
+ ],
+ "P15.Presentation.prod": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Presentation.readTable": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Presentation.sum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Presentation.zero": [],
+ "P15.Probes.Branches": [],
+ "P15.Probes.Eight": [],
+ "P15.Probes.Failure": [],
+ "P15.Probes.Four": [],
+ "P15.Probes.Observer": [],
+ "P15.Probes.Root": [],
+ "P15.Probes.SmallSeparator": [],
+ "P15.Probes.Solve": [],
+ "P15.Probes.Solve.compare": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.Table": [],
+ "P15.Probes.Table4": [],
+ "P15.Probes.Under": [],
+ "P15.Probes.ascend": [
+  "Quot.sound"
+ ],
+ "P15.Probes.background": [],
+ "P15.Probes.blank": [],
+ "P15.Probes.blank_eq": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.checkBoth": [],
+ "P15.Probes.compareTables": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.c₀": [],
+ "P15.Probes.differentLeaves": [],
+ "P15.Probes.example_as_table": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.firstFails": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.f₀": [],
+ "P15.Probes.gate_wk": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.gate_yes": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.gated_pair": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.g₀": [],
+ "P15.Probes.incompatible": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.leaf": [],
+ "P15.Probes.mixed": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.node": [],
+ "P15.Probes.nodeUnder": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.node_eval": [
+  "Quot.sound"
+ ],
+ "P15.Probes.node_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.observed": [],
+ "P15.Probes.oneTest": [],
+ "P15.Probes.otherTest": [],
+ "P15.Probes.passes": [],
+ "P15.Probes.program": [],
+ "P15.Probes.programAt": [],
+ "P15.Probes.quad": [],
+ "P15.Probes.same": [],
+ "P15.Probes.same_observations": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.same_program": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.solveLeaf": [
+  "propext"
+ ],
+ "P15.Probes.solveNode": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.solver": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.special": [],
+ "P15.Probes.special_eq": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.table_maximum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.tag": [],
+ "P15.Probes.tree": [],
+ "P15.Probes.tree_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.trees_equal": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Probes.units": [],
+ "P15.Probes.unitsGround": [],
+ "P15.Probes.unreachable": [
+  "Quot.sound"
+ ],
+ "P15.Probes.v₁": [],
+ "P15.Probes.v₂": [],
+ "P15.Probes.v₃": [],
+ "P15.Probes.v₄": [],
+ "P15.Reads": [],
+ "P15.Reflection": [],
+ "P15.Rel": [],
+ "P15.Ren": [],
+ "P15.Ren.Match": [],
+ "P15.Ren.Match.lift": [],
+ "P15.Ren.Realizes": [],
+ "P15.Ren.Realizes.push": [],
+ "P15.Ren.comp": [],
+ "P15.Ren.thenSub": [],
+ "P15.Ren.up": [],
+ "P15.Ren.up_comp": [
+  "Quot.sound"
+ ],
+ "P15.Ren.up_sub": [
+  "Quot.sound"
+ ],
+ "P15.Represents": [],
+ "P15.Retraction": [],
+ "P15.Retraction.domain": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Search": [],
+ "P15.Separator": [],
+ "P15.Separator.collapse": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Separator.refute": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Small": [],
+ "P15.Small.arr": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Small.dense": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Sub": [],
+ "P15.Sub.Match": [],
+ "P15.Sub.Match.lift": [
+  "propext"
+ ],
+ "P15.Sub.Realizes": [],
+ "P15.Sub.Realizes.push": [
+  "Quot.sound"
+ ],
+ "P15.Sub.comp": [],
+ "P15.Sub.cons": [],
+ "P15.Sub.eta": [
+  "Quot.sound"
+ ],
+ "P15.Sub.ids": [],
+ "P15.Sub.ids_up": [
+  "Quot.sound"
+ ],
+ "P15.Sub.nil": [],
+ "P15.Sub.nil_unique": [
+  "Quot.sound"
+ ],
+ "P15.Sub.shift": [],
+ "P15.Sub.thenRen": [],
+ "P15.Sub.up": [],
+ "P15.Sub.up_comp": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Sub.up_ren": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Support.Allowed": [],
+ "P15.Support.Basis": [],
+ "P15.Support.Model": [],
+ "P15.Support.Signed": [],
+ "P15.Support.both": [],
+ "P15.Support.branch": [
+  "propext"
+ ],
+ "P15.Support.check": [],
+ "P15.Support.either": [],
+ "P15.Support.extend": [],
+ "P15.Support.find": [
+  "propext"
+ ],
+ "P15.Support.implies": [],
+ "P15.Support.keeps_names": [],
+ "P15.Support.names": [],
+ "P15.Support.neg": [],
+ "P15.Support.push": [
+  "propext"
+ ],
+ "P15.Support.repair": [
+  "propext"
+ ],
+ "P15.Support.signs": [],
+ "P15.Support.update": [],
+ "P15.SupportedSeparator": [],
+ "P15.Tested": [
+  "propext"
+ ],
+ "P15.Tested.basic": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tested.byDense": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tested.prod": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tested.reduce": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tested.retract": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tested.sum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Theory": [],
+ "P15.Theory.applyBoth": [],
+ "P15.Theory.closed": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Theory.collapse": [],
+ "P15.Theory.refl": [],
+ "P15.Theory.replace": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Theory.subst": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm": [],
+ "P15.Tm.eval": [],
+ "P15.Tm.eval_fill": [
+  "Quot.sound"
+ ],
+ "P15.Tm.eval_ren": [
+  "Quot.sound"
+ ],
+ "P15.Tm.eval_sub": [
+  "Quot.sound"
+ ],
+ "P15.Tm.eval_under": [
+  "Quot.sound"
+ ],
+ "P15.Tm.eval_wk": [
+  "Quot.sound"
+ ],
+ "P15.Tm.fill": [],
+ "P15.Tm.fill_up": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.inst": [],
+ "P15.Tm.inst_fill": [
+  "propext"
+ ],
+ "P15.Tm.inst_ren": [],
+ "P15.Tm.inst_sub": [
+  "propext"
+ ],
+ "P15.Tm.inst_under": [],
+ "P15.Tm.inst_wk": [],
+ "P15.Tm.ren": [],
+ "P15.Tm.ren_ren": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.ren_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.shift_eq": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.sub": [],
+ "P15.Tm.sub_ids": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.sub_ren": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.sub_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.twice": [
+  "propext"
+ ],
+ "P15.Tm.under": [],
+ "P15.Tm.under_fill": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.via": [],
+ "P15.Tm.via_fill": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.via_var": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.via_via": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.wk": [],
+ "P15.Tm.wk_cons": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.wk_ren": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.wk_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Tm.wk_via": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Total": [],
+ "P15.Ty": [],
+ "P15.Ty.Val": [],
+ "P15.Ty.ground": [],
+ "P15.Ty.inst": [],
+ "P15.Ty.twice": [
+  "propext"
+ ],
+ "P15.Valuation": [],
+ "P15.Var": [],
+ "P15.Var.inst": [],
+ "P15.Var.inst_pos": [
+  "propext"
+ ],
+ "P15.Var.pos": [],
+ "P15.Var.same_pos": [
+  "propext"
+ ],
+ "P15.Var.twice": [
+  "propext"
+ ],
+ "P15.agree_transport": [],
+ "P15.ambiguous": [
+  "propext"
+ ],
+ "P15.atModel": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.betaEta_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.beta_subset": [],
+ "P15.bitVariables": [],
+ "P15.bits": [],
+ "P15.bits_ground": [],
+ "P15.boolCanonical": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.branches": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.bridge": [],
+ "P15.byTag": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.candidate": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.candidate_contextual": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.candidate_finite": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.candidate_ground": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.candidate_open": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.candidate_supports": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.change_input": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.close": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.closedGood": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.closed_ext": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.compareOpen": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.compareSupports": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.constructiveSeparation": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.contextual_finite": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.ctx": [],
+ "P15.curryOp": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.curry_apply": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.dataArrow": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.dataAtom": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.dataOne": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.dataZero": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.denseOne": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.denseZero": [],
+ "P15.detectsAtom": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.detectsOne": [
+  "propext"
+ ],
+ "P15.detectsZero": [
+  "propext"
+ ],
+ "P15.different": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.dropBinder": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.emptyAtoms": [],
+ "P15.emptyHasNoClosedTerm": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.envChange": [],
+ "P15.eta_finite": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.finite_ambiguous": [
+  "propext"
+ ],
+ "P15.finite_candidate": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.finite_contextual": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.finite_iff_instances": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.finite_maximum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.fromOne": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.fromProd": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.fromSum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.fromZero": [],
+ "P15.fundamental": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.gated_hit": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.ground_complete": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.ground_small": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.hit": [],
+ "P15.hit_same": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.hit_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.inLeft": [],
+ "P15.inRight": [],
+ "P15.input_ok": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.inputs_ok": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.instances_maximum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.iteLeft": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.iteRight": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.iteScrut": [],
+ "P15.iteTm": [],
+ "P15.ite_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.ite_wk": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.lamCongr": [],
+ "P15.lam_injective": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.maskGround": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.maskMatch": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.maskProperties": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.maskTheory": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.maskedFunction": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.masks": [],
+ "P15.maximal": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.maximal_iff_finite": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.maximum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.maximum_iff_finite": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.maximum_iff_joint": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.maximum_iff_maximal": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.maximum_of_contextual": [],
+ "P15.moveCaseArg": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.moveCaseFun": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.no": [],
+ "P15.openDecision": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.output_ok": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.pack": [],
+ "P15.pairCongr": [],
+ "P15.present": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.proper_extension_collapses": [
+  "Classical.choice",
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.reflection_iff_finite": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.repack": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.run": [],
+ "P15.run_no": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.run_yes": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.sameInst": [],
+ "P15.scan": [],
+ "P15.separate": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.separateSupports": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.separate_of_reflection": [
+  "Classical.choice",
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.sound": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.splitCongr": [],
+ "P15.sum_cases": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.sum_expand": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.supports_complete": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.thenMap": [],
+ "P15.theory": [],
+ "P15.tryMasks": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.twicePre": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.twice_ctx": [
+  "propext"
+ ],
+ "P15.two": [],
+ "P15.two_point_complete": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.uncurryOp": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.unpack": [],
+ "P15.unpackClosed": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.valuations": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.valuations_cover": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.yes": []
+}

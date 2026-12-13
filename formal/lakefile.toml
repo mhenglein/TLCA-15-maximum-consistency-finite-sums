@@ -1,0 +1,7 @@
+name = "problem15"
+version = "0.1.0"
+defaultTargets = ["P15"]
+[leanOptions]
+warningAsError = true
+[[lean_lib]]
+name = "P15"

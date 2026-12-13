@@ -1,0 +1,73 @@
+# State on 13 December 2026
+
+## The unrestricted question
+
+Let E denote strong βη, F equality in all closed-type finite models, C
+contextual equivalence, and G βη after every ground type substitution.
+Types include 0, 1, +, ×, → and atoms. Equality is on open judgments.
+A candidate is consistent, closed under all simultaneous type substitutions
+and a typed congruence containing β. Consistency means that some equation
+fails, expressed as the negation of totality.
+
+Lean proves that E is a candidate, E ⊆ F, C = F = G extensionally, and F is
+greatest among candidates. Consequently the following claims are equivalent.
+
+- E is greatest among candidates.
+- Every candidate extending E is included in E.
+- F ⊆ E.
+- C ⊆ E.
+- G ⊆ E.
+
+The last statement, `P15.JointReflection`, is unproved for unrestricted
+types. The equivalence is unconditional. The theorem `P15.maximum` has
+`P15.Reflection` as an explicit input. Its axiom report cannot discharge
+a hypothesis. The Lean target uses the ordinary strong sum and empty-type
+equations. The identification of this presentation with equality in all
+bicartesian closed categories is a mathematical argument outside Lean.
+
+## Proof audit
+
+[Scherer’s long version](https://arxiv.org/pdf/1610.01213v3) states
+C = E in Corollary 6. Two issues affect the route through Theorems 11–13.
+
+1. In `u : (X → 0) → 0` the context is consistent, with no variable
+   of type X. The interpretation in Definition 12 gives X no points.
+   Now `u (λz:0. z)` proves 0. This invalidates the consistency argument
+   in the appendix. Choosing all atoms inhabited also fails for `X → 0`.
+2. Take `f : (X → 2) → 2`, `g : (Y → 2) → 2`, `c : X → Y → 0` and
+   `z : 1`, with `2 = 1 + 1`. Ask f and g about their respective
+   constant left and right functions. The answers `L,R,L,R` cannot
+   occur together. A table returning L just there and a table returning
+   R everywhere give βη-equal terms. Their saturated trees appear
+   distinct under the printed permutation rules. This challenges
+   Theorem 13 as stated. The check of the correspondence to the paper
+   is manual. Lean checks a local focused fragment, its selector and
+   its labelled match permutations, plus the ordinary-term equality.
+
+## What works beyond the bridge
+
+- `Support.find` either gives a term of 0 in the original context or a
+  valuation after choosing each atom empty or of a prescribed inhabited
+  finite size. This solves context consistency. It does not force a
+  requested list of answers from higher-order variables.
+- `compareSupports` is complete for the exact `InputsIn U` and `OutputIn U`
+  in [TwoPoint](formal/P15/TwoPoint.lean). U lists atoms allowed to be
+  empty. Covered negative inputs can have arbitrary domains. Unrestricted
+  endomorphism inputs already defeat a uniform two-element test.
+- `Probes.compareTables` handles any finite list of independent observer
+  variables queried on the two constant predicates, with arbitrary domain
+  types and background assumptions. It proves βη equality or constructs
+  a separator using only 0 and 1 for atoms. It covers the two trees above.
+
+## Remaining work
+
+General queries can contain nonconstant functions that refer to other
+observations or to the same observer. Their possible responses need a
+joint realization theorem or an equational rule for discarding infeasible
+paths. The current paired-test construction uses a fresh observer and
+two fixed arguments at each step. It does not supply this generalization.
+
+The source search is bounded. See the [search record](sources/README.md).
+The later categorical notes repeat the finite completeness result.
+I found no exact completed Lean proof to replay and no published correction
+addressing these examples.

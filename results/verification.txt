@@ -1,0 +1,55 @@
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Clean build passed for 32 modules
+P15.Probes.table_maximum {R : Rel} (h : Candidate R) (Γ : Cx) (As : List Ty) (s t : Probes.Table As)
+  (e : R (Probes.programAt Γ As s) (Probes.programAt Γ As t)) :
+  BetaEta (Probes.programAt Γ As s) (Probes.programAt Γ As t)
+P15.Probes.compareTables (Γ : Cx) (As : List Ty) (s t : Probes.Table As) :
+  Search (BetaEta (Probes.programAt Γ As s) (Probes.programAt Γ As t))
+    (Probes.SmallSeparator (Probes.programAt Γ As s) (Probes.programAt Γ As t))
+P15.Probes.example_as_table (r : Probes.Table4) : Probes.programAt Probes.background [X, Y] r = Probes.program r
+P15.supports_complete {Γ : Cx} {A : Ty} {U : List Nat} (γ : InputsIn U Γ) (a : OutputIn U A) {s t : Tm Γ A} :
+  AtMasks U s t ↔ BetaEta s t
+P15.separateSupports {Γ : Cx} {A : Ty} {U : List Nat} (γ : InputsIn U Γ) (a : OutputIn U A) (s t : Tm Γ A)
+  (ne : ¬BetaEta s t) : SupportedSeparator U s t
+P15.maximum (reflection : Reflection) : Maximum BetaEta
+P15.maximum_iff_joint : Maximum BetaEta ↔ JointReflection
+P15.finite_maximum : Maximum FiniteEq
+P15.maximum_iff_maximal : Maximum BetaEta ↔ Maximal BetaEta
+P15.two_point_complete {Γ : Cx} {A : Ty} (γ : Inputs Γ) (a : Output A) {s t : Tm Γ A} : AtBits s t ↔ BetaEta s t
+P15.constructiveSeparation {Γ : Cx} {A : Ty} (γ : Inputs Γ) (a : Output A) (s t : Tm Γ A) (ne : ¬BetaEta s t) :
+  Separator bits s t
+P15.Support.repair {Γ : Cx} (K : Assignment) (k : GroundMap K) (seed : (i : Nat) → D (K i))
+  (consistent : ∀ (a : Tm Γ Ty.zero), False) : Support.Model Γ K
+P15.Probes.same_program : BetaEta (Probes.program Probes.special) (Probes.program Probes.blank)
+P15.Focused.exists_selector :
+  ∃ g,
+    (∀ (Γ : List Focused.F) (S : Focused.Pool),
+        (∀ (n : Focused.Expr) (p : Focused.F), S n p → Focused.Neutral Γ p.down) → Focused.ValidAt Γ S (g Γ S)) ∧
+      ∀ (Γ : List Focused.F) (S : Focused.Pool),
+        Focused.Safe Γ →
+          (∀ (n : Focused.Expr), n ∈ Focused.preferred Γ → S n Focused.Bit) →
+            ∀ (n : Focused.Expr) (p : Focused.F), g Γ S n p ↔ n ∈ Focused.preferred Γ ∧ p = Focused.Bit
+P15.Focused.named_distinct : ¬Focused.Permute (Focused.named Probes.special) (Focused.named Probes.blank)
+P15.Focused.local_failure :
+  Focused.J [] (List.map Focused.shift Focused.base) (Focused.Phase.invN Focused.Bit.down)
+      (Focused.saturated Probes.special) ∧
+    Focused.J [] (List.map Focused.shift Focused.base) (Focused.Phase.invN Focused.Bit.down)
+        (Focused.saturated Probes.blank) ∧
+      ¬Focused.Exchange (Focused.body Probes.special) (Focused.body Probes.blank) ∧
+        Focused.erase (Focused.saturated Probes.special) = some (Probes.program Probes.special) ∧
+          Focused.erase (Focused.saturated Probes.blank) = some (Probes.program Probes.blank) ∧
+            BetaEta (Probes.program Probes.special) (Probes.program Probes.blank) ∧
+              Contextual (Probes.program Probes.special) (Probes.program Probes.blank)
+P15.Boundary.distinct : ¬BetaEta thrice once
+P15.Examples.lostInNeutralModel : BetaEta yes no
+Exact dependency sets passed for 522 declarations
+  262  none
+  3  Classical.choice, Quot.sound, propext
+  15  Quot.sound
+  171  Quot.sound, propext
+  71  propext
+Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
+Module kernel replay passed for 32 modules
+Fresh kernel replay passed including imports
+Formal input SHA-256 9ae6bbbbdb09d6d1d33724ba4541625ef08f0881cda649028516a268af48ad18
+PASS
