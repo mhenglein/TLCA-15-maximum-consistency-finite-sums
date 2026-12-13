@@ -56,6 +56,12 @@ counterexample for the full implication.
   all five PDFs, including the unchanged main paper. GitHub matched
   all 107 files. The 63 public downloads matched at the commit and
   on `main`. Only `main` was present, with no open issues or pull requests.
+- [x] Published [the structural diagram and block tests](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/c220346393432309df3df4ceff933a611d5b0131).
+  All five PDFs reproduced byte for byte from a clean archive. We
+  inspected the eight changed pages of paper 5. The other three renders
+  matched the earlier inspected pages. GitHub matched all 117 files.
+  The 73 anonymous downloads matched at the commit and on `main`. The
+  only branch was `main` and no issues or pull requests were open.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
