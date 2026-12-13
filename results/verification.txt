@@ -1,5 +1,5 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Clean build passed for 54 modules
+Clean build passed for 61 modules
 P15.Probes.reachable_iff {As : List Ty} (Γ : Cx) (r : Row As) :
   Reachable Γ r ↔ ∀ (a : Tm (r.need Ty.one :: Γ) Ty.zero), False
 P15.Probes.table_iff_rows (Γ : Cx) (As : List Ty) (s t : Table As) :
@@ -99,14 +99,27 @@ P15.Guarded.recover_sum {Γ : Cx} {A B : Ty} (s t : Tm Γ (A.sum B)) (e : BetaEt
 P15.Guarded.single_target {A : Ty} {i : Nat} (h : ∀ (j : Nat), j ∈ targets A → j = i) : CaseAt i A
 P15.Guarded.atomCase_iff_other : AtomCase ↔ OtherAtom
 P15.Guarded.maximum_iff_other : Maximum BetaEta ↔ OtherAtom ∧ LongForms.LongReflection
-Exact dependency sets passed for 855 declarations
-  376  none
+P15.Tracking.track {Γ : Cx} {A L : Ty} (d : Tm Γ L) (s : Tm Γ A) (k : Tm Γ (Tracking.Label L A)) :
+  ∃ t, Tracking.Match L A s t ∧ Tracking.Tracks L A t k
+P15.Tracking.Seen.compare {Γ Δ : Cx} {A B : Ty} {i : Nat} {p : Tm Γ two} (a : Tracking.Args Γ i A)
+  (b : Tracking.Args Γ i B) (f : Var Γ A) (g : Var Γ B) (h : Tracking.Seen p (a.call (var f)) (b.call (var g)))
+  (σ : P15.Sub Γ Δ) (k : Tracking.Palette two Γ Δ) :
+  Tracking.Along (sub σ p) (Tracking.Args.read σ a (k f)) (Tracking.Args.read σ b (k g))
+P15.Tracking.solves {Γ : Cx} {A : Ty} (s : Tm Γ A) (h : LongForms.Long s) : Tracking.Solves s
+P15.Tracking.simple_cancel {Γ : Cx} {A : Ty} {s t : Tm Γ A} (c : ∀ ⦃B : Ty⦄ (a : Var Γ B), Simple B) (a : Simple A)
+  (h : BetaEta ((var Var.vz).app s.wk) ((var Var.vz).app t.wk)) : BetaEta s t
+P15.Tracking.fixed_iff_boolean : FixedReflection ↔ Tracking.BooleanReflection
+P15.Tracking.fixed_iff_tree : FixedReflection ↔ Tracking.TreeReflection
+P15.Tracking.maximum_iff_cancel : Maximum BetaEta ↔ Tracking.Cancellation ∧ Tracking.BooleanReflection
+P15.Tracking.maximum_iff_paths : Maximum BetaEta ↔ OtherAtom ∧ Tracking.PathReflection
+Exact dependency sets passed for 957 declarations
+  406  none
   3  Classical.choice, Quot.sound, propext
-  18  Quot.sound
-  358  Quot.sound, propext
-  100  propext
+  20  Quot.sound
+  418  Quot.sound, propext
+  110  propext
 Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
-Module kernel replay passed for 54 modules
+Module kernel replay passed for 61 modules
 Fresh kernel replay passed including imports
-Formal input SHA-256 ebd34324868040b1698964973b371b280c871aa63bd187fdff524ec131288974
+Formal input SHA-256 c26d27ff2ae2e84885673b65a244b992818082fb28ab5e09dea4f86d01505280
 PASS
