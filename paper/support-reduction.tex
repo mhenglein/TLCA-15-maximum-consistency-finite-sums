@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage{tlca15}
-\renewcommand{\ProofRef}{44c615009be841263b63d2855a1c4b737612a28a}
+\renewcommand{\ProofRef}{bf0f6d8cf27d5f56c376a7d0b8e7ece31b55e91a}
 \newcommand{\ACase}{\mathsf{AtomCase}}
 \newcommand{\FRef}{\mathsf{FixedReflection}}
 \newcommand{\agree}{\mathrel{\sim}}
@@ -10,10 +10,10 @@
 
 \begin{summary}
 \result{Partial solution.} For Simpson's problem \cite{simpson}, Lean
-proves our atom case rule for Boolean results in every context. In general,
-we need only consider a split on $X$ with result a different atom $Y$.
-The other question concerns finite reflection for long forms over one
-pointed atom and Booleans. Both remaining questions are open here.
+proves our atom case rule for Boolean results in every context.
+We also prove cancellation of a fresh Boolean predicate at simple types.
+Two questions remain here. Can we discharge a split on $X$ at a different
+result atom $Y$? Can we refute every infeasible path of Boolean calls?
 \end{summary}
 
 \section{Splitting on one atom}
@@ -528,6 +528,177 @@ distinct split and result atoms. By \lean{AtomicTarget}{maximum\_iff\_other},
 Applying a fresh $k:Y\to\BoolT$ gives $k(s)\beq k(t)$ by Section~9.
 Recovering $s\beq t$ from this observation would need a further argument.
 Neither conjunct is proved in general here.
+
+\lead{Another formulation.} Call the rule taking $k(s)\beq k(t)$ to
+$s\beq t$ for a fresh Boolean predicate \emph{cancellation}. Allow
+arbitrary contexts and result types in this definition. Cancellation
+would prove $\ACase$ by applying Section~9 after adding $k$.
+
+Maximum itself would imply cancellation. In a ground model, if the
+values of $s,t$ differ at an environment, give $k$ the characteristic
+function of the value of $s$. Equality on the finite carrier is decidable.
+The resulting different tags contradict the premise. Thus $s,t$ agree
+in every finite test, and maximum implies $s\beq t$ by finite completeness.
+See \lean{BooleanReflection}{finite\_cancel}. Together with Section~13
+this gives \lean{BooleanReflection}{maximum\_iff\_cancel}.
+
+\newpage
+\section{Recording the arguments of a call}
+
+Return to the simple types $Z,\BoolT,A\to B$ of Section~6. We will prove
+\[
+  \frac{\Gamma,k:A\to\BoolT\vdash k(s)\beq k(t)}
+       {\Gamma\vdash s\beq t}
+  \qquad\text{if all types in $\Gamma$ and $A$ are simple.}
+\]
+Here $k$ is fresh. We use a second component at each atom to learn
+which variable produced a value and which arguments it received.
+Terms in the premise may still have arbitrary internal types.
+
+\lead{Equality along a path.} For $p:\BoolT$ in $\Gamma$ write
+$s=_p t$ if for every $z$ of the same type,
+\[
+     (\ite p s z)\beq(\ite p t z).
+\]
+Here $p,s,t$ share one substitution. Taking $z=t$ gives
+$(\ite p s t)\beq t$. The converse follows by the repeated-test law.
+It is stable under substitution and application. It also permits
+abstraction when the test comes from the outer context.
+See \lean{Along}{Along.mk} and \lean{Along}{Along.abs}.
+
+Write $s\sim_p t$ if $k(s)=_p k(t)$ for a fresh Boolean predicate $k$.
+Equivalently, this holds after every substitution, for every predicate
+in the new context. One direction substitutes for the fresh variable,
+the other weakens by it. This condition survives type substitution by
+the fresh-variable formulation. See \lean{Seen}{Seen.inst}.
+
+\lead{Labels.} Let $M$ send every atom $X$ to $X\times\BoolT$.
+Use Section~4 with the raw atomic relation $x\beq\pi_1 y$. Pairing
+with $\LeftT$ and taking the first projection supply the maps of
+Section~5. Thus we can decode any related argument. For a variable
+\[
+          f:A_1\to\cdots\to A_n\to X
+\]
+choose an arbitrary term $\ell_f:A_1\to\cdots\to A_n\to\BoolT$.
+The variables can receive independent labels. For a substitution
+$\sigma$ we can choose a related $\tau$ for $M\Gamma$ so that
+\[
+ \pi_2\big((M(f\,a_1\cdots a_n))[\tau]\big)
+   \beq \ell_f\,(a_1[\sigma])\cdots(a_n[\sigma]).
+\]
+At an atom pair the given term with its label. At a function, take
+the new argument, decode it and feed the decoded term to both the
+original function and the label. Recurse on the result and abstract.
+Recovery identifies the decoded term with the original argument.
+At other types use the ordinary encoding. See \lean{Tracking}{track}.
+
+The fundamental lemma applies even to arguments containing $f$.
+It also gives $p[\sigma]\beq(Mp)[\tau]$, since the Boolean relation
+preserves both tags. Thus the recorded information does not alter
+the path on which we compare calls.
+
+\newpage
+\section{Cancelling a fresh predicate}
+
+\result{Call lemma.} Suppose two fully applied variable calls of
+result type $Z$ satisfy $f\,\vec a\sim_p g\,\vec b$. Apply the type
+substitution of Section~11 and the related environment. Take the
+second projection as the predicate. For every choice of labels,
+\[
+       \ell_f\,\vec a[\sigma]=_{p[\sigma]}\ell_g\,\vec b[\sigma].
+\]
+See \lean{Seen}{Seen.compare}. The labels may depend on parameters
+in the target context.
+
+If $f$ and $g$ are distinct, give them opposite constant labels.
+Then $\LeftT=_p\RightT$, so any two terms agree along $p$ by a
+case expression. If the heads coincide, choose the common label
+to apply an arbitrary predicate to the first argument and ignore
+all others. This proves $a_1\sim_p b_1$. Ignore the first argument
+instead and repeat for the rest. See \lean{Calls}{Reads.input}
+and \lean{Calls}{Reads.tail}. The zero-argument case requires no tests.
+
+\result{Theorem.} For any two long forms, $s\sim_p t$ implies $s=_p t$.
+Induct on the first form, splitting tests of the other form when
+necessary.
+\begin{itemize}
+\item At a Boolean result take the identity predicate.
+\item At lambdas, work in the context extended by the argument.
+Test each function by applying it to that argument and then applying
+an arbitrary predicate to the result. This proves the premise on the
+bodies. Use induction and abstraction.
+\item At a test of $q$ on the first side, use the two refined paths
+\[
+      p_l=\ite q p \RightT,\qquad p_r=\ite q \RightT p .
+\]
+On $p_l$ the test selects its left branch, on $p_r$ the right one.
+Move the predicate through the test and use the repeated-test law.
+Induction on the branches gives equality on both refined paths,
+which recombine by sum $\eta$. See \lean{Seen}{Seen.left}
+and \lean{Along}{Along.join}.
+\item At a neutral of type $Z$, first split any tests on the other
+side by induction on that tree. Both leaves are now calls. Apply the
+call lemma. For equal heads each pair of corresponding arguments
+satisfies the induction hypothesis on the first argument tree.
+Application preserves the resulting equalities along $p$.
+\end{itemize}
+See \lean{Cancel}{solves}. Setting $p=\LeftT$ and normalizing both
+sides by Section~7 gives \lean{Cancel}{simple\_cancel}. Neither finite
+completeness nor the unrestricted atom case rule enters this proof.
+
+\lead{Example.} Suppose a fresh $k$ equates $k(f^3z)$ and $k(fz)$.
+The outer call to $f$ can record a predicate of its input, giving
+$f^2z\sim_{\LeftT}z$. Now give $f$ and $z$ different constant labels.
+This would equate the two tags, impossible in this context. The
+argument uses the same $f$ throughout.
+
+\newpage
+\section{The finite question as a single path}
+
+\result{Boolean reduction.} $\FRef$ is equivalent to each of the
+following statements.
+\begin{enumerate}
+\item In every context, a Boolean term equal to $\LeftT$ in all finite
+tests is provably equal to $\LeftT$.
+\item The same holds for long Boolean forms in simple contexts with
+a term of $Z$.
+\end{enumerate}
+For the first implication, split on all interface atoms as in Section~1.
+Only Boolean conclusions occur, so Section~9 suffices to remove the
+splits. The second statement is a restriction. To return to $\FRef$,
+use Section~6 and take $z:Z\vdash s,t:A$ with finite agreement.
+Add $k:A\to\BoolT$ and normalize the test comparing $k(s)$ and $k(t)$.
+It is always left. The second statement yields $k(s)\beq k(t)$,
+and Section~12 cancels $k$. See \lean{BooleanReflection}{fixed\_iff\_tree}.
+Thus maximum is also equivalent to unrestricted cancellation together
+with statement~1, by Section~10.
+
+\lead{Paths.} Start with $\LeftT$. For each required reply to a
+neutral Boolean call $q$, refine the current path $p$ to $p_l$ or
+$p_r$ as in Section~12. The result is left exactly when every reply
+matches. Calls may be repeated and arguments may contain other calls.
+For example, require $k(f^3z)$ to be left and $k(fz)$ to be right.
+At two points the path is impossible by $f^3=f$. At three points
+take a three-cycle and choose $k$ left only at $z$.
+
+\result{Path reflection.} In a simple context with a term of $Z$,
+suppose every path that is right in every finite test is provably
+right. This implies statement 2. Descend the tree from the initial
+path. Maintain that in every finite test satisfying the current path,
+the current subtree evaluates to left. At a left leaf the goal holds.
+At a right leaf the path is impossible, so path reflection gives
+$p\beq\RightT$. Both tags then agree along $p$. At a test combine the
+two results by \lean{Along}{Along.join}. Conversely statement 1 handles
+an impossible path by comparing it with the right tag. This proves
+\lean{Paths}{fixed\_iff\_paths}.
+
+Thus \lean{Paths}{maximum\_iff\_paths} gives the exact equivalence
+\[
+ \operatorname{Maximum}(E)\iff
+ \mathsf{OtherAtom}\ \land\ \mathsf{PathReflection}.
+\]
+Both conjuncts remain open here. In particular a syntactically possible
+list of replies would need a model respecting all uses of each function.
 
 {\small\begin{thebibliography}{9}
 \simpsonref

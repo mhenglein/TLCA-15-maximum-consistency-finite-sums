@@ -17,18 +17,20 @@ greatest such congruence. Lean also proves that maximum and maximality
 of βη are equivalent here. We have constructive separation algorithms
 for restricted terms and an example requiring arbitrarily large models.
 
-**New result.** Suppose an equation follows both after adding an X
-and after adding a function from X to 0. Lean proves the original
-equation for [Boolean results in every context](formal/P15/BooleanCase.lean).
-[Paper 4](paper/support-reduction.pdf) and [the Lean proof](formal/P15/AtomicTarget.lean)
-reduce the unrestricted claim to two questions.
+**New results.** Lean proves the [atom case rule for Booleans](formal/P15/BooleanCase.lean)
+in every context. For types built from one atom, Booleans and arrows,
+Lean also proves [cancellation](formal/P15/Cancel.lean). With a fresh
+Boolean predicate k, `k s = k t` implies `s = t`.
+[Paper 4](paper/support-reduction.pdf) and [the Lean equivalence](formal/P15/Paths.lean)
+leave two questions.
 
-1. Does the same rule hold when the result is a different atom Y?
-   This is equivalent to the full [`AtomCase`](formal/P15/Split.lean).
-2. In context `z : Z`, does finite agreement imply βη for [long forms](formal/P15/LongForms.lean)
-   made from lambdas, variable calls and Boolean tests? Lean proves
-   this is equivalent to [`FixedReflection`](formal/P15/Fixed.lean).
-   Every function order is still allowed.
+1. Suppose an equation follows both after adding an X and after adding
+   a function from X to 0. Does it follow for a different result atom Y?
+   This [remaining case](formal/P15/AtomicTarget.lean) is equivalent to `AtomCase`.
+2. Consider a list of required replies to Boolean calls in a simple
+   context with a term of the atom. If no finite model gives these
+   replies, can βη prove the test always fails? This is equivalent to
+   [`FixedReflection`](formal/P15/Fixed.lean). Calls may repeat and nest.
 
 ## Working papers
 

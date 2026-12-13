@@ -23,6 +23,11 @@
   The four PDFs reproduced from the clean archive, with seven pages in
   the fourth paper. All 71 GitHub files matched the commit, with 26
   anonymous downloads checked against the commit and `main`.
+- [x] Published [the Boolean proof and remaining atomic equation](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/c3aaa3cd5c8fcb78a71d84a69adccf0eada17428).
+  The fourth paper has ten inspected pages. All four PDFs reproduced
+  byte for byte. The GitHub tree matched 78 files. The 33 anonymous
+  downloads matched both the publication commit and `main`. Only
+  `main` was present, with no open issues or pull requests.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
@@ -60,6 +65,8 @@ of the same type. See [the checked example](formal/P15/Examples.lean).
 | Every term at a simple interface has a βη-equal long form. This removes arbitrary intermediate types from the last question. | [Normalization and the final equivalence](formal/P15/LongForms.lean) |
 | The atom case rule holds for Booleans in every context. | [Conditional equations](formal/P15/GuardEq.lean), [lifts](formal/P15/GuardedLift.lean), [handling subtypes](formal/P15/Activity.lean), [Boolean proof](formal/P15/BooleanCase.lean) |
 | Only a split on X with result a different atom Y remains for this rule. | [Sum recovery](formal/P15/SumRecovery.lean), [induction on results](formal/P15/AtomicTarget.lean) |
+| A fresh Boolean predicate cancels on long forms, and hence at simple interfaces. | [Recording](formal/P15/Tracking.lean), [path equations](formal/P15/Along.lean), [predicates](formal/P15/Seen.lean), [calls](formal/P15/Calls.lean), [cancellation](formal/P15/Cancel.lean) |
+| Fixed reflection is equivalent to Boolean reflection in arbitrary contexts and to refuting infeasible paths at simple types. | [Boolean results](formal/P15/BooleanReflection.lean), [path equivalence](formal/P15/Paths.lean) |
 | Context consistency admits a constructive finite witness, allowing empty atoms. | [Support](formal/P15/Support.lean) |
 | A finite search returns a βη proof or an explicit β separator for an open fragment, including covered negations. | [Scope](formal/P15/TwoPoint.lean), [search](formal/P15/Algorithm.lean), [boundary](formal/P15/Boundary.lean) |
 | Two distinct decision trees have βη-equal ordinary terms. The link to the published focusing rules needs a mathematical reading. | [Terms](formal/P15/Probes.lean), [focused fragment](formal/P15/Focused.lean), [erasure](formal/P15/Exchange.lean), [names and selector](formal/P15/Labels.lean) |
@@ -230,14 +237,49 @@ Induction on the result type gives [`Guarded.maximum_iff_other`](formal/P15/Atom
 Maximum BetaEta ↔ OtherAtom ∧ LongReflection.
 ```
 
+## Cancelling a fresh predicate
+
+In [`Tracking.simple_cancel`](formal/P15/Cancel.lean), all context
+variables and the result have types built from Z, 2 and arrows.
+The compared terms can use the full calculus. In this setting, βη
+equality of `k s` and `k t` for one fresh predicate implies `s = t`.
+The proof replaces every atom X by X × 2. It uses the second component
+to record which variable was called or the answer to a chosen predicate
+on an argument. The first component preserves old values, including
+those used by nested calls. This lets the proof descend into arguments
+without assuming the call was independent of the function being called.
+
+[`Tracking.fixed_iff_boolean`](formal/P15/BooleanReflection.lean) shows
+that `FixedReflection` is equivalent to proving all finite Boolean
+tautologies in arbitrary contexts. With fixed reflection, split on the
+interface atoms and discharge each split by `boolean_atomCase`. In the
+other direction we only need the simple case with a term of Z. Test a
+pair of terms with a fresh predicate, normalize their Boolean comparison,
+then cancel the predicate.
+
+Finally [`Tracking.maximum_iff_paths`](formal/P15/Paths.lean) gives
+
+```text
+Maximum BetaEta ↔ OtherAtom ∧ PathReflection.
+```
+
+In `PathReflection` the context is simple and has a term of Z.
+A path requires specified Boolean answers to finitely many variable
+calls with long arguments. If the required answers are impossible
+in all finite interpretations, the path test should be provably right.
+For example, the [tests](formal/Smoke.lean) require `k (f³ z)` to be
+left and `k (f z)` right. This fails at two points and works at three.
+
 ## Remaining work
 
 We have no proof or counterexample for either conjunct. In `OtherAtom`
 the result is an atom Y distinct from the atom X of the split. A fresh
-predicate `k : Y → 2` gives `k s = k t` by the Boolean proof. Recovering
-`s = t` still needs justification.
+predicate `k : Y → 2` gives `k s = k t` by the Boolean proof. Extending
+cancellation to arbitrary interfaces would suffice. The proof for
+long forms only handles variables that return an atom through a series
+of applications. It does not cover a payload extracted from an open sum.
 
-For `LongReflection` a possible next step is to separate long forms
+For `PathReflection` a possible next step is to separate long forms
 by a finite list of calls, keeping the answers to repeated calls compatible.
 
 Queries can refer to the observer being queried. Even with independent
