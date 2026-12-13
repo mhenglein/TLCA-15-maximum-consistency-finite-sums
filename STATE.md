@@ -88,6 +88,27 @@ The [verification log](results/verification.txt) records both kernel replays.
   issues or pull requests. No branch or issue needed cleanup.
   In that edition the categorical comparison was on paper. The separator program
   requires a proof of inequivalence. See the scope notes below.
+- [x] Published [the categorical maximum and finite-set corollary](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/9aff351f9a9fcaf87821a0dc52942930313d71ab)
+  on public `main` at `9aff351f9a9fcaf87821a0dc52942930313d71ab`.
+  The [proof and review revision](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/7cd75a558134ffa320f2c9a511452a3f924adc26)
+  records 117 modules, 1664 exact axiom sets, 74 executable guards
+  and both kernel replays. The [formal inputs](results/verification.txt)
+  are unchanged from `4a32f4768279e9b48a5230507cd4083f80d45e2c`.
+  The proof of Simpson’s original maximum is complete in the stated
+  formalization. The two reviews are internal AI reviews. The project
+  has no GitHub Actions workflows. Both [reproduction commands](README.md#reproduce)
+  ran locally with the pinned tools and the cached TeX bundle.
+  All five PDFs reproduced byte for byte from a clean archive. The
+  52 pages matched inspected renders. The local checks covered 312
+  Lean citations. All 130 GitHub file links in the PDFs matched the
+  linked revisions. Eight further links cite literature and one
+  points to the repository. The GitHub tree matched all 143 files.
+  Anonymous downloads of 100 files matched at the commit and on
+  public `main`. Only `main` was present. There were no open issues
+  or pull requests, so no cleanup was needed. The updated PDF
+  SHA-256 digests are
+  - [Main paper](paper/maximum.pdf) `05c7783195d28995b37659c038b2f9bdcd4636c0fba461fefdc89298f7909282`
+  - [Finite traces](paper/finite-traces.pdf) `b1d690b6e91c30540a476b4ac45534bea6f907e50bfd56755b4731c6f370f9bb`
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
