@@ -7,8 +7,14 @@
   A clean archive reproduced all four PDFs byte for byte. All 17 pages
   were inspected. The remote tree matched the commit and anonymous downloads
   matched the README, source files, style, build script and PDFs.
-- [ ] Publish the updated constructive paper with the explicit row criterion,
-  two arbitrary arguments and the size bound. Verify the public files.
+- [x] Published the revised [constructive paper](paper/constructive.pdf)
+  and [LaTeX](paper/constructive.tex) at
+  [0dfc32c](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/0dfc32c5b15549e5a6f7a79c6a82007f8baab501).
+  This adds the checked row theorem, two arbitrary arguments and the size
+  bound. All four PDFs reproduced from that commit. The revised paper
+  has six inspected pages, bringing the total to 19. GitHub matched all
+  67 tracked files and 17 anonymous downloads byte for byte, including
+  every paper source and PDF, the build inputs and the new proofs.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
