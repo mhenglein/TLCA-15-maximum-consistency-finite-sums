@@ -52,6 +52,17 @@ LICS 2001, address strong binary sums. Our `LongForms.normalize` covers
 arbitrary internal types at a simple interface and proves only existence
 of a representative. We use no decision procedure from the literature.
 
+## Background for paper 5
+
+Andreas Blass and Benjamin Rossman, [Explicit graphs with extension
+properties](https://sites.lsa.umich.edu/ablass/wp-content/uploads/sites/1471/2025/10/k-extension.pdf),
+pp. 3–5, use selected binary coordinates to distinguish small sets of
+vertices. The finite construction in sections 9–10 of paper 5
+uses this idea with colours on subsets, typed names and a rule for
+choosing which name determines the colour. Lean checks the fresh name
+lemma. Its application to diagrams remains provisional. We consulted the
+linked text online. It is outside the six local PDF digests.
+
 ## Scope of the checks
 
 I searched public web sources for the paper title, finite completeness,

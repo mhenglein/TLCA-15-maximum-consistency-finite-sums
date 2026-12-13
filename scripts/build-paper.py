@@ -1,4 +1,4 @@
-"""Build the four papers in a clean directory and optionally compare the PDFs."""
+"""Build the papers in a clean directory and optionally compare the PDFs."""
 import argparse
 import hashlib
 import os
@@ -11,7 +11,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / "paper"
-STEMS = ("maximum", "separation-audit", "constructive", "support-reduction")
+STEMS = ("maximum", "separation-audit", "constructive", "support-reduction", "finite-traces")
 VERSION = "Tectonic 0.17.0"
 
 

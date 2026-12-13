@@ -4,7 +4,11 @@
 proves the atom case rule for every context and result type. The only
 remaining mathematical obligation for maximum in this calculus is
 [`FixedReflection`](formal/P15/Fixed.lean), equivalently
-[`PathReflection`](formal/P15/Paths.lean). No counterexample is known here.
+[`PathReflection`](formal/P15/Paths.lean). [Paper 5](paper/finite-traces.pdf)
+gives a provisional mathematical argument for this implication.
+Lean checks the trace criterion, an abstract table lemma and the
+finite construction for adding a fresh name. We
+have no Lean proof or counterexample for the full implication.
 
 ## Publication tasks
 
@@ -57,7 +61,7 @@ remaining mathematical obligation for maximum in this calculus is
 
 The only branch at the publication review was `main`. There were no open
 issues or pull requests. No branch, issue or pull request needed action.
-The four LaTeX files are the editable sources. The PDFs keep their original
+The five LaTeX files are the editable sources. The PDFs keep their original
 paths. The [previous Markdown editions](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/tree/3c65fa449dd31802296832b8a932ebddd3831004/paper)
 remain available in Git history. The proof guide below preserves the
 implementation references and examples from those editions.
@@ -330,24 +334,65 @@ recovers `s = t`, including `OtherAtom`. The [tests](formal/Smoke.lean)
 use a result of type Y with two observers whose mixed replies would
 require both X and a refutation of X.
 
-## Remaining work
+## Finite traces
 
-The [checked conclusion](formal/P15/Discharge.lean) is
+[Paper 5](paper/finite-traces.pdf), sections 1–3, gives a second
+[checked equivalence](formal/P15/TraceCriterion.lean). Together with
+the [atom case result](formal/P15/Discharge.lean) it gives
 
 ```text
-Maximum BetaEta ↔ FixedReflection ↔ PathReflection
+Maximum BetaEta ↔ FixedReflection ↔ PathReflection ↔ TraceReflection
 ```
 
-We have neither a proof nor a counterexample for `PathReflection`.
-The new cancellation theorem needs an actual βη equation on the
-observations. Finite agreement alone does not supply such a proof.
+Give each variable [rows](formal/P15/Samples.lean) specifying tests on
+each input and the required reply. If replies differ, some input must
+give opposite results at the same tuple of named probes. The
+[valuation construction](formal/P15/Realization.lean) turns compatible
+rows into total functions simultaneously. Even when a query mentions
+the variable being queried, the update stabilizes by type height.
 
-Queries can refer to the observer being queried. Even with independent
-arguments, many calls to one observer may require a large finite model.
-The three-equation reduction handles a shared pair of arguments. A
-general proof still needs a way to realize compatible observations or
-discard infeasible paths by equations. The size bound rules out one
-fixed finite size for all programs.
+An [accepting trace](formal/P15/Traces.lean) yields a model. Conversely
+we can [name all the values](formal/P15/FinitePool.lean) in a given
+model at all needed types. The [full tables](formal/P15/FullRows.lean)
+are compatible. This gives an accepting trace whenever a long Boolean
+form evaluates to the left tag. The [tests](formal/Smoke.lean) use two
+rows for the same higher-order variable in a nested call.
+
+## Fresh names
+
+For a bound `k`, [binary tests](formal/P15/Coordinates.lean)
+distinguish any set of at most `k` old names. One coordinate per
+ordered pair suffices. Using those tests, [`Colours.extend`](formal/P15/Colours.lean)
+constructs a new name of any given type. We can prescribe the colour
+of every subset formed by this name and some of the old names.
+The new name determines the colour on all those subsets. No other
+name can do so. The tests also cover adding the very first name.
+
+## Remaining work
+
+`TraceReflection` asks for a βη refutation of a path whenever no
+compatible trace accepts it. The proposed proof in sections 4–11 of
+[paper 5](paper/finite-traces.pdf) uses finite diagrams of bounded
+call depth. Its tables have one entry per extension by fresh variables.
+They do not range over arbitrary functions in a finite model.
+
+The following steps still need Lean proofs.
+
+1. Build the diagrams by rank and prove that compatible restrictions
+   can be combined. For [`Descent.tables`](formal/P15/Descent.lean)
+   instantiate the state and output types, the surjections and injections,
+   and the `Join` and `Intersect` hypotheses. These cover different ranks
+   as well as different sets of names.
+2. Read long forms as tables. Represent the auxiliary tables by terms.
+   Prove that splitting on Boolean calls exhausts the required diagram
+   extensions and gives the conditional βη equations under binders.
+3. Encode the diagram instructions as finitely many colours. Decode
+   a consistent global diagram and use the fresh name lemma repeatedly
+   to realize prescribed extensions. For each accepting diagram, build
+   compatible rows and derive a trace.
+
+The sizes depend on the given path. The [size bound](formal/P15/Many.lean)
+rules out a single fixed finite size for all terms.
 
 The [mathematical proof](paper/maximum.pdf), [direct rule comparison](paper/separation-audit.pdf),
 [constructive proofs](paper/constructive.pdf) and [review](reviews/2026-12-13.md)

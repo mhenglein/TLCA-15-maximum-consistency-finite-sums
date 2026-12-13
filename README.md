@@ -7,8 +7,10 @@
 asks whether every consistent typed congruence containing β and closed
 under type substitution lies inside βη.
 
-**Status.** We have proved `AtomCase` in Lean for all types and contexts.
-One step remains for the unrestricted claim, `FixedReflection`.
+**Status.** Lean proves `AtomCase` in all contexts. We have a
+[candidate proof of `FixedReflection`](paper/finite-traces.pdf),
+the last step for the unrestricted claim. Sections 4–11 are provisional.
+The full proof is still open in Lean.
 [Gabriel Scherer's Corollary 6](https://arxiv.org/pdf/1610.01213v3)
 would imply it. Our [audit](paper/separation-audit.pdf) challenges two
 steps of the published argument. Neither example refutes the conclusion.
@@ -18,19 +20,28 @@ greatest such congruence. Lean also proves that maximum and maximality
 of βη are equivalent here. We have constructive separation algorithms
 for restricted terms and an example requiring arbitrarily large models.
 
-**New proof.** If a βη equation follows both after adding an X and
+**Atom case rule.** If a βη equation follows both after adding an X and
 after adding a function from X to 0, it already holds in the original
 context. We prove this by cancelling a fresh Boolean predicate k.
 From `k s = k t` in βη we can recover `s = t`, even for open sums and
 higher-order functions. See [paper 4](paper/support-reduction.pdf),
 its [LaTeX](paper/support-reduction.tex) and the [Lean proof](formal/P15/Discharge.lean).
 
-**Remaining question.** [`FixedReflection`](formal/P15/Fixed.lean)
+**New in [paper 5](paper/finite-traces.pdf)** · [LaTeX](paper/finite-traces.tex)
+
+Lean proves that a list of required Boolean replies can occur in a
+finite model exactly when it has a compatible [trace](formal/P15/Traces.lean).
+The proof [builds a single model](formal/P15/Realization.lean) even
+when calls repeat and nest. The [exact remaining implication](formal/P15/TraceCriterion.lean)
+asks whether βη can refute the path whenever no trace exists.
+Lean also checks [how to add a fresh name](formal/P15/Colours.lean)
+with a prescribed colour on every subset containing it. Applying this
+construction to the paper's diagrams remains open in Lean.
+
+[`FixedReflection`](formal/P15/Fixed.lean)
 asks for finite completeness when each atom in the context or result
-already has a term or a refutation. Equivalently, consider a list of
-required replies to Boolean calls in a simple context with a term of
-the atom. If no finite model gives these replies, can βη prove the
-[path test](formal/P15/Paths.lean) always fails? Calls may repeat and nest.
+already has a term or a refutation. This is equivalent to the path
+question in simple contexts with a term of the atom.
 
 ## Working papers
 
@@ -40,6 +51,7 @@ the atom. If no finite model gives these replies, can βη prove the
 | [2. Two tests of the proposed separation proof](paper/separation-audit.pdf) | [LaTeX](paper/separation-audit.tex) |
 | [3. Constructive separation with empty types](paper/constructive.pdf) | [LaTeX](paper/constructive.tex) |
 | [4. Proving the atom case rule](paper/support-reduction.pdf) | [LaTeX](paper/support-reduction.tex) |
+| [5. Finite traces for higher-order calls](paper/finite-traces.pdf) | [LaTeX](paper/finite-traces.tex) |
 
 ## Reproduce
 
@@ -56,7 +68,7 @@ runs [examples](formal/Smoke.lean), checks [exact axiom sets](formal/audit.json)
 and replays each proof with Lean's kernel, including a fresh replay.
 See the [verification log](results/verification.txt).
 
-The [paper build](scripts/build-paper.py) uses only the four LaTeX sources
+The [paper build](scripts/build-paper.py) uses only the five LaTeX sources
 and [local style](paper/tlca15.sty). It compares every PDF byte for byte.
 Omit `--check` to update the PDFs. Use `--cached` offline after the first build.
 

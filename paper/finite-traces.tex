@@ -1,0 +1,597 @@
+\documentclass[11pt]{article}
+\usepackage{tlca15}
+\renewcommand{\ProofRef}{a99e374f6f4d9861c159ad6d72515633dcb341c2}
+\newcommand{\Dg}{\mathcal D}
+\newcommand{\Tb}{\mathcal T}
+\newcommand{\Ky}{\mathcal K}
+\newcommand{\out}{\mathcal O}
+\newcommand{\lr}{\{\LeftT,\RightT\}}
+\newcommand{\res}[2]{#1|_{#2}}
+\newcommand{\evald}[2]{\langle #1\rangle_{#2}}
+
+\begin{document}
+\workingpaper{05}{Finite traces}{Finite traces for higher-order calls}
+
+\begin{summary}
+\result{Working paper.} When can one finite model give a prescribed
+list of Boolean replies? Sections~1--3 give an exact criterion in
+Lean. Sections~4--11 propose a proof that every path without such a
+model is refutable by $\beta\eta$. This argument is provisional.
+Lean checks its abstract table lemma and finite colouring construction.
+\end{summary}
+
+\section{The last question after the atom case rule}
+
+Alex Simpson asks whether strong $\beta\eta$ is the greatest consistent
+typically ambiguous congruence containing $\beta$ \cite{simpson}.
+Scherer states a sufficient separation theorem \cite{scherer}.
+Our \noteurl{separation-audit}{audit} discusses two difficulties with
+the proof. Here we try a different proof of the same implication. We make
+no priority claim. The \noteurl{maximum}{main paper} proves that agreement
+in all finite interpretations is itself the greatest such congruence.
+The question is whether every finite agreement has a $\beta\eta$ proof.
+
+By \noteurl{support-reduction}{paper 4}, it suffices to consider
+simple types, with no bound on their order. Write each one uniquely as
+\[
+           A=A_1\to\cdots\to A_k\to b,\qquad b=Z\text{ or }\BoolT ,
+           \qquad \BoolT=1+1 .
+\]
+Here $Z$ is one atom. The context supplies a term of $Z$. We can
+always add a fresh variable $z:Z$ and remove it later by substituting
+that term. This lets us keep a distinguished $z$ throughout.
+
+\lead{Syntax.} At an arrow a long form abstracts its arguments.
+At a base type it is a finite tree testing fully applied Boolean
+variables. Each leaf is a Boolean tag or a fully applied variable of
+result $Z$. Arguments are themselves long forms. A variable with no
+arguments counts as a call. A path asks for specified replies to a
+finite list of Boolean calls, returning $\LeftT$ exactly when they
+all match. A variable may occur inside its own arguments.
+
+\result{Target.} If a path $p$ always returns $\RightT$ in finite
+models, prove $p\beq\RightT$. Here $\beq$ includes the strong sum
+$\eta$ law with arbitrary bodies. See
+\lean{Discharge}{maximum\_iff\_paths\_only}. A failure of this target
+would also refute maximum. Throughout, finite models have full
+function spaces. Every finite set needed at $Z$ can be represented
+by a sum of copies of $1$.
+
+\lead{The problem with higher orders.} Suppose $h:(Z\to\BoolT)\to\BoolT$
+must answer differently on two functions. We can demand a point where
+the functions differ. Evaluating either function there may itself call
+$h$. Defining $h$ in terms of the values of those calls would risk
+circularity. We first give a certificate that avoids this dependency.
+
+\newpage
+\section{Compatible rows give a single model}
+
+Fix a finite pool of typed variable names $P$ and an inhabited finite
+interpretation of $Z$. A \emph{test} of an argument of type
+$A_1\to\cdots\to A_k\to b$ specifies a tuple of names $x_i:A_i$ from
+$P$ and a required base value $v$. The argument passes if applying
+it to the values of those names gives $v$. A test at base type just
+specifies $v$.
+
+Give each $f:B_1\to\cdots\to B_m\to b$ in $P$ a finite list of rows.
+A row consists of a finite list of tests on each input and one answer
+at $b$. It requires that answer whenever all the tests pass.
+Two rows for the same $f$ are \emph{compatible} if their answers
+agree or, at some input position, they demand different values on
+an identical tuple of names. See \lean{Samples}{Compatible}.
+
+\result{Realization theorem, checked.} For pairwise compatible rows at
+each name there is one valuation of the entire pool satisfying them all.
+We may start with arbitrary default values. They exist here since all
+simple types are inhabited. Lean takes them as an explicit argument
+and also allows nonsimple terminal types.
+
+\lead{Construction.} Given a tentative valuation $e$, build a function
+for each name as follows. For any actual first argument, retain only
+rows whose first list of tests passes using $e$. Remove that list from
+each retained row. The shortened rows are compatible. A conflict on
+the first argument would require two different values of its application
+to the very same inputs. Recurse on the rest of the type. At the base,
+return the first surviving answer, or the original default at those
+inputs if no row survives. This defines total functions even on inputs
+never used in the proposed trace. The functions satisfy their rows
+when the probes use $e$. See \lean{Samples}{selected} and
+\lean{Realization}{serves\_build}.
+
+Call this simultaneous update $U(e)$, keeping the defaults fixed.
+Put $h(b)=0$ and $h(A\to B)=1+\max(h(A),h(B))$. If $e,e'$ agree on
+names of height less than $n$, then $U(e),U(e')$ agree through height
+$n$. Indeed every probe used at height at most $n$ supplies names at
+strictly smaller heights. For each actual input the very same rows
+survive. Induct on the remaining arrow type.
+
+Starting with the defaults, iterate $U$. After $n$ rounds the valuation
+and its next update agree below height $n$, by induction from the
+vacuous case $n=0$. One more round than the largest height suffices
+for equality everywhere. The empty pool needs no rounds. This gives
+a fixed point whose functions satisfy their rows using that very
+valuation. See \lean{Realization}{stable} and \lean{Realization}{realize}.
+No name needs to denote a distinct value unless the tests force it.
+
+\newpage
+\section{Exactly which paths have a finite model?}
+
+A trace maps free variables to pool names of the same type. To check
+a call against a required answer, choose a row with that answer for
+the head name. For each listed test, recursively check the corresponding
+argument at the tuple and value in the test. At a lambda extend the
+map by the next name in the tuple. For a conditional check the guard
+and the chosen branch. Check a constant by its tag.
+See \lean{Traces}{Trace} for the rules, including intermediate steps
+of curried applications.
+
+\result{Trace criterion, checked.} A path has a model giving $\LeftT$
+if and only if it has a trace giving $\LeftT$ with compatible rows.
+In the forward construction one can use the given model at the atom.
+The reverse construction uses the fixed point of Section~2.
+
+\lead{Proof.} The reverse direction is induction on the trace.
+The application step uses every listed test on that argument.
+At a binder the extended map pulls the valuation back to the old
+environment extended by the named input. See \lean{Traces}{Trace.sound}.
+
+Conversely, for a given model include names for every value at every
+type of the context and their arrow subexpressions. See
+\lean{FinitePool}{full}. Map each free variable to a name of its value.
+For each pool name take its full function table. For an input, list
+every tuple of pool names of the required types with the value obtained
+by application. Two different inputs disagree on such a tuple by
+function extensionality and coverage at every domain. Hence rows are
+compatible by \lean{FullRows}{consistent}. Induct on long forms.
+A variable makes each row of its full table available. For an application
+choose the row for the actual argument and use induction on that argument
+for all the tests. A lambda can be checked at every tuple by extending
+the map. The Boolean cases follow their actual values. This proves
+\lean{TraceCriterion}{complete} and \lean{TraceCriterion}{infeasible}.
+
+\lead{Worked example.} Take one point $z:Z$ and $h:(Z\to\BoolT)\to\BoolT$.
+Use two rows. Require $h(a)=\RightT$ if $a(z)=\LeftT$ and
+$h(a)=\LeftT$ if $a(z)=\RightT$. The common probe $z$ distinguishes
+the inputs. Put
+\[
+  q=h(\lambda y.\LeftT),\qquad
+  r=h(\lambda x.\,\ite q \LeftT \RightT).
+\]
+To obtain $r=\LeftT$, check the second row. At $z$ the predicate
+returns $\RightT$ by the first row on the inner call. The same first
+row gives $q=\RightT$ on a separate query. The Lean tests check
+the trace, three iterations of the construction and both replies.
+
+\result{Missing Lean theorem.} By \lean{TraceCriterion}{fixed\_iff\_traces}
+and \lean{TraceCriterion}{maximum\_iff\_traces}, it remains to prove
+$p\beq\RightT$ when no compatible trace gives $\LeftT$. Constructing
+rows from a known model alone cannot prove this.
+
+\newpage
+\section{A proposed proof using finite diagrams}
+
+\result{Status.} From here on we give a candidate argument for the
+missing theorem. The distinction between the auxiliary tables below
+and ordinary functions in a model is essential. We aim to produce
+\emph{one} compatible trace whenever some diagram accepts a path.
+If no diagram accepts it, we aim to derive its refutation in the
+original context.
+
+Fix the finite set of simple types in the problem and close it under
+arrow subexpressions, including the two base types. A world $S$ is a
+finite set of distinct names of these types with distinguished $z:Z$.
+Write $S+X$ for adjoining a fresh ordered tuple $X$ of distinct names
+with prescribed types. The arity of a type is its number of arguments
+before the base result.
+
+\lead{Rank.} A tag or nullary call has rank zero. A nonnullary call
+has rank one plus the maximum rank of its arguments. Lambdas keep
+the rank of the body. A conditional takes the maximum of the ranks of
+the test and both branches. No size bound on a tree of tests is needed.
+
+\lead{Inductive data.} We construct finite sets $\Dg_n(S)$ of diagrams.
+For each diagram $d$ we have two sets of keys $\Ky_n^b(d)$, one for
+each base result $b$. A Boolean key has a bit assigned by $d$.
+The possible outputs at $d$ are
+\[
+        \out_Z(d)=\Ky_n^Z(d),\qquad \out_{\BoolT}(d)=\lr .
+\]
+Thus distinct atomic keys are distinct formal codes. At rank zero
+the keys are just the base variables of the respective types and the
+Boolean variables receive arbitrary bits.
+
+For $A=A_1\to\cdots\to A_k\to b$ and $d\in\Dg_n(S)$ define
+\[
+  \Tb_n(A,d)=
+   \prod_{\substack{e\in\Dg_n(S+X)\\ e|_S=d}}\out_b(e),
+   \qquad X=(x_1:A_1,\ldots,x_k:A_k).
+\]
+A table has one output for each extension by the argument \emph{names}.
+At a base it is simply an output. At $S=\{z\}$ and $A=Z\to Z$ there
+is one extension at every rank, since $z,x:Z$ provide no Boolean
+heads. Its only possible outputs are $z$ and $x$. There is no entry
+for each element of an arbitrary finite carrier, and no test for
+equality at $Z$.
+
+\lead{Successor.} Over $d\in\Dg_n(S)$ the keys of rank $n+1$ are
+\[
+  (f,t_1,\ldots,t_k),\qquad
+  f:A_1\to\cdots\to A_k\to b\text{ in } S,\qquad
+  t_i\in\Tb_n(A_i,d).
+\]
+This includes the nullary keys. A successor diagram consists of $d$
+and one bit per Boolean key, retaining the old bits on old keys and
+choosing all others freely. The maps that identify old keys and
+restrict diagrams to subsets are described next.
+
+\newpage
+\section{Changing the names or the rank}
+
+A face of $(n,S)$ is $(r,H)$ with $r\le n$ and $z\in H\subseteq S$.
+Its intersection with $(s,J)$ is $(\min(r,s),H\cap J)$. For a
+diagram $d$ at the top write $d_a$ for its restriction to face $a$.
+We want the following three properties at every rank.
+\begin{enumerate}
+\item Diagrams restrict downwards. Keys, outputs and tables inject
+upwards over a fixed diagram. Both operations compose, identities
+act trivially, and assigned bits are preserved.
+\item Any finite family of diagrams on faces that agree on pairwise
+intersections admits a joint extension to the top. In particular we
+may prescribe the entire preceding rank at the same time.
+\item Inside a fixed top diagram, the images of the keys from two
+faces intersect exactly in the image from their intersection.
+The same holds for outputs and tables of every type.
+\end{enumerate}
+
+\lead{Order of construction.} At rank zero, restrict bit assignments
+and include names. Joining assignments and intersecting sets of
+names give the claims for diagrams and keys. Section~6 then gives
+the table claims at rank zero. Suppose all claims through $n$ hold.
+For the successor work first over a \emph{fixed lower diagram} $d$
+on $S$. The new keys are already defined from it, before adding any
+bits. A key from face $(r,H)$ embeds by keeping its head and lifting
+each input table from $(r-1,H)$ to $(n,S)$, using the corresponding
+restricted lower diagrams. At $r=0$ keep the nullary head alone.
+
+These injections compose by composition for lower tables. A shared
+key has a shared head. For a nonnullary head both source ranks are
+positive, and the input tables come from the intersection of the
+two lower faces, by induction. The resulting tuple gives a key at
+the intersection of the original faces. A shared nullary head already
+belongs to both sets of names. This proves the key claim also for
+mixed ranks. For outputs use the same proof at $Z$ and the identity
+on bits.
+
+\lead{Adding the bits.} To restrict a successor diagram, restrict
+its lower diagram, then read the assigned bit on each included key.
+This preserves old bits by composition. To join compatible diagrams,
+first truncate them to ranks at most $n$ and join these truncations.
+In the resulting set of successor keys, prescribe the old bits from
+this lower diagram and the bits from every specified successor face.
+On a shared key the two prescriptions agree by the intersection claim
+and agreement on the common face. This includes overlaps with the
+whole lower diagram. Fill unused bits arbitrarily.
+
+All constructions commute with bijective renaming. Transport heads by
+the bijection, carry bits with their keys and transport both indices and
+outputs of tables. These recursive instructions preserve identities and
+composition. For fresh tuples use the unique positionwise bijection
+fixing the old names. Thus choices of binder names have no effect.
+
+\newpage
+\section{Why tables descend to the intersection}
+
+We now supply the table step used at each rank of Section~5. At this
+step diagrams, keys and outputs at that rank already have properties
+1--3. Fix a top diagram $d$ at $(n,S)$ and a type ending in $b$.
+For each face $a=(r,H)$ write
+\[
+ E_a=\{e\in\Dg_r(H+X): e|_H=d_a\}.
+\]
+Use the same fresh tuple $X$ for all faces. For $a\le u$, restriction
+$E_u\to E_a$ is onto. Inside $u+X$ join a diagram on $a+X$ to
+the fixed diagram $d_u$ on the old names of $u$. They agree on $a$.
+Lift a table $t$ from $a$ to $u$ by
+\[
+                 t^\uparrow(e)=\iota_e\big(t(e|_{a+X})\big),
+\]
+where $a+X=(r,H+X)$ and $\iota_e$ includes the corresponding outputs.
+These maps compose because restrictions and output inclusions do.
+They are injective by surjectivity of restriction and injectivity of
+the outputs. This map goes from fewer parameters to more. We never
+discard a parameter from an arbitrary table.
+
+\result{Intersection lemma.} Suppose tables at $a$ and $c$ have equal
+lifts to the top. Let $i=a\cap c$. For every $w\in E_i$ choose any
+$l\in E_a$ and $r\in E_c$ above $w$. There is a common extension of
+$l,r$ keeping $d$ fixed. Apply property 2 inside $(n,S+X)$ to the
+three faces $a+X$, $c+X$ and $(n,S)$. Their pairwise restrictions
+match on $i+X$, $a$ and $c$, even when the ranks differ.
+
+In that common extension the two table outputs agree. By property 3
+for outputs, they come from a single output at $w$. Holding $r$ fixed
+and varying $l$ does not change this output since its inclusion at
+$r$ is injective. The same argument with $l$ fixed handles all $r$.
+Thus the output is independent of both choices. Take these outputs
+for the table at $i$. It lifts to the two original tables. Conversely
+such lifts agree at the top by composition.
+
+\lead{Lean scope.} The abstract implication is checked by
+\lean{Descent}{Edge.injective} and \lean{Descent}{tables}. There a
+state is a member of $E_a$ and its outputs may depend on the state.
+\lean{Descent}{Join} is the common extension property just used.
+\lean{Descent}{Intersect} concerns individual outputs, with their
+indices transported along equalities. A finite list of bottom states
+suffices to gather the outputs without choice. Instantiating these
+hypotheses with the diagrams of Sections~4--5 remains to be formalized.
+
+\lead{Consequence.} A Boolean key has a unique least face of origin.
+Take the intersection of the finitely many faces whose images contain
+it. When it is included in a larger world or a higher rank, its least
+face is unchanged by the same intersection argument.
+
+\newpage
+\section{Reading a term and representing a table}
+
+For any long term $t:A$ of rank at most $n$ in $S$ and diagram
+$d\in\Dg_n(S)$, define $\evald{t}{d}\in\Tb_n(A,d)$ as follows.
+\begin{itemize}
+\item For a lambda block, use the fresh formal names $X$ for the
+binders. At each diagram extension evaluate the base body there.
+\item For a conditional evaluate the Boolean call and follow its
+indicated branch. A tag reads as itself.
+\item A nullary call uses its key. For a nonnullary call $f\,\vec a$
+evaluate every argument in the truncation of $d$ at rank $n-1$.
+Use the resulting tables and $f$ as key. Return the key itself for
+a $Z$ result and its assigned bit for a Boolean result.
+\end{itemize}
+This evaluation commutes with bijective renaming and with passage to
+a larger face, including increases in rank. Induct on the term.
+For a lambda, restrict an arbitrary extension by $X$ and use the
+induction hypothesis for the body. For a nonnullary call apply induction
+one rank lower on both sides. The resulting input tuple is exactly
+the lifted key of Section~5. Thus a test keeps its bit. Nullary heads
+use the same name at all ranks. This also proves independence from
+parameters not used by the term.
+
+\result{Representation lemma.} Every table over a \emph{fixed} diagram
+$d$ can be represented there by a long form of rank at most $n$.
+Induct on rank, treating bases before functions at each rank.
+At any world and base result $Z$, a
+key is represented by its head applied to representatives of the input
+tables one rank lower. A nullary key needs only the variable. At a
+Boolean result, a constant represents either bit.
+
+For functions consider the finitely many extensions of $d$ by $X$.
+Any two different extensions can be distinguished by a Boolean call
+in $S+X$. Take the first rank $r$ where their truncations differ.
+If $r=0$, a Boolean variable differs. Otherwise the rank $r-1$
+diagrams coincide. A key on which the bits differ must be new and
+nonnullary, since all old bits are retained. Use its head and rank
+$r-1$ representatives for its arguments over the common diagram.
+This call keeps its different bits at rank $n$ by compatibility.
+
+Split the extensions into two nonempty groups by such a test and
+repeat on each group until there is just one extension at each leaf.
+There is at least one extension by Section~5. At each leaf return
+a representative for the requested base output at that extension.
+Abstract the tuple. Each split has rank at most $n$ and adds no
+application above its branches, so the rank bound is preserved.
+
+This argument tests only Boolean calls. It never compares two elements
+of $Z$. It represents an auxiliary table on fresh extensions, with
+no claim that all functions in the eventual finite model are definable.
+
+\newpage
+\section{Recovering an equation from the diagrams}
+
+Use $s=_p t$ from paper 4, meaning
+$(\ite p s t)\beq t$. Say a guard $p$ \emph{realizes} a diagram $d$ of
+rank $n$ if every Boolean call of rank at most $n$ equals its indicated
+tag along $p$. A realization of a face in a larger context uses the
+weakened calls of the face. Refining $p$ preserves these equations.
+
+\result{Two claims at rank $n$.}
+\begin{enumerate}
+\item Suppose $p$ in $S$ realizes a rank $n$ diagram on $H\subseteq S$.
+There is a finite tree refining $p$ by Boolean tests in $S$ whose
+leaf guards realize extensions of that diagram to $S$.
+\item If $p$ realizes $d$ on $S$, two long forms over $S$ of rank
+at most $n$ with equal tables at $d$ are equal along $p$.
+\end{enumerate}
+Induct jointly for all worlds, proving 1 before 2 at each rank.
+At rank zero
+split on the extra Boolean variables. For $n>0$, first use claim 1
+one rank lower to get a diagram $e$ of rank $n-1$ throughout $S$
+at each leaf. This works because old calls keep their bits under
+lifting. Work separately at each such leaf.
+
+\lead{Extending the bits.} At rank $n$ over $e$, keep the bits from
+$e$ and the specified diagram on $H$. Section~5 gives consistency of
+these prescriptions. For each still free Boolean key split on its head
+applied to representatives of its arguments at $e$. Keep the indicated
+bit on each side. This finite splitting assigns a diagram to each
+leaf. We require only guard equations, regardless of feasibility.
+
+Consider any Boolean call. For a new bit the tested representative
+has exactly its key. For an inherited bit use a call representing
+the old key in the preceding rank or in $H$ by Section~7. Its
+answer is forced and its key lifts to the required one. Either way
+the heads agree. For nonnullary calls the input tables at $e$ agree,
+so claim 2 at rank $n-1$ equates corresponding arguments along the
+leaf guard. Congruence then equates the calls.
+
+\lead{Equality.} For claim 2 at a base result, the guard reduces all
+tests to their chosen branches. At a Boolean result the tags agree.
+At $Z$ the keys agree, giving identical heads and equal input tables
+one rank lower. Apply claim 2 there to the arguments, with nothing
+needed for a nullary key. For arrows rename both binder blocks to
+$X$, weaken the guard into $S+X$ and use claim 1 with old world $S$.
+The bodies have equal outputs at each extension by equality of tables.
+Use the base case, join the finite splits and abstract $X$.
+
+Start with the unique diagram on $\{z\}$, realized by $\LeftT$ since
+there is no Boolean head. Thus if every diagram at the rank of a
+path gives $\RightT$, then $p\beq\RightT$ by the two claims.
+
+\newpage
+\section{Prescribing all colours at one new name}
+
+\result{Finite extension lemma, checked.} Fix a finite set of types,
+a finite set of colours, and $k\ge 1$. We need a finite set of typed
+names where, given at most $k$ distinct old names, a fresh name of
+a requested type can prescribe the colour of every subset consisting
+of itself and any of the old names. Here we exclude the distinguished
+$z$. The proof uses selected coordinates as in the graph construction
+of Blass and Rossman \cite{br}. We spell out the finite encoding because
+the new name must distinguish old names that differ only in their
+own choice of coordinates.
+
+\lead{Data and selectors.} Put $J=\{1,\ldots,k\}^2$ and let $V$ be
+the set of Boolean vectors on $J$. Each name carries a datum from
+a finite set $D$ and a selector for each slot in $J$. The datum
+contains its type, a label $a$, $k$ target labels and a function from
+subsets of $V$ to colours. We specify the label type in Section~10.
+Each selector is a Boolean word on a finite index set $I$.
+The possible questions about a name are
+\[
+           D+(J\times I).
+\]
+A question of the first kind tests its datum against a specified
+datum. The second kind inspects one bit of one selector.
+
+\lead{Encoding questions.} Let $Q$ be the four two-bit strings,
+$C=D+J+Q$ and $I=Q+(C\times\{0,1\})$. A question can be coded by
+a triple in $Q\times C\times C$, using the indicated inclusions.
+\[
+\begin{array}{ll}
+  d \in D                         & (00,d,d)\\
+  (j,q),\ q\in Q                  & (01,j,q)\\
+  (j,(c,b)),\ c\in C              & (1b,j,c)
+\end{array}
+\]
+Mark exactly the position of each component in its own block of
+$I$. This injects the questions into the selector words. Read a
+selector by checking every question whose encoding equals it, returning
+true if any such question holds. Unused words return false. These
+are finite operations. See \lean{Coordinates}{encode\_inj} and
+\lean{Coordinates}{read\_encode}.
+
+\lead{Distinguishing the old names.} Different names have different
+data or differ in a selector bit. Hence some question distinguishes
+each pair. For an enumeration $u_1,\ldots,u_j$, $j\le k$, put one
+distinguishing question for $u_i,u_l$ in slot $(i,l)$ when $i\ne l$.
+Fill the other slots arbitrarily. Reading the resulting selectors
+on each old name gives pairwise distinct vectors in $V$. See
+\lean{Coordinates}{separate}. These selectors are chosen independently
+of the new datum, so its colour function is still free.
+
+\newpage
+\section{Using the finite extension lemma for diagrams}
+
+\lead{A unique source of the colour.} Labels are Boolean arrays with
+$k$ rows and columns $0,\ldots,k$. Say $v$ dominates $w$ if $w$'s
+label occurs among $v$'s targets and $v$'s label does not occur among
+$w$'s targets. This is asymmetric. At most one member of a subset
+dominates all the others. If present, let it determine the colour by
+applying its colour function to the set of vectors it reads on the
+others. Otherwise use a fixed colour. See \lean{Colours}{unique}
+and \lean{Colours}{same\_colour}.
+
+For each old $u_i$ put its label in target slot $i$ of the new name.
+In row $i$ of the new label, at column zero complement the corresponding
+bit of $u_i$'s label. At column $j>0$ complement that bit of its $j$th
+target. Fill unused slots and rows with defaults. The new name
+dominates all the old names and is therefore fresh. The vectors from
+Section~9 identify any subset of the old names. Given a set of vectors,
+mark precisely the old indices whose vector belongs to it and return
+the colour prescribed for that mask. This proves
+\lean{Colours}{extend} and \lean{Colours}{fresh}, even when the list
+of old names is empty.
+
+\result{Proposed application to diagrams.} Fix the top rank $n$.
+We want a finite diagram $D$ in which every rank $n$ extension by one
+fresh name of a subworld with at most $k$ ordinary names occurs over
+that subworld. The application below is still to be checked in Lean.
+
+For each nonempty set $H$ of at most $k+1$ ordinary names use its
+colour to specify all bits whose least face has underlying set
+$H\cup\{z\}$. Order the dominating name first if present, then the
+others by a fixed total order. A colour gives a bit for every rank
+through $n$, ordered type list, possible preceding diagram and Boolean
+key with that full least face. Rank zero needs no preceding diagram.
+There are finitely many indices. At larger sets take all bits zero.
+With only $z$ there are no bits to choose.
+
+Decode in increasing rank. For each bit use the instruction at its
+least face, restricting the preceding diagram there. Transport by the
+chosen order of that set. Least faces persist by Section~6 and the
+order depends only on the set, so decoding commutes with restriction.
+For a desired extension prescribe the bits at precisely the faces
+containing the new name, in rank order. Old sets retain their colours.
+The new name comes first on every new set and the order of the other
+names is known. Thus all required colours can be prescribed before
+choosing the name. The finite extension lemma supplies it. Induction
+on rank verifies the requested diagram. For a lower rank extension,
+first join it with the higher diagram on the old names by Section~5.
+
+\newpage
+\section{Turning an accepting diagram into a trace}
+
+Let $p$ have rank $n$ and let a diagram on its names give $\LeftT$.
+Let $s\ge 1$ bound the number of ordinary names in the context plus the
+total number of lambdas in the syntax tree. Let $m$ bound the arities
+of all the types. Take the diagram $D$ of Section~10 with
+$k=2s+m+1$. Embed the initial diagram into $D$ one name at a time,
+starting at $z$. Only the names need to be distinct here.
+
+Use each distinct name of $D$ once in the pool. Interpret $Z$ by
+distinct ground codes for all rank $n$ atomic keys, including $z$.
+Read atomic answers by inclusion into this set and bits unchanged.
+
+\lead{Rows.} For each subworld $S$ with at most $s$ ordinary names,
+each rank $r\le n$ and each key there, give the head a row with the
+indicated answer. For a nonnullary head $r>0$. For each input table
+at rank $r-1$, list its tests at \emph{all} tuples of distinct pool
+names of the prescribed types outside $S$. Read the output using the
+restriction of $D$ to that rank on $S$ with this tuple adjoined.
+The trace rules allow any list of tests. Only the converse using
+full tables in Section~3 needs tuples with repetitions.
+Every base name $x$ has a rank-zero row on $\{z,x\}$, forcing
+its prescribed code or bit in the eventual valuation.
+
+\lead{Compatibility.} Compare two rows for the same head on $S,T$.
+Lift both keys to rank $n$ on $S\cup T$. Equal lifted keys give
+equal answers. Different lifted keys must have different input tables
+at one position, now at rank $n-1$. They differ at an extension by
+the corresponding formal tuple. Join that extension with the rank
+$n$ diagram on $S\cup T$. Realize the resulting tuple by successive
+fresh names using Section~10, since $| (S\cup T)\setminus
+\{z\}|+m\le 2s+m$. Both lists test that tuple. Each reads the common
+extension restricted to its own rank and names. By the lift formula
+and injectivity of output inclusion their answers differ, as required.
+
+\lead{Trace.} Follow diagram evaluation. At a call use its row for
+the current names and rank. Each argument is long, so a test supplies
+fresh names for its whole lambda block, possibly empty. Trace the body
+in the enlarged world one rank lower. Its computed output is the one
+requested. At a conditional trace the guard and selected branch at the current
+rank. Nullary calls and tags stop. Induction on syntax suffices.
+Along one branch we add only binders encountered on that branch,
+so $s$ suffices even though different tests may use different names.
+
+This would give an accepting trace. By Sections~2 and 8, finite
+infeasibility would therefore imply a $\beta\eta$ refutation.
+\textbf{This final implication has not been checked in Lean.} The
+outstanding formal steps are the diagram construction and its laws,
+the syntax arguments, the application of the colouring lemma to
+diagrams and the production of compatible rows and their traces.
+
+{\small\begin{thebibliography}{9}
+\simpsonref
+\schererref
+\bibitem{br}Andreas Blass and Benjamin Rossman.
+\href{https://sites.lsa.umich.edu/ablass/wp-content/uploads/sites/1471/2025/10/k-extension.pdf}{Explicit graphs with extension properties}, pp.~3--5.
+\end{thebibliography}}
+\paperend
+\end{document}
