@@ -729,3 +729,60 @@ example : ∃ (U : World) (d : Diagram 0 U), ∀ b : Bool, ∃ x : Key 0 U, d x 
 #check Diagrams.Universal.start
 #check Diagrams.Universal.block
 end ExtensionExample
+
+namespace SolutionExample
+open P15.Diagrams P15.SyntaxRel TraceExample
+
+-- A rank-zero term and an empty initial world and type alphabet.
+example : Samples.accepts (yes (Γ := [])) :=
+  Diagrams.realize (fun _ x => nomatch x) (Ranked.yes (n := 0)) (fun _ => false) rfl
+
+-- The head occurs again inside its argument. All bits can be true.
+def nested : Ranked 2 false (iteTm outer yes no) :=
+  .test (.inr rfl)
+    (.arg (.head .vz (.arr (.arr .point .tag) .tag))
+      (.abs .point (.test (.inr rfl)
+        (.arg (.head (.vs .vz) (.arr (.arr .point .tag) .tag)) (.abs .point .yes))
+        .yes .no))) .yes .no
+
+theorem simple : ∀ ⦃A⦄, Var P A → Simple A := by
+  intro A v
+  cases v with
+  | vz => exact .arr (.arr .point .tag) .tag
+  | vs w =>
+    cases w with
+    | vz => exact .point
+    | vs z => cases z
+
+example : Samples.accepts (iteTm outer yes no) :=
+  Diagrams.realize simple nested (fun _ => true) rfl
+
+-- No separate point of Z in the context of this higher-order call.
+example : Samples.accepts (iteTm (app GuardExample.f GuardExample.v) yes no) :=
+  Diagrams.realize (fun _ x => (assignNames _ x).property ▸
+      GuardExample.names.simple (assignNames _ x).val)
+    (.test (.inr rfl) (.arg GuardExample.rf GuardExample.rv) .yes .no) (fun _ => true) rfl
+
+example : P15.AtomCase ∧ P15.Transfer.FixedReflection :=
+  ⟨Tracking.atomCase,Diagrams.fixedReflection⟩
+
+example (R : Rel) (h : Candidate R) : Included R BetaEta := fullMaximum.2 R h
+example : Maximal BetaEta := fullMaximum.maximal
+example : FiniteCompleteness := maximum_iff_finite.mp fullMaximum
+example : Reflection := reflection_iff_finite.mpr (maximum_iff_finite.mp fullMaximum)
+
+#check Diagrams.Matches.shared
+#check Diagrams.Describes.unique
+#check Diagrams.model
+#check Diagrams.simulation
+#check Diagrams.realize
+#check Diagrams.diagramAcceptance
+#print P15.Transfer.FixedReflection
+#print P15.Maximum
+#print P15.Candidate
+#check Diagrams.fixedReflection
+#check Diagrams.fullMaximum
+#print axioms P15.Tracking.atomCase
+#print axioms P15.Diagrams.fixedReflection
+#print axioms P15.Diagrams.fullMaximum
+end SolutionExample
