@@ -1,5 +1,5 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Clean build passed for 100 modules
+Clean build passed for 109 modules
 P15.Probes.reachable_iff {As : List Ty} (Γ : Cx) (r : Row As) :
   Reachable Γ r ↔ ∀ (a : Tm (r.need Ty.one :: Γ) Ty.zero), False
 P15.Probes.table_iff_rows (Γ : Cx) (As : List Ty) (s t : Table As) :
@@ -263,14 +263,67 @@ P15.Diagrams.Universal.block {S U T : World} {F : Diagrams.Family} {k m : Nat} {
   (h : Universal F T k d) (sm : Diagrams.Small S m) (f : Map S U) (a : Domains T A) (size : m + arity A ≤ k + 1)
   (r : Bits F (finish S A)) (ok : r ∘ F.up (Diagrams.embed S A) = d ∘ F.up f) :
   ∃ g, (Diagrams.embed S A).seq g = f ∧ d ∘ F.up g = r
-Exact dependency sets passed for 1500 declarations
-  536  none
+P15.Diagrams.Matches.shared {S T U L : World} {m n k : Nat} {A : Ty} {M : Assignment} {d : Diagram n U} {c : Code n U M}
+  {e : Values U M} {f : Map S U} {t : (table (keys n) A).Obj S} {v : V M A} (ci : Function.Injective c)
+  (u : Universal (keys n two) T k d) (s : Simple A) (a : Domains T A) (b : Diagrams.Small S m) (b' : Diagrams.Small L m)
+  (w : m + m + arity A ≤ k + 1) {g : Map L U} {r : (table (keys n) A).Obj L} (h : Matches d c e A f t v)
+  (j : Matches d c e A g r v) : (table (keys n) A).up f t = (table (keys n) A).up g r
+P15.Diagrams.Describes.unique {U T : World} {A : Ty} {n s k : Nat} {M : Assignment} {d : Diagram (n + 1) U}
+  {c : Code (n + 1) U M} {e : Values U M} {v : V M A} {x y : Tab n A U} (ci : Function.Injective c)
+  (u : Universal (keys (n + 1) two) T k d) (a : Simple A) (o : Domains T A) (w : s + s + arity A ≤ k + 1)
+  (p : Describes s d c e A v x) (q : Describes s d c e A v y) : x = y
+P15.Diagrams.model {U T : World} {n s k : Nat} {M : Assignment} {d : Diagram (n + 1) U} {c : Code (n + 1) U M}
+  (m : GroundMap M) (v₀ : V M Z) (ci : Function.Injective c) (u : Universal (keys (n + 1) two) T k d) (a : AllSimple U)
+  (w : ∀ (x : U.Name), CanTest T s k (U.ty x)) : ∃ e, ∀ {A : Ty} (x : Typed U A), ServesAt s d c e A x
+P15.Diagrams.simulation {Γ : Cx} {U : World} {A : Ty} {n s : Nat} {M : Assignment} {b : Bool} {d : Diagram (n + 1) U}
+  {c : Code (n + 1) U M} {e : Values U M} (w : ∀ {A : Ty} (x : Typed U A), ServesAt s d c e A x) (r : Nat) {t : Tm Γ A}
+  (i : Ranked (n + 1) b t) (p : i.cost ≤ r) (q : List.length Γ + r ≤ s) (f : Map (namesOf Γ) U) : Tracks s d c e f i
+P15.Diagrams.realize {Γ : Cx} {n : Nat} {p : Tm Γ two} (cΓ : ∀ ⦃A : Ty⦄ (a : Var Γ A), Simple A) (i : Ranked n false p)
+  (b : Diagram n (namesOf Γ)) (h : i.read (assignNames Γ) b = true) : Samples.accepts p
+P15.Diagrams.diagramAcceptance : DiagramAcceptance
+def P15.Transfer.FixedReflection : Prop :=
+∀ ⦃Γ : Cx⦄ ⦃A : Ty⦄ ⦃s t : Tm Γ A⦄ (w : Marks), Marked w Γ A → FixedTests w s t → BetaEta s t
+def P15.Maximum : Rel → Prop :=
+fun E => Candidate E ∧ ∀ (R : Rel), Candidate R → Included R E
+structure P15.Candidate (R : Rel) : Prop
+number of parameters: 1
+parents:
+  P15.Candidate.toTheory : Theory R
+fields:
+  P15.Theory.contains : Included Beta R
+  P15.Theory.symm : ∀ ⦃Γ : Cx⦄ ⦃A : Ty⦄ ⦃s t : Tm Γ A⦄, R s t → R t s
+  P15.Theory.trans : ∀ ⦃Γ : Cx⦄ ⦃A : Ty⦄ ⦃s t u : Tm Γ A⦄, R s t → R t u → R s u
+  P15.Theory.plug : ∀ ⦃Γ : Cx⦄ ⦃A : Ty⦄ ⦃Δ : Cx⦄ ⦃B : Ty⦄ (c : Hole Γ A Δ B) ⦃s t : Tm Γ A⦄,
+      R s t → R (Hole.plug s c) (Hole.plug t c)
+  P15.Theory.wk : ∀ ⦃Γ : Cx⦄ ⦃A B : Ty⦄ ⦃s t : Tm Γ A⦄, R s t → R s.wk t.wk
+  P15.Candidate.types : Ambiguous R
+  P15.Candidate.consistent : Consistent R
+constructor:
+  P15.Candidate.mk {R : Rel} (toTheory : Theory R) (types : Ambiguous R) (consistent : Consistent R) : Candidate R
+field notation resolution order:
+  P15.Candidate, P15.Theory
+P15.Diagrams.fixedReflection : FixedReflection
+P15.Diagrams.fullMaximum : Maximum BetaEta
+'P15.Tracking.atomCase' depends on axioms: [propext, Quot.sound]
+'P15.Diagrams.fixedReflection' depends on axioms: [propext, Quot.sound]
+'P15.Diagrams.fullMaximum' depends on axioms: [propext, Quot.sound]
+P15.Witness.alternative {Γ : Cx} {A : Ty} (s t : Tm Γ A) : BetaEta s t ∨ ∃ M, GroundMap M ∧ Nonempty (Separator M s t)
+P15.Witness.positive : PositiveSeparation
+P15.Witness.collapse {Γ : Cx} {A : Ty} {R : Rel} (h : Theory R) (a : Ambiguous R) {s t : Tm Γ A} (p : R s t)
+  (ne : ¬BetaEta s t) : Total R
+'P15.Witness.alternative' depends on axioms: [propext, Quot.sound]
+'P15.Witness.positive' depends on axioms: [propext, Quot.sound]
+'P15.Witness.collapse' depends on axioms: [propext, Quot.sound]
+P15.Searching.separator {Γ : Cx} {A : Ty} (s t : Tm Γ A) (ne : ¬BetaEta s t) : Result s t
+'P15.Searching.separator' depends on axioms: [propext, Quot.sound]
+Exact dependency sets passed for 1594 declarations
+  554  none
   3  Classical.choice, Quot.sound, propext
   24  Quot.sound
-  770  Quot.sound, propext
-  167  propext
+  833  Quot.sound, propext
+  180  propext
 Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
-Module kernel replay passed for 100 modules
+Module kernel replay passed for 109 modules
 Fresh kernel replay passed including imports
-Formal input SHA-256 bbb5cb857d23b84117454da1731dbd0ba141d3fbcf80b5b1e62c54237dbe6973
+Formal input SHA-256 1243b32b81be6bda2def7647ed4e4fa5f33d6d0e6898ade0e3345ca9b8760ae5
 PASS
