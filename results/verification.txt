@@ -1,5 +1,5 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Clean build passed for 93 modules
+Clean build passed for 100 modules
 P15.Probes.reachable_iff {As : List Ty} (Γ : Cx) (r : Row As) :
   Reachable Γ r ↔ ∀ (a : Tm (r.need Ty.one :: Γ) Ty.zero), False
 P15.Probes.table_iff_rows (Γ : Cx) (As : List Ty) (s t : Table As) :
@@ -222,14 +222,55 @@ def P15.Diagrams.Uniform : {Γ : Cx} → {S : World} → Nat → Diagrams.Env Γ
 fun {Γ} {S} n e =>
   ∀ (C : Ty),
     C = Z ∨ C = two → ∀ (t : Tail n S C C) (k : (keys n C).Obj S), ∃ s a, ∀ (d : Diagram n S), a.read e d C t = k
-Exact dependency sets passed for 1410 declarations
-  522  none
+P15.Diagrams.same_call {Γ : Cx} {S : World} {C : Ty} {n : Nat} {e : Diagrams.Env Γ S} {d : Diagram n S} {p : Tm Γ two}
+  (h : Faithful e) (l : Lower e d p) {z w : Tm Γ C} (b : C = Z ∨ C = two) (i : Ranked n true z) (j : Ranked n true w)
+  (t : Tail n S C C) (eq : i.read e d C t = j.read e d C t) : Tracking.Along p z w
+P15.Diagrams.cover_sound (n : Nat) : CoverAll n ∧ Sound n
+P15.Diagrams.reflect_all {Γ : Cx} {S : World} {A : Ty} {n : Nat} {e : Diagrams.Env Γ S} {s t : Tm Γ A} (w : Naming e)
+  (i : Ranked n false s) (j : Ranked n false t) (h : ∀ (d : Diagram n S), i.read e d = j.read e d) : BetaEta s t
+P15.Diagrams.equation_or_difference {Γ : Cx} {S : World} {A : Ty} {n : Nat} {e : Diagrams.Env Γ S} {s t : Tm Γ A}
+  (w : Naming e) (i : Ranked n false s) (j : Ranked n false t) : BetaEta s t ∨ ∃ d, i.read e d ≠ j.read e d
+P15.Diagrams.refute_or_accept {Γ : Cx} {S : World} {n : Nat} {e : Diagrams.Env Γ S} {p : Tm Γ two} (w : Naming e)
+  (i : Ranked n false p) : BetaEta p no ∨ ∃ d, i.read e d = true
+P15.Diagrams.diagram_of_trace {Γ : Cx} {S : World} {n : Nat} {e : Diagrams.Env Γ S} {p : Tm Γ two} (w : Naming e)
+  (i : Ranked n false p) (h : Samples.accepts p) : ∃ d, i.read e d = true
+def P15.Diagrams.DiagramAcceptance : Prop :=
+∀ {Γ : Cx} {p : Tm Γ two},
+  (∀ ⦃A : Ty⦄ (a : Var Γ A), Simple A) →
+    ∀ (a : Tm Γ Z),
+      Tracking.Path p →
+        ∀ {n : Nat} (i : Ranked n false p) (d : Diagram n (namesOf Γ)),
+          i.read (assignNames Γ) d = true → Samples.accepts p
+P15.Diagrams.fixed_of_diagrams (a : DiagramAcceptance) : FixedReflection
+P15.Diagrams.maximum_of_diagrams (a : DiagramAcceptance) : Maximum BetaEta
+P15.Diagrams.needs_new {S U : World} {F : Diagrams.Family} {A : Ty} (f : Map (S.add (oneName A)) U)
+  {x : F.Obj (S.add (oneName A))} (h : New F S (oneName A) x) : Needs F (F.up f x) (f.act (Sum.inr ()))
+P15.Diagrams.Decoder.assemble {U W : World} {F : Diagrams.Family} (D : Decoder F U W) :
+  ∃ d, ∀ (x : F.Obj U), D.Obeys x (d x)
+P15.Diagrams.Network.universal (F : Diagrams.Family) (T : World) (k : Nat) : ∃ d, Universal F T k d
+def P15.Diagrams.Universal : {U : World} → (F : Diagrams.Family) → World → Nat → Bits F U → Prop :=
+fun {U} F T k d =>
+  ∀ {S : World},
+    Diagrams.Small S k →
+      ∀ (f : Map S U) (a : T.Name) (r : Bits F (S.add (oneName (T.ty a)))),
+        r ∘ F.up (old S (oneName (T.ty a))) = d ∘ F.up f → ∃ g, (old S (oneName (T.ty a))).seq g = f ∧ d ∘ F.up g = r
+P15.Diagrams.Universal.down {U T : World} {F G : Diagrams.Family} {k : Nat} {d : Bits F U} (h : Universal F T k d)
+  (p : Link G F) : Universal G T k (d ∘ p.app U)
+P15.Diagrams.Universal.start {U T : World} {k n : Nat} {Γ : Cx} {d : Diagram n U} (h : Universal (keys n two) T k d)
+  (types : ∀ (A : Ty), A ∈ Γ → Offers T A) (size : List.length Γ ≤ k + 1) (r : Diagram n (namesOf Γ)) :
+  ∃ f, d ∘ (keys n two).up f = r
+P15.Diagrams.Universal.block {S U T : World} {F : Diagrams.Family} {k m : Nat} {A : Ty} {d : Bits F U}
+  (h : Universal F T k d) (sm : Diagrams.Small S m) (f : Map S U) (a : Domains T A) (size : m + arity A ≤ k + 1)
+  (r : Bits F (finish S A)) (ok : r ∘ F.up (Diagrams.embed S A) = d ∘ F.up f) :
+  ∃ g, (Diagrams.embed S A).seq g = f ∧ d ∘ F.up g = r
+Exact dependency sets passed for 1500 declarations
+  536  none
   3  Classical.choice, Quot.sound, propext
   24  Quot.sound
-  696  Quot.sound, propext
-  165  propext
+  770  Quot.sound, propext
+  167  propext
 Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
-Module kernel replay passed for 93 modules
+Module kernel replay passed for 100 modules
 Fresh kernel replay passed including imports
-Formal input SHA-256 d3769474e016095ea2f1a4fe8758ba695da2968727d18dddd3dac72c0c3d5973
+Formal input SHA-256 bbb5cb857d23b84117454da1731dbd0ba141d3fbcf80b5b1e62c54237dbe6973
 PASS
