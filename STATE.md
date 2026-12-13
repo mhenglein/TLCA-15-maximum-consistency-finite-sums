@@ -28,6 +28,12 @@
   byte for byte. The GitHub tree matched 78 files. The 33 anonymous
   downloads matched both the publication commit and `main`. Only
   `main` was present, with no open issues or pull requests.
+- [x] Published [fresh predicate cancellation and the path criterion](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/920d7cdf8c5c22ea7f5b7c19e3e9aa25b69e440c).
+  Paper 4 now has 13 pages. The changed pages were inspected. Pages
+  2–9 matched the earlier inspected renders. The clean archive reproduced
+  all four PDFs. All 85 GitHub files matched. All 41 anonymous downloads
+  matched at the commit and on `main`. The only branch was `main` with no
+  open issues or pull requests.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
@@ -256,6 +262,14 @@ interface atoms and discharge each split by `boolean_atomCase`. In the
 other direction we only need the simple case with a term of Z. Test a
 pair of terms with a fresh predicate, normalize their Boolean comparison,
 then cancel the predicate.
+
+The independent Lean reviewer checked the [formal proof revision](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/16dde0331eba3d123d1c51d6dca6a11a8f2ad8c9).
+The reviewer confirmed that `simple_cancel` requires neither a point
+nor finite equality. `TreeReflection` and `PathReflection` do require
+a point. The reviewer also checked that `split_many` allows every
+extended context at the fixed result type and that the repaired
+`index_inj` no longer uses choice. This was an internal AI review.
+See [the mathematical review and verification](reviews/2026-12-13.md).
 
 Finally [`Tracking.maximum_iff_paths`](formal/P15/Paths.lean) gives
 
