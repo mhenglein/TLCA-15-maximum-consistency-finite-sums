@@ -1,5 +1,5 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Clean build passed for 47 modules
+Clean build passed for 54 modules
 P15.Probes.reachable_iff {As : List Ty} (Γ : Cx) (r : Row As) :
   Reachable Γ r ↔ ∀ (a : Tm (r.need Ty.one :: Γ) Ty.zero), False
 P15.Probes.table_iff_rows (Γ : Cx) (As : List Ty) (s t : Table As) :
@@ -69,10 +69,11 @@ P15.Many.unbounded (k : Nat) :
   ¬BetaEta (Many.test (k + 1)) no ∧
     ∀ (M : Assignment) (encode : D (M 0) → Fin k),
       Function.Injective encode → Agree emptyAtoms (Tm.inst M (Many.test (k + 1))) (Tm.inst M no)
-P15.SyntaxRel.fundamental {Γ Δ : Cx} {A : Ty} {M : Assignment} {R : Family M} (s : Tm Γ A) {σ : P15.Sub Γ Δ}
-  {τ : P15.Sub (ctx M Γ) Δ} (e : SyntaxRel.Together R σ τ) : Related R A (sub σ s) (sub τ (inst M s))
+P15.SyntaxRel.fundamental {Ω Γ Δ : Cx} {c : Tm Ω two} {A : Ty} {M : Assignment} {R : Family M} (s : Tm Γ A)
+  {σ : P15.Sub Γ Δ} {τ : P15.Sub (ctx M Γ) Δ} (e : SyntaxRel.Together c R σ τ) :
+  Related c R A (sub σ s) (sub τ (inst M s))
 P15.SyntaxRel.reflect {Γ Δ : Cx} {A : Ty} {M : Assignment} (R : Family M) {s t : Tm Γ A} (σ : P15.Sub Γ Δ)
-  (h : (i : Nat) → i ∈ List.flatMap Support.names Γ ++ Support.names A → SyntaxRel.Lift Δ (R i))
+  (h : (i : Nat) → i ∈ List.flatMap Support.names Γ ++ Support.names A → SyntaxRel.Lift no Δ (R i))
   (p : BetaEta (inst M s) (inst M t)) : BetaEta (sub σ s) (sub σ t)
 P15.SyntaxRel.present_branch {Γ : Cx} {A : Ty} {s t : Tm Γ A} (i : Nat) :
   BetaEta s.wk t.wk ↔ BetaEta (inst (replaceAtom i (addPoint i)) s) (inst (replaceAtom i (addPoint i)) t)
@@ -86,14 +87,26 @@ P15.LongForms.normalize {Γ : Cx} {A : Ty} (s : Tm Γ A) (c : ∀ ⦃B : Ty⦄ (
   LongForms.HasForm s
 P15.LongForms.fixed_iff_long : FixedReflection ↔ LongForms.LongReflection
 P15.LongForms.maximum_iff_long : Maximum BetaEta ↔ TwoInstances ∧ LongForms.LongReflection
-Exact dependency sets passed for 778 declarations
-  355  none
+P15.Guarded.explore {Ω : Cx} (xs : List Ty) (c : Tm Ω two)
+  (k : ∀ (Δ : Cx) (σ : P15.Sub Ω Δ), (∀ (A : Ty), A ∈ xs → Handled (sub σ c) A) → BetaEta (sub σ c) yes) : BetaEta c yes
+P15.Guarded.reflect_yes {Γ : Cx} (b : Tm Γ two)
+  (h : ∀ (M : Assignment), Support.Allowed addPoint M → BetaEta (inst M b) yes) : BetaEta b yes
+P15.Guarded.boolean_atomCase {Γ : Cx} (s t : Tm Γ two) (i : Nat) (p : BetaEta s.wk t.wk) (n : BetaEta s.wk t.wk) :
+  BetaEta s t
+P15.Guarded.recover_sum {Γ : Cx} {A B : Ty} (s t : Tm Γ (A.sum B)) (e : BetaEta (Guarded.tag s) (Guarded.tag t))
+  (l : BetaEta (getL s.wk (var Var.vz)) (getL t.wk (var Var.vz)))
+  (r : BetaEta (getR s.wk (var Var.vz)) (getR t.wk (var Var.vz))) : BetaEta s t
+P15.Guarded.single_target {A : Ty} {i : Nat} (h : ∀ (j : Nat), j ∈ targets A → j = i) : CaseAt i A
+P15.Guarded.atomCase_iff_other : AtomCase ↔ OtherAtom
+P15.Guarded.maximum_iff_other : Maximum BetaEta ↔ OtherAtom ∧ LongForms.LongReflection
+Exact dependency sets passed for 855 declarations
+  376  none
   3  Classical.choice, Quot.sound, propext
   18  Quot.sound
-  303  Quot.sound, propext
-  99  propext
+  358  Quot.sound, propext
+  100  propext
 Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
-Module kernel replay passed for 47 modules
+Module kernel replay passed for 54 modules
 Fresh kernel replay passed including imports
-Formal input SHA-256 b992cfd5af4ea98ca4216ca063c81aed5366b12b0e527db4087cd101cc3aa45f
+Formal input SHA-256 ebd34324868040b1698964973b371b280c871aa63bd187fdff524ec131288974
 PASS
