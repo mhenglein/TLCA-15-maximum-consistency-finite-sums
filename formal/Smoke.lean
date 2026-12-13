@@ -255,3 +255,30 @@ example : ¬ FiniteEq (lam thrice) (lam once) := by
 #check fixed_iff_point
 #check fixed_iff_arrow
 #check maximum_iff_arrow
+
+-- A case with an internal atom Y and an empty type disappears.
+def auxiliary : Tm [Z] Z :=
+  split (left (var .vz) : Tm [Z] (.sum Z (.prod .zero Y)))
+    (var .vz) (abort (fst (var .vz)))
+
+example : LongForms.HasForm auxiliary := by
+  apply LongForms.normalize _ _ .point
+  intro B v
+  cases v with
+  | vz => exact .point
+  | vs w => cases w
+
+-- Normalization does not give uniqueness. Testing b with identical
+-- leaves is a long form, as is the constant function.
+def redundant : Tm [Z] (.arr two two) := lam (iteTm (var .vz) yes yes)
+example : LongForms.Long redundant := .abs .tag (.test (.inr rfl) (.head .vz .tag) .yes .yes)
+example : LongForms.Long (lam yes : Tm [Z] (.arr two two)) := .abs .tag .yes
+example : BetaEta redundant (lam yes) := by
+  apply lamCongr
+  apply sum_cases
+  · exact iteLeft (var .vz : Tm [.one,Z] .one) yes yes
+  · exact iteRight (var .vz : Tm [.one,Z] .one) yes yes
+
+#check LongForms.normalize
+#check LongForms.fixed_iff_long
+#check LongForms.maximum_iff_long

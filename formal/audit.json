@@ -378,6 +378,89 @@
  "P15.Listing.unit": [
   "propext"
  ],
+ "P15.LongForms.EnvGood": [],
+ "P15.LongForms.EnvGood.cons": [],
+ "P15.LongForms.Form": [],
+ "P15.LongForms.Form.rename": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.Good": [],
+ "P15.LongForms.Good.back": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.Good.branch": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.Good.rename": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.HasForm": [],
+ "P15.LongForms.Head": [],
+ "P15.LongForms.Long": [],
+ "P15.LongForms.LongReflection": [],
+ "P15.LongForms.Tree": [],
+ "P15.LongForms.arrow_iff_long": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.as_sub": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.bool_reflect": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.bool_reify": [],
+ "P15.LongForms.cases_fill": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.fixed_iff_long": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.fundamental": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.good_split": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.ite_congr": [],
+ "P15.LongForms.ite_ren": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.maximum_iff_long": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.normalize": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.observe": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.reify_reflect": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.ren_id": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.LongForms.rename_eq": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Many.Vec": [],
  "P15.Many.bitsMissThree": [
   "Quot.sound",

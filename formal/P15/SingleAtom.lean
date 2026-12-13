@@ -92,9 +92,9 @@ theorem eta_twice (M N : Assignment) (s t : Tm Γ A)
     exact e
   exact aux (twice_ctx M N Γ) (A.twice M N) (s.twice M N) (t.twice M N) p
 
-/-- All positive atoms can share a single syntactic name, even though
-    they may later denote different types. The spare point is discharged
-    by the unit summand. -/
+/-- All interface atoms marked positive can share a syntactic name,
+    even though they may later denote different types. The unit
+    summand supplies the spare point. -/
 theorem unbundle {s t : Tm Γ A} (m : Transfer.Marked w Γ A)
     (p : BetaEta ((s.inst (Transfer.family w Z)).wk (B := Z))
       (t.inst (Transfer.family w Z)).wk) : BetaEta s t := by
