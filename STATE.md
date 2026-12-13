@@ -40,6 +40,13 @@ remaining mathematical obligation for maximum in this calculus is
   all four PDFs. All 85 GitHub files matched. All 41 anonymous downloads
   matched at the commit and on `main`. The only branch was `main` with no
   open issues or pull requests.
+- [x] Published [unrestricted cancellation and the atom case rule](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/5d80bae33bd7b34efdf4588db798721a5030331b).
+  The main paper now points to the sole remaining obligation. Paper 4
+  has 18 pages. We inspected every changed page and compared the rest
+  with earlier renders. The clean archive reproduced all four PDFs.
+  GitHub matched all 96 files. The 52 public downloads matched at the
+  commit and on `main`, including the proofs, sources and PDFs. Only
+  `main` was present, with no open issues or pull requests.
 - **Standing requirement for every later paper update.** Keep the editable
   LaTeX, local dependencies, PDF and README links synchronized. Use the
   bounded build, inspect the result and verify the public GitHub files
