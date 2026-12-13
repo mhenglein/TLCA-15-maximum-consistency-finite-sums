@@ -1,5 +1,5 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Clean build passed for 72 modules
+Clean build passed for 81 modules
 P15.Probes.reachable_iff {As : List Ty} (Γ : Cx) (r : Row As) :
   Reachable Γ r ↔ ∀ (a : Tm (r.need Ty.one :: Γ) Ty.zero), False
 P15.Probes.table_iff_rows (Γ : Cx) (As : List Ty) (s t : Table As) :
@@ -143,14 +143,39 @@ P15.Tracking.cancellation : Tracking.Cancellation
 P15.Tracking.atomCase : AtomCase
 P15.Tracking.maximum_iff_fixed : Maximum BetaEta ↔ FixedReflection
 P15.Tracking.maximum_iff_paths_only : Maximum BetaEta ↔ Tracking.PathReflection
-Exact dependency sets passed for 1100 declarations
-  432  none
+P15.Samples.realize {P : Cx} {M : Assignment} (m : GroundMap M) (R : Rules P M) (d : Store P M) (h : Valid R) :
+  Realizes (solve m R d) R
+P15.Samples.Trace.sound {Γ P : Cx} {M : Assignment} {A : Ty} {R : Rules P M} {ρ : Ren Γ P} {s : Tm Γ A}
+  {c : Claim P M A} (h : Trace R ρ s c) {e : Store P M} (g : Realizes e R) : Holds e A (eval (pull e ρ) (inst M s)) c
+P15.Samples.infeasible {Γ : Cx} {p : Tm Γ two} (h : LongForms.Long p) : FiniteEq p no ↔ ¬accepts p
+P15.Samples.fixed_iff_traces : FixedReflection ↔ TraceReflection
+P15.Samples.maximum_iff_traces : Maximum BetaEta ↔ TraceReflection
+P15.Descent.tables {I L R U : Descent.Frame} {a : Descent.Edge I L} {b : Descent.Edge I R} {c : Descent.Edge L U}
+  {d : Descent.Edge R U} {s : Descent.Table L} {t : Descent.Table R} (f : Listing I.State) (j : Descent.Join a b c d)
+  (p : Descent.Intersect a b c d) (e : c.lift s = d.lift t) : ∃ w, a.lift w = s ∧ b.lift w = t
+P15.Coordinates.separate {D : Type} (d : Listing D) {n k : Nat} (h : n ≤ k)
+  (xs : Fin n → Coordinates.Name D (Coordinates.Slots k)) (u : Function.Injective xs) :
+  ∃ b, Function.Injective fun i => Coordinates.view d (Coordinates.slots k) b (xs i)
+P15.Colours.fresh {T C : Type} {k : Nat} {v w : Colours.Vertex k T C} (h : Colours.Dominates v w) : v ≠ w
+P15.Colours.extend {T C : Type} {k n : Nat} (d : Listing T) (c : Listing C) (h : n ≤ k)
+  (xs : Fin n → Colours.Vertex k T C) (u : Function.Injective xs) (t : T) (f : (Fin n → Bool) → C) :
+  ∃ v,
+    v.fst.fst = t ∧
+      (∀ (i : Fin n), Colours.Dominates v (xs i)) ∧ ∀ (mask : Fin n → Bool), Colours.colour d c v xs mask = f mask
+P15.Colours.same_colour {T C : Type} {k n m : Nat} (d : Listing T) (c : Listing C) (v : Colours.Vertex k T C)
+  (xs : Fin n → Colours.Vertex k T C) (ys : Fin m → Colours.Vertex k T C) (p : Fin n → Bool) (q : Fin m → Bool)
+  (h : ∀ (w : Colours.Vertex k T C), (∃ i, p i = true ∧ xs i = w) ↔ ∃ j, q j = true ∧ ys j = w) :
+  Colours.colour d c v xs p = Colours.colour d c v ys q
+P15.Colours.unique {T C : Type} {k : Nat} {s : Colours.Vertex k T C → Prop} {v w : Colours.Vertex k T C} (d : Listing T)
+  (c : Listing C) (a : Colours.Controls s v) (b : Colours.Controls s w) : v = w
+Exact dependency sets passed for 1245 declarations
+  476  none
   3  Classical.choice, Quot.sound, propext
-  20  Quot.sound
-  524  Quot.sound, propext
-  121  propext
+  22  Quot.sound
+  586  Quot.sound, propext
+  158  propext
 Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
-Module kernel replay passed for 72 modules
+Module kernel replay passed for 81 modules
 Fresh kernel replay passed including imports
-Formal input SHA-256 16ac60cc775f898f02af0cab0bed791481bb83496807d08ec274e86554207ce9
+Formal input SHA-256 0d0689ce22f675a3b7e847aacd398e06773a84684962afb54dbfa2d08d1dec81
 PASS
