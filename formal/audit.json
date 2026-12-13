@@ -101,6 +101,26 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Descent.Edge": [],
+ "P15.Descent.Edge.injective": [
+  "Quot.sound"
+ ],
+ "P15.Descent.Edge.lift": [],
+ "P15.Descent.Frame": [],
+ "P15.Descent.Gives": [],
+ "P15.Descent.Intersect": [],
+ "P15.Descent.Join": [],
+ "P15.Descent.Table": [],
+ "P15.Descent.common": [],
+ "P15.Descent.gather": [
+  "propext"
+ ],
+ "P15.Descent.pair": [],
+ "P15.Descent.tables": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Descent.unique": [],
  "P15.Detects": [
   "propext"
  ],
@@ -1077,6 +1097,257 @@
  "P15.Represents": [],
  "P15.Retraction": [],
  "P15.Retraction.domain": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.Below": [
+  "propext"
+ ],
+ "P15.Samples.Claim": [
+  "propext"
+ ],
+ "P15.Samples.Coherent": [
+  "propext"
+ ],
+ "P15.Samples.Compatible": [
+  "propext"
+ ],
+ "P15.Samples.Conflict": [
+  "propext"
+ ],
+ "P15.Samples.Full": [
+  "propext"
+ ],
+ "P15.Samples.Full.l": [
+  "propext"
+ ],
+ "P15.Samples.Full.r": [
+  "propext"
+ ],
+ "P15.Samples.Holds": [
+  "propext"
+ ],
+ "P15.Samples.Meets": [
+  "propext"
+ ],
+ "P15.Samples.Output": [
+  "propext"
+ ],
+ "P15.Samples.Realizes": [
+  "propext"
+ ],
+ "P15.Samples.Reflects": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.Row": [
+  "propext"
+ ],
+ "P15.Samples.Rules": [
+  "propext"
+ ],
+ "P15.Samples.Serves": [
+  "propext"
+ ],
+ "P15.Samples.Store": [],
+ "P15.Samples.Test": [
+  "propext"
+ ],
+ "P15.Samples.Trace": [
+  "propext"
+ ],
+ "P15.Samples.Trace.sound": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.TraceReflection": [
+  "propext"
+ ],
+ "P15.Samples.Tuple": [
+  "propext"
+ ],
+ "P15.Samples.Valid": [
+  "propext"
+ ],
+ "P15.Samples.accepts": [
+  "propext"
+ ],
+ "P15.Samples.approx": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.assign": [
+  "Quot.sound"
+ ],
+ "P15.Samples.bank": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.bank_mem": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.base": [
+  "propext"
+ ],
+ "P15.Samples.bound": [
+  "propext"
+ ],
+ "P15.Samples.build": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.build_eq": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.children": [
+  "propext"
+ ],
+ "P15.Samples.children_sub": [
+  "propext"
+ ],
+ "P15.Samples.clash": [
+  "propext"
+ ],
+ "P15.Samples.complete": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.consistent": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.disagree": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.fixed_iff_traces": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.full": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.graph": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.graph_mem": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.graphs": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.head_eq": [],
+ "P15.Samples.height": [
+  "propext"
+ ],
+ "P15.Samples.infeasible": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.maximum_iff_traces": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.meetsDec": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.named": [
+  "propext"
+ ],
+ "P15.Samples.not_finite": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.path_long": [],
+ "P15.Samples.pool": [],
+ "P15.Samples.pull": [],
+ "P15.Samples.pull_name": [],
+ "P15.Samples.pull_push": [],
+ "P15.Samples.push": [],
+ "P15.Samples.read": [
+  "propext"
+ ],
+ "P15.Samples.read_eq": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.reads_inj": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.realize": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.root_mem": [
+  "propext"
+ ],
+ "P15.Samples.select": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.select_eq": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.select_mem": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.selected": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.serves_build": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.smaller": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.solve": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.stable": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.step": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.tests": [
+  "propext"
+ ],
+ "P15.Samples.trace_of_model": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.tuples": [
+  "propext"
+ ],
+ "P15.Samples.tuples_all": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.types": [],
+ "P15.Samples.values": [],
+ "P15.Samples.var_mem": [],
+ "P15.Samples.vars": [],
+ "P15.Samples.vars_all": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Samples.witness": [
   "Quot.sound",
   "propext"
  ],

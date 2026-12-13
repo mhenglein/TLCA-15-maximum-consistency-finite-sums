@@ -407,3 +407,85 @@ set_option pp.explicit true in
 #check Tracking.atomCase
 #check Tracking.maximum_iff_fixed
 #check Tracking.maximum_iff_paths_only
+
+namespace TraceExample
+open P15.Samples P15.SyntaxRel
+abbrev H := (Z.arr two).arr two
+abbrev P := [H,Z]
+def h : Tm P H := var .vz
+def inner : Tm P two := app h (lam yes)
+def outer : Tm P two := app h (lam (iteTm inner.wk yes no))
+def wanted := iteTm outer (iteTm inner no yes) no
+
+-- Give the two predicates different replies at the same named Z.
+def lt : Test P allOne (Z.arr two) := ((.vs .vz,()),Sum.inl ())
+def rt : Test P allOne (Z.arr two) := ((.vs .vz,()),Sum.inr ())
+def l : Samples.Row P allOne H := ([lt],Sum.inr ())
+def r : Samples.Row P allOne H := ([rt],Sum.inl ())
+def rows : Rules P allOne
+  | _, .vz => [l,r]
+  | _, .vs .vz => []
+
+theorem valid : Valid rows := by
+  intro A x
+  cases x with
+  | vz =>
+    intro s u t v
+    change s ∈ [l,r] at u
+    change t ∈ [l,r] at v
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at u v
+    rcases u with rfl | rfl <;> rcases v with rfl | rfl
+    · exact Or.inr rfl
+    · exact Or.inl ⟨lt,rt,List.mem_cons_self,List.mem_cons_self,rfl,by intro k; cases k⟩
+    · exact Or.inl ⟨rt,lt,List.mem_cons_self,List.mem_cons_self,rfl,by intro k; cases k⟩
+    · exact Or.inr rfl
+  | vs y =>
+    cases y with
+    | vz => intro _ w; cases w
+    | vs z => cases z
+
+def init : Store P allOne
+  | _, .vz => fun _ => Sum.inl ()
+  | _, .vs .vz => ()
+
+def idP : Ren P P := fun _ x => x
+theorem ok : Trace rows idP wanted (.test ((),Sum.inl ())) := by
+  apply Trace.left
+  · apply Trace.bit
+    apply Trace.apply (.name .vz r (List.mem_cons_of_mem _ List.mem_cons_self))
+    intro i u
+    obtain rfl := List.mem_singleton.mp u
+    apply Trace.abs
+    apply Trace.right _ .no
+    apply Trace.bit
+    apply Trace.apply (.name (.vs .vz) l List.mem_cons_self)
+    intro j w
+    obtain rfl := List.mem_singleton.mp w
+    exact .abs _ .yes
+  · apply Trace.right _ .yes
+    apply Trace.bit
+    apply Trace.apply (.name .vz l List.mem_cons_self)
+    intro i u
+    obtain rfl := List.mem_singleton.mp u
+    exact .abs _ .yes
+
+example : ¬ FiniteEq wanted no :=
+  not_finite ⟨P,allOne,(fun _ => trivial),init,rows,idP,valid,ok⟩
+
+def model := pull (solve (M := allOne) (fun _ => trivial) rows init) idP
+def result (p : Tm P two) : Bool :=
+  match (p.inst allOne).eval model with
+  | .inl _ => true
+  | .inr _ => false
+
+#guard result wanted
+#guard !result inner
+#guard result outer
+#guard bound P == 3
+#check Samples.realize
+#check Samples.Trace.sound
+#check Samples.infeasible
+#check Samples.fixed_iff_traces
+#check Samples.maximum_iff_traces
+#check P15.Descent.tables
+end TraceExample
