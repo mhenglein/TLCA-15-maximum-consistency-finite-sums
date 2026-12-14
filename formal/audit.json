@@ -53,6 +53,10 @@
  "P15.BCCC.obj_inst": [
   "propext"
  ],
+ "P15.BCCC.of_maximum": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.BCCC.pair_id": [],
  "P15.BCCC.pair_lift": [],
  "P15.BCCC.pair_swap": [],
@@ -165,6 +169,10 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Closed.agree": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Closed.at_ground": [
   "Quot.sound",
   "propext"
@@ -188,6 +196,10 @@
  "P15.Closed.ground_iff": [
   "propext"
  ],
+ "P15.Closed.maximum_of_finite": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Closed.member": [
   "Quot.sound",
   "propext"
@@ -205,12 +217,20 @@
   "propext"
  ],
  "P15.Closed.restrict": [],
+ "P15.Closed.restrict_candidate": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Closed.select": [],
  "P15.Closed.select_beta": [
   "Quot.sound",
   "propext"
  ],
  "P15.Closed.simpson": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Closed.syntactic": [
   "Quot.sound",
   "propext"
  ],
@@ -989,6 +1009,10 @@
  "P15.Diagrams.bitVal": [],
  "P15.Diagrams.bitVal_inj": [],
  "P15.Diagrams.bottom": [],
+ "P15.Diagrams.bounded_complete": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.buildHead": [
   "Quot.sound",
   "propext"
@@ -1059,6 +1083,10 @@
   "propext"
  ],
  "P15.Diagrams.cut_map": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.decideRanked": [
   "Quot.sound",
   "propext"
  ],
@@ -1341,11 +1369,23 @@
  "P15.Diagrams.rank_exists": [
   "propext"
  ],
+ "P15.Diagrams.reads_iff": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Diagrams.realize": [
   "Quot.sound",
   "propext"
  ],
  "P15.Diagrams.realize_answers": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.realize_bounded": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.realize_rank": [
   "Quot.sound",
   "propext"
  ],
@@ -1382,6 +1422,10 @@
   "propext"
  ],
  "P15.Diagrams.represent_of_keys": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Diagrams.representatives": [
   "Quot.sound",
   "propext"
  ],
@@ -1934,6 +1978,10 @@
  ],
  "P15.Local.Admissible": [],
  "P15.Local.Rules": [],
+ "P15.Local.abstract_all": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Local.boundary": [
   "Quot.sound",
   "propext"
@@ -1963,6 +2011,10 @@
   "propext"
  ],
  "P15.Local.maximum": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Local.maximum_of_closed": [
   "Quot.sound",
   "propext"
  ],
@@ -4288,7 +4340,19 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.Witness.compare": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.finite": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.Witness.flip_back": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.joint": [
   "Quot.sound",
   "propext"
  ],
@@ -4297,6 +4361,10 @@
   "propext"
  ],
  "P15.Witness.positive": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.Witness.reflect": [
   "Quot.sound",
   "propext"
  ],
@@ -4451,6 +4519,10 @@
   "Quot.sound",
   "propext"
  ],
+ "P15.discriminate": [
+  "Quot.sound",
+  "propext"
+ ],
  "P15.dropBinder": [
   "Quot.sound",
   "propext"
@@ -4543,6 +4615,10 @@
   "propext"
  ],
  "P15.identification": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.identification_of_maximum": [
   "Quot.sound",
   "propext"
  ],
@@ -4709,6 +4785,10 @@
   "propext"
  ],
  "P15.simpson_maximal": [
+  "Quot.sound",
+  "propext"
+ ],
+ "P15.simpson_of_closed_reflection": [
   "Quot.sound",
   "propext"
  ],

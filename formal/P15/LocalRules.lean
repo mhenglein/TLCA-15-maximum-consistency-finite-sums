@@ -1,5 +1,4 @@
 import P15.ClosedMaximum
-import P15.Points
 
 /-! Check two readings of a congruence on open terms. Local
     compatibility alone never adds a new variable to the context.
@@ -8,32 +7,13 @@ namespace P15.Local
 open Tm
 universe u v
 
-/-- Constructor compatibility without a structural weakening rule.
-    The β relation itself is unchanged. -/
-structure Rules (R : Rel) : Prop where
-  contains : Included Beta R
-  symm : ∀ ⦃Γ A⦄ ⦃s t : Tm Γ A⦄, R s t → R t s
-  trans : ∀ ⦃Γ A⦄ ⦃s t u : Tm Γ A⦄, R s t → R t u → R s u
-  plug : ∀ ⦃Γ A Δ B⦄ (c : Hole Γ A Δ B) ⦃s t⦄, R s t → R (c.plug s) (c.plug t)
-
 variable {R : Rel} {Γ Δ : Cx} {A B : Ty} {s t : Tm Γ A}
-
-theorem of_theory (h : Theory R) : Rules R :=
-  ⟨h.contains,h.symm,h.trans,h.plug⟩
-
-theorem onClosed (h : Rules R) : Closed.Congruence (Closed.restrict R) where
-  beta := fun _ _ _ p => h.contains p
-  symm := fun _ _ _ p => h.symm p
-  trans := fun _ _ _ _ p q => h.trans p q
-  observe := fun _ _ f _ _ p => h.plug (.appR f .here) p
 
 /-- Abstract all the free variables on the competitor side. Reflect
     abstraction only in the target theory. -/
 theorem upper (h : Rules R) (m : Closed.Step (Closed.restrict R))
     (d : ¬ R (yes (Γ := [])) no) (e : R s t) : BetaEta s t := by
-  induction Γ generalizing A with
-  | nil => exact Closed.upper (onClosed h) m d e
-  | cons _ _ ih => exact lam_injective (ih (h.plug (.lam .here) e))
+  exact abstract_all h (fun _ _ _ p => Closed.upper (onClosed h) m d p) e
 
 /-- Nontriviality at a single closed type suffices even without
     weakening or term substitution in the competing family. -/
@@ -47,11 +27,6 @@ theorem maximum : Admissible Categorical.{u,v} ∧
   rw [identification]
   exact upper h (Closed.of_typical (fun M _ _ _ p => a M p))
     ((Closed.consistent_iff (onClosed h)).mp d) e
-
-theorem consistency (h : Theory R) :
-    Consistent R ↔ Closed.Consistent (Closed.restrict R) := by
-  rw [Closed.consistent_iff (onClosed (of_theory h))]
-  exact ⟨fun d p => d (h.collapse dropBinder p),fun d p => d (p yes no)⟩
 
 /-- Structural congruences also need only the single-atom tests
     on closed equations. In particular, finite substitutions suffice. -/

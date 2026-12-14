@@ -1,5 +1,5 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Clean build passed for 121 modules
+Clean build passed for 123 modules
 P15.Probes.reachable_iff {As : List Ty} (Γ : Cx) (r : Row As) :
   Reachable Γ r ↔ ∀ (a : Tm (r.need Ty.one :: Γ) Ty.zero), False
 P15.Probes.table_iff_rows (Γ : Cx) (As : List Ty) (s t : Table As) :
@@ -278,6 +278,31 @@ P15.Diagrams.model {U T : World} {n s k : Nat} {M : Assignment} {d : Diagram (n 
 P15.Diagrams.simulation {Γ : Cx} {U : World} {A : Ty} {n s : Nat} {M : Assignment} {b : Bool} {d : Diagram (n + 1) U}
   {c : Code (n + 1) U M} {e : Values U M} (w : ∀ {A : Ty} (x : Typed U A), ServesAt s d c e A x) (r : Nat) {t : Tm Γ A}
   (i : Ranked (n + 1) b t) (p : i.cost ≤ r) (q : List.length Γ + r ≤ s) (f : Map (namesOf Γ) U) : Tracks s d c e f i
+P15.Diagrams.realize_bounded {Γ : Cx} {A : Ty} (cΓ : ∀ ⦃B : Ty⦄ (a : Var Γ B), Simple B) (a : Simple A) (n r : Nat) :
+  ∃ M x,
+    ∀ (b : Diagram (n + 1) (namesOf Γ)),
+      ∃ v,
+        ∀ {p q : Tm Γ A} (i : Ranked (n + 1) false p) (j : Ranked (n + 1) false q),
+          i.cost ≤ r →
+            j.cost ≤ r → eval v (inst M p) = eval v (inst M q) → i.read (assignNames Γ) b = j.read (assignNames Γ) b
+P15.Diagrams.representatives {Γ : Cx} {A : Ty} {S : World} {e : Diagrams.Env Γ S} (w : Naming e) (a : Simple A)
+  (n : Nat) :
+  ∃ r, ∀ {p : Tm Γ A} (i : Ranked n false p), ∃ q j, j.cost ≤ r ∧ ∀ (d : Diagram n S), i.read e d = j.read e d
+P15.Diagrams.realize_rank {Γ : Cx} {A : Ty} (cΓ : ∀ ⦃B : Ty⦄ (a : Var Γ B), Simple B) (a : Simple A) (n : Nat) :
+  ∃ M x,
+    ∀ (b : Diagram n (namesOf Γ)),
+      ∃ v,
+        ∀ {p q : Tm Γ A} (i : Ranked n false p) (j : Ranked n false q),
+          eval v (inst M p) = eval v (inst M q) → i.read (assignNames Γ) b = j.read (assignNames Γ) b
+P15.Diagrams.bounded_complete {Γ : Cx} {A : Ty} (cΓ : ∀ ⦃B : Ty⦄ (a : Var Γ B), Simple B) (a : Simple A) (n : Nat) :
+  ∃ M x,
+    ∀ {p q : Tm Γ A} (x : Ranked n false p) (x : Ranked n false q), Agree emptyAtoms (inst M p) (inst M q) → BetaEta p q
+P15.Diagrams.reads_iff {Γ : Cx} {A : Ty} {n : Nat} {p q : Tm Γ A} (cΓ : ∀ ⦃B : Ty⦄ (a : Var Γ B), Simple B)
+  (i : Ranked n false p) (j : Ranked n false q) : i.read (assignNames Γ) = j.read (assignNames Γ) ↔ BetaEta p q
+P15.Diagrams.decideRanked {Γ : Cx} {A : Ty} {n : Nat} {p q : Tm Γ A} (cΓ : ∀ ⦃B : Ty⦄ (a : Var Γ B), Simple B)
+  (i : Ranked n false p) (j : Ranked n false q) : Decidable (BetaEta p q)
+'P15.Diagrams.bounded_complete' depends on axioms: [propext, Quot.sound]
+'P15.Diagrams.decideRanked' depends on axioms: [propext, Quot.sound]
 P15.Diagrams.realize {Γ : Cx} {n : Nat} {p : Tm Γ two} (cΓ : ∀ ⦃A : Ty⦄ (a : Var Γ A), Simple A) (i : Ranked n false p)
   (b : Diagram n (namesOf Γ)) (h : i.read (assignNames Γ) b = true) : Samples.accepts p
 P15.Diagrams.diagramAcceptance : DiagramAcceptance
@@ -307,6 +332,9 @@ P15.Diagrams.fullMaximum : Maximum BetaEta
 'P15.Tracking.atomCase' depends on axioms: [propext, Quot.sound]
 'P15.Diagrams.fixedReflection' depends on axioms: [propext, Quot.sound]
 'P15.Diagrams.fullMaximum' depends on axioms: [propext, Quot.sound]
+P15.Witness.reflect {Γ : Cx} {A : Ty} {P : Prop} {s t : Tm Γ A} (h : Witness.Ready P s t) : BetaEta s t ∨ P
+P15.Witness.joint : JointReflection
+P15.Witness.finite : FiniteCompleteness
 P15.Witness.alternative {Γ : Cx} {A : Ty} (s t : Tm Γ A) : BetaEta s t ∨ ∃ M, GroundMap M ∧ Nonempty (Separator M s t)
 P15.Witness.positive : PositiveSeparation
 P15.Witness.collapse {Γ : Cx} {A : Ty} {R : Rel} (h : Theory R) (a : Ambiguous R) {s t : Tm Γ A} (p : R s t)
@@ -349,6 +377,13 @@ P15.finiteSets_ground : finiteSets.Valid = FiniteEq
 'P15.listing_iff_bijection' depends on axioms: [propext, Quot.sound]
 'P15.finiteSets_exact' depends on axioms: [propext, Quot.sound]
 'P15.finiteSets_ground' depends on axioms: [propext, Quot.sound]
+P15.Closed.maximum_of_finite (reflect : ∀ ⦃A : Ty⦄ ⦃s t : Tm [] A⦄, FiniteEq s t → BetaEta s t) :
+  Closed.Maximum (Closed.restrict BetaEta)
+P15.Local.maximum_of_closed (m : Closed.Maximum (Closed.restrict BetaEta)) : Maximum BetaEta
+P15.Closed.syntactic : Closed.Maximum (Closed.restrict BetaEta)
+P15.simpson_of_closed_reflection.{u, v} (reflect : ∀ ⦃A : Ty⦄ ⦃s t : Tm [] A⦄, Contextual s t → BetaEta s t) :
+  Maximum Categorical ∧ Closed.Maximum (Closed.restrict Categorical)
+'P15.simpson_of_closed_reflection' depends on axioms: [propext, Quot.sound]
 structure P15.Closed.Congruence (R : Closed.Relation) : Prop
 number of parameters: 1
 fields:
@@ -391,14 +426,18 @@ P15.Reduction.beta_iff {Γ : Cx} {A : Ty} {s t : Tm Γ A} : Beta s t ↔ Reducti
 'P15.Local.single_atom' depends on axioms: [propext, Quot.sound]
 'P15.Local.boundary' depends on axioms: [propext, Quot.sound]
 'P15.Reduction.beta_iff' depends on axioms: [propext, Quot.sound]
-Exact dependency sets passed for 1712 declarations
+P15.simpson reaches 1029 named declarations (including itself)
+P15.Closed.simpson reaches 1029 named declarations (including itself)
+P15.simpson_of_closed_reflection reaches 232 named declarations (including itself)
+P15.Witness.alternative reaches 941 named declarations (including itself)
+Exact dependency sets passed for 1732 declarations
   619  none
   3  Classical.choice, Quot.sound, propext
   26  Quot.sound
-  870  Quot.sound, propext
+  890  Quot.sound, propext
   194  propext
 Use of Classical.choice ['P15.Focused.exists_selector', 'P15.proper_extension_collapses', 'P15.separate_of_reflection']
-Module kernel replay passed for 121 modules
+Module kernel replay passed for 123 modules
 Fresh kernel replay passed including imports
-Formal input SHA-256 d78d7e4e5a69d3f03921c9d22a8f7640cae459ab77c96cac94458903e7362a4d
+Formal input SHA-256 7c1e0699a1a78695808cd8d2582e2e73ab2e8a4f11d53da83ff5bee43350aa97
 PASS

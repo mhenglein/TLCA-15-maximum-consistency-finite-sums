@@ -51,28 +51,32 @@ theorem run_no {p : Tm [] two} (h : run p = run no) : Beta p no := by
     cases bad
   · exact a
 
+/-- A single closed function distinguishes closed inputs with different
+    ground values. Only the input type has to be ground. -/
+def discriminate (a : A.ground) (s t : Tm [] A) (ne : run s ≠ run t) :
+    { f : Tm [] (.arr A two) // Beta (.app f s) yes ∧ Beta (.app f t) no } := by
+  let p := present A a
+  letI := p.values.eq
+  let k : D A → Tm [A] two := fun x => if run s = x then yes else no
+  let test := p.read (var .vz : Tm [A] A) k
+  let f : Tm [] (.arr A two) := lam test.val
+  have result (w : Tm [] A) : run (app f w) =
+      (k (run w)).eval (Env.push .nil (run w)) := test.property _
+  refine ⟨f,run_yes ?_,run_no ?_⟩
+  · rw [result,show k (run s) = yes from if_pos rfl]
+    rfl
+  · rw [result,show k (run t) = no from if_neg ne]
+    rfl
+
 /-- The returned context is syntax, including all arguments closing Γ.
     Its two computations need beta only. -/
 def separate (h : GroundCtx Γ) (a : A.ground) (s t : Tm Γ A)
     (g : Valuation Γ) (ne : s.eval g ≠ t.eval g) :
     { c : Hole Γ A [] two // Beta (c.plug s) yes ∧ Beta (c.plug t) no } := by
-  let p := present A a
-  letI := p.values.eq
-  let k : D A → Tm [A] two := fun x => if s.eval g = x then yes else no
-  let test := p.read (var .vz : Tm [A] A) k
   let d := close Γ h g (Hole.here (Γ := Γ) (A := A))
-  let c := Hole.appR (lam test.val) d.val
-  have result (u : Tm Γ A) : run (c.plug u) =
-      (k (u.eval g)).eval (Env.push .nil (u.eval g)) := by
-    change test.val.eval (Env.push (Env.nil (V := emptyAtoms)) (run (d.val.plug u))) = _
-    have e : run (d.val.plug u) = u.eval g := d.property u
-    rw [e]
-    exact test.property _
-  refine ⟨c, run_yes ?_, run_no ?_⟩
-  · rw [result, show k (s.eval g) = yes from if_pos rfl]
-    rfl
-  · rw [result, show k (t.eval g) = no from if_neg ne]
-    rfl
+  have value (u : Tm Γ A) : run (d.val.plug u) = u.eval g := d.property u
+  let f := discriminate a (d.val.plug s) (d.val.plug t) (by rwa [value,value])
+  exact ⟨.appR f.val d.val,f.property⟩
 
 /-- Scherer's closed-type finite models (Definitions 3, 5-9). -/
 def FiniteEq : Rel := fun {_ _} s t =>

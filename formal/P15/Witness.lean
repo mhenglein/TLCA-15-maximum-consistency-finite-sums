@@ -1,4 +1,4 @@
-import P15.Solution
+import P15.DiagramModel
 
 /-! An explicit alternative proved in Prop. A finite observation
     can already settle the original question while a smaller equation
@@ -55,46 +55,32 @@ theorem flip_back (b : Tm Γ two) (h : BetaEta (iteTm b no yes) no) : BetaEta b 
   simp only [x,ite_sub,sub,Sub.cons,no,yes] at k
   exact k.symm.trans ((iteScrut _ _ h).trans (iteRight _ _ _))
 
+/-- Compare both normal forms in the same model. The choice of model
+    uses only the interface and the common rank. -/
+theorem compare (c : ∀ ⦃B⦄, Var Γ B → Simple B) (a : Simple A)
+    (h : Ready P s t) : BetaEta s t ∨ P := by
+  obtain ⟨p,l,e⟩ := normalize s c a
+  obtain ⟨q,k,f⟩ := normalize t c a
+  obtain ⟨n,u⟩ := rank_exists l
+  obtain ⟨m,v⟩ := rank_exists k
+  obtain ⟨i⟩ := u (max n m) (Nat.le_max_left _ _)
+  obtain ⟨j⟩ := v (max n m) (Nat.le_max_right _ _)
+  obtain ⟨M,g,reflect⟩ := bounded_complete c a (max n m)
+  rcases h M g with eq | w
+  · have d := (ambiguous true M e).symm.trans (eq.trans (ambiguous true M f))
+    have b := reflect i j (sound d)
+    exact .inl (e.trans (b.trans f.symm))
+  · exact .inr w
+
 theorem boolean (c : ∀ ⦃B⦄, Var Γ B → Simple B) (b : Tm Γ two)
-    (h : Ready P b yes) : BetaEta b yes ∨ P := by
-  obtain ⟨p,l,e⟩ := normalize (iteTm b no yes) c .tag
-  obtain ⟨n,g⟩ := rank_exists l
-  obtain ⟨i⟩ := g n (Nat.le_refl _)
-  rcases refute_or_accept (naming c) i with u | ⟨d,r⟩
-  · exact .inl (flip_back b (e.trans u))
-  obtain ⟨M,m,v,w⟩ := Samples.witness (Diagrams.realize c i d r)
-  rcases h M m with a | q
-  · have k := (eta_finite e M m v).trans w
-    rw [Probes.eval_if,sound (V := emptyAtoms) a v] at k
-    cases k
-  · exact .inr q
+    (h : Ready P b yes) : BetaEta b yes ∨ P := compare c .tag h
 
 theorem simple (a : Simple A) {s t : Tm [Z] A} (h : Ready P s t) : BetaEta s t ∨ P := by
-  have k : ∀ ⦃B⦄, Var [Z] B → Simple B := by
-    intro B v
-    cases v with
-    | vz => exact .point
-    | vs w => cases w
-  have c : ∀ ⦃B⦄, Var [.arr A two,Z] B → Simple B := by
-    intro B v
-    cases v with
-    | vz => exact .arr a .tag
-    | vs w => exact k w
-  let x := app (var .vz) (s.wk (B := .arr A two))
-  let y := app (var .vz) (t.wk (B := .arr A two))
-  have w : Ready P x y := (rules P).applyBoth ((rules P).refl _) ((rules P).wk h)
-  have e := (rules P).replace
-    ((rules P).refl (Probes.same (var .vz) (var (.vs .vz)) : Tm [two,two] two))
-    (Sub.cons x (Sub.cons y .nil)) (Sub.cons y (Sub.cons y .nil)) (by
-      intro A v
-      cases v with
-      | vz => exact w
-      | vs u => cases u with
-        | vz => exact (rules P).refl _
-        | vs j => cases j)
-  simp only [Probes.same,ite_sub,sub,Sub.cons,yes,no] at e
-  have z := boolean c (Probes.same x y) ((rules P).trans e (under ((equal_test y y).mp (.refl _))))
-  exact z.imp (fun d => Tracking.cancellation ((equal_test _ _).mpr d)) id
+  apply compare _ a h
+  intro B v
+  cases v with
+  | vz => exact .point
+  | vs w => cases w
 
 /-! Transport the alternative through products, local retractions,
     abstraction, signed interfaces and the atom case rule. -/
@@ -177,10 +163,19 @@ theorem split_atoms (xs : List Nat) (h : Ready P s t)
         · exact .inr v.weaken)
     exact l.elim (fun v => r.imp (Tracking.atomCase s t i v) id) Or.inr
 
+/-- One induction gives both reflection and positive separation. -/
+theorem reflect (h : Ready P s t) : BetaEta s t ∨ P :=
+  split_atoms (Γ.flatMap names ++ names A) h (fun _ i => .inl i)
+
+theorem joint : JointReflection :=
+  fun _ _ _ _ h => (reflect (P := False) (fun M m => .inl (h M m))).resolve_right id
+
+theorem finite : FiniteCompleteness :=
+  fun _ _ _ _ h => joint (finite_iff_instances.mp h)
 
 theorem alternative (s t : Tm Γ A) :
     BetaEta s t ∨ ∃ M, GroundMap M ∧ Nonempty (Separator M s t) := by
-  apply split_atoms (Γ.flatMap names ++ names A) _ (fun _ h => .inl h)
+  apply reflect
   intro M m
   cases atModel m s t with
   | all h => exact .inl (ground_complete (m.cx Γ) (m.ty A) _ _ h)

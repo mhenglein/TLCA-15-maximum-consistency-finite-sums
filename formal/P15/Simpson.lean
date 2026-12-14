@@ -1,6 +1,5 @@
-import P15.Reindex
-import P15.CodeModel
-import P15.Witness
+import P15.FromReflection
+import P15.Solution
 
 /-! Simpson's semantic formulation. The syntactic maximum was proved
     independently of category theory. It suffices to apply its upper
@@ -8,24 +7,11 @@ import P15.Witness
 namespace P15
 universe u v w z
 
-/-- Equality under all interpretations in all bicartesian closed
-    categories with the indicated object and hom universes. -/
-def Categorical : Rel := fun {_ _} s t => ∀ C : BCCC.{u,v}, C.Valid s t
+theorem BCCC.completeness (C : BCCC) (h : ¬ C.Thin) : C.Valid = BetaEta :=
+  C.of_maximum Diagrams.fullMaximum h
 
-theorem BCCC.completeness (C : BCCC) (h : ¬ C.Thin) : C.Valid = BetaEta := by
-  funext Γ A s t
-  apply propext
-  exact ⟨fun e => Diagrams.fullMaximum.2 C.Valid (C.candidate h) e, fun p V => C.sound V p⟩
-
-theorem identification : Categorical.{u,v} = BetaEta := by
-  funext Γ A s t
-  apply propext
-  constructor
-  · intro eq
-    have e := eq BCCC.sets.{u,v}
-    rw [BCCC.sets.completeness BCCC.sets_nonThin] at e
-    exact e
-  · exact fun p C V => C.sound V p
+theorem identification : Categorical.{u,v} = BetaEta :=
+  identification_of_maximum Diagrams.fullMaximum
 
 /-- Simpson's main question, including consistency of the maximum. -/
 theorem simpson : Maximum Categorical.{u,v} := by

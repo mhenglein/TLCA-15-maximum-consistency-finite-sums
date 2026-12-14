@@ -58,17 +58,8 @@ theorem remaining (A : Ty) (b : B.ground) (i j : Nat)
     exact h.elim (fun q => ⟨.inl (l q).1,(l q).2⟩) (fun q => ⟨.inr (r q).1,(r q).2⟩)
 
 theorem at_ground (h : Congruence R) (d : ¬ R yes no) (e : R s t)
-    (a : A.ground) : BetaEta s t := by
-  apply ground_complete (by simp [GroundCtx]) a
-  intro g
-  have nil : g = Env.nil := by funext _ x; cases x
-  subst g
-  letI := (present _ a).values.eq
-  by_cases eq : run s = run t
-  · exact eq
-  obtain ⟨f,l,r⟩ := observe_ground a eq
-  exact False.elim (d (h.trans (h.beta l.symm)
-    (h.trans (h.observe f e) (h.beta r))))
+    (a : A.ground) : BetaEta s t :=
+  closed_ext a s t (agree h d e a .nil)
 
 theorem descend (h : Congruence R) (m : Step R) (d : ¬ R yes no)
     (M : Assignment) (g : GroundMap M) (xs : List Nat) (k : ∀ i ∈ names A, i ∈ xs)
@@ -98,29 +89,18 @@ theorem descend (h : Congruence R) (m : Step R) (d : ¬ R yes no)
 
 theorem upper (h : Congruence R) (m : Step R)
     (d : ¬ R yes no) (e : R s t) : BetaEta s t := by
-  apply Diagrams.fullMaximum.2 _ finite_candidate
+  apply Witness.finite
   intro M g
   exact descend h m d M g (names A) (fun _ p => p) e
 
 /-! Maximum for relations on closed terms. -/
 universe u v
 
-theorem member : Candidate (restrict Categorical.{u,v}) where
-  beta := fun _ _ _ p => P15.simpson.1.contains p
-  symm := fun _ _ _ p => P15.simpson.1.symm p
-  trans := fun _ _ _ _ p q => P15.simpson.1.trans p q
-  observe := fun _ _ f _ _ p => P15.simpson.1.plug (.appR f .here) p
-  types := fun M _ _ _ p => P15.simpson.1.types M p
-  consistent := by
-    refine ⟨two,yes,no,?_⟩
-    rw [identification]
-    exact different true
+theorem member : Candidate (restrict Categorical.{u,v}) :=
+  restrict_candidate P15.simpson.1
 
 theorem simpson : Maximum (restrict Categorical.{u,v}) := by
-  refine ⟨member,?_⟩
-  intro R h A s t e
   rw [identification]
-  exact upper h.toCongruence (of_typical h.types)
-    ((consistent_iff h.toCongruence).mp h.consistent) e
+  exact syntactic
 
 end P15.Closed

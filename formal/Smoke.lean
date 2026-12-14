@@ -1,4 +1,5 @@
 import P15
+import Lean
 
 open P15 P15.Examples P15.Boundary
 
@@ -733,7 +734,38 @@ end ExtensionExample
 namespace SolutionExample
 open P15.Diagrams P15.SyntaxRel TraceExample
 
--- A rank-zero term and an empty initial world and type alphabet.
+def checkReads {Γ A n} {s t : Tm Γ A} (c : ∀ ⦃B⦄, Var Γ B → Simple B)
+    (i : Ranked n false s) (j : Ranked n false t) : Bool :=
+  match decideRanked c i j with
+  | .isTrue _ => true
+  | .isFalse _ => false
+
+-- No supplied valuation or proof of inequivalence.
+theorem guardSimple : ∀ ⦃B⦄, Var GuardExample.G B → Simple B :=
+  fun _ x => (assignNames _ x).property ▸ GuardExample.names.simple (assignNames _ x).val
+#guard checkReads guardSimple GuardExample.test .no
+#guard !checkReads guardSimple GuardExample.test .yes
+#guard !checkReads guardSimple GuardExample.ru GuardExample.rv
+
+-- At the empty context all argument types must come from the result.
+-- The two projections already differ at rank zero.
+def proj1 : Ranked 0 false first.lam.lam :=
+  .abs .point (.abs .point (.point (.head .vz .point)))
+def proj2 : Ranked 0 false second.lam.lam :=
+  .abs .point (.abs .point (.point (.head (.vs .vz) .point)))
+
+#guard !checkReads (Γ := []) (fun _ v => nomatch v) proj1 proj2
+#guard checkReads (Γ := []) (fun _ v => nomatch v) proj2 proj2
+
+example : ∃ M, GroundMap M ∧
+    ¬ Agree emptyAtoms (first.lam.lam.inst M) (second.lam.lam.inst M) := by
+  have c : ∀ ⦃B⦄, Var [] B → Simple B := fun _ v => nomatch v
+  obtain ⟨M,m,h⟩ := bounded_complete c (.arr .point (.arr .point .point)) 0
+  refine ⟨M,m,?_⟩
+  intro eq
+  exact variablesSeparated (candidate true) (lam_injective (lam_injective (h proj1 proj2 eq)))
+
+-- Rank zero remains a corollary, even with no free variables.
 example : Samples.accepts (yes (Γ := [])) :=
   Diagrams.realize (fun _ x => nomatch x) (Ranked.yes (n := 0)) (fun _ => false) rfl
 
@@ -775,6 +807,14 @@ example : Reflection := reflection_iff_finite.mpr (maximum_iff_finite.mp fullMax
 #check Diagrams.Describes.unique
 #check Diagrams.model
 #check Diagrams.simulation
+#check Diagrams.realize_bounded
+#check Diagrams.representatives
+#check Diagrams.realize_rank
+#check Diagrams.bounded_complete
+#check Diagrams.reads_iff
+#check Diagrams.decideRanked
+#print axioms P15.Diagrams.bounded_complete
+#print axioms P15.Diagrams.decideRanked
 #check Diagrams.realize
 #check Diagrams.diagramAcceptance
 #print P15.Transfer.FixedReflection
@@ -798,6 +838,9 @@ example {Γ A} {s t : Tm Γ A} (h : ¬ BetaEta s t) :
 example {R : Rel} (h : Theory R) (a : Ambiguous R) {Γ A} {s t : Tm Γ A}
     (p : R s t) (u : ¬ BetaEta s t) : Total R := Witness.collapse h a p u
 
+#check Witness.reflect
+#check Witness.joint
+#check Witness.finite
 #check Witness.alternative
 #check Witness.positive
 #check Witness.collapse
@@ -903,6 +946,17 @@ example : Maximum finiteSets.Valid := by
 namespace RefereeChecks
 universe u v
 
+-- The conditional deduction can be used at unequal universe levels.
+example (h : Reflection) : Maximum Categorical.{0,1} ∧
+    Closed.Maximum (Closed.restrict Categorical.{0,1}) :=
+  simpson_of_closed_reflection (fun _ _ _ e => h e)
+
+#check Closed.maximum_of_finite
+#check Local.maximum_of_closed
+#check Closed.syntactic
+#check simpson_of_closed_reflection
+#print axioms P15.simpson_of_closed_reflection
+
 -- A closed-term competitor is a relation on typed closed pairs only.
 -- Give its hypotheses directly, using plain β and closed functions.
 example (R : Closed.Relation)
@@ -959,3 +1013,39 @@ example : Local.exampleRel (yes (Γ := [])) no ∧ ¬ Local.exampleRel (yes (Γ 
 #print axioms P15.Local.boundary
 #print axioms P15.Reduction.beta_iff
 end RefereeChecks
+
+-- Audit the compiled proof dependencies, independently of the module imports.
+-- Traverse generated declarations too, then count only names in audit.json.
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let .ok inventory := (Json.parse (← IO.FS.readFile "audit.json")).bind Json.getObj?
+    | throwError "cannot read audit.json"
+  for root in [``P15.simpson, ``P15.Closed.simpson, ``P15.simpson_of_closed_reflection,
+      ``P15.Witness.alternative] do
+    let mut todo := [root]
+    let mut used : NameSet := {}
+    let mut count := 0
+    while !todo.isEmpty do
+      let n :: tail := todo | break
+      todo := tail
+      if used.contains n then continue
+      let some i := env.getModuleIdxFor? n | continue
+      if !(`P15).isPrefixOf env.header.moduleNames[i.toNat]! then continue
+      let some info := env.find? n | throwError "missing declaration {n}"
+      used := used.insert n
+      if inventory.contains n.toString then count := count + 1
+      for dep in info.getUsedConstantsAsSet do
+        todo := dep :: todo
+    let conditional := root == ``P15.simpson_of_closed_reflection
+    let separator := root == ``P15.Witness.alternative
+    for n in [``P15.Samples.trace_of_model, ``P15.Samples.witness, ``P15.Diagrams.maximum_of_diagrams] do
+      if used.contains n then throwError "{root} uses the trace detour through {n}"
+    for n in [``P15.Diagrams.bounded_complete, ``P15.Witness.reflect, ``P15.Tracking.atomCase] do
+      if used.contains n == conditional then throwError "unexpected dependency of {root} on {n}"
+    if !conditional && used.contains ``P15.simpson_of_closed_reflection then
+      throwError "{root} uses the conditional argument"
+    if !separator then
+      for n in [``P15.Closed.maximum_of_finite, ``P15.Local.maximum_of_closed] do
+        unless used.contains n do throwError "{root} bypasses {n}"
+    IO.println s!"{root} reaches {count} named declarations (including itself)"

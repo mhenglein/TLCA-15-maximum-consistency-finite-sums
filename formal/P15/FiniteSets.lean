@@ -94,6 +94,6 @@ theorem finiteSets_ground : finiteSets.Valid = FiniteEq := by
   rw [finiteSets.completeness finiteSets_nonThin]
   funext Γ A s t
   apply propext
-  exact ⟨fun e => eta_finite e, fun e => Diagrams.fullMaximum.2 _ finite_candidate e⟩
+  exact ⟨fun e => eta_finite e, fun e => Witness.finite e⟩
 
 end P15
