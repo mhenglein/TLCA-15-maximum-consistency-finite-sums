@@ -1,31 +1,37 @@
-# State on 13 December 2026
+# State on 14 December 2026
 
-**Current result.** [`P15.simpson`](formal/P15/Simpson.lean) proves the
-maximum for equality in all bicartesian closed categories.
-[`P15.Closed.simpson`](formal/P15/ClosedMaximum.lean) also proves it
-for competitors defined only on closed terms. The
-[fresh review](reviews/2026-12-13.md#fresh-review-of-the-statement)
-found no error in the structural proof. Section 8 of the main paper
-spells out how weakening affects the statement.
-`P15.identification` connects this relation to strong βη. The proof
-uses the unrestricted syntactic maximum
-[`Diagrams.fullMaximum`](formal/P15/Solution.lean), which combines
-[`Tracking.atomCase`](formal/P15/Discharge.lean) with
-`Diagrams.fixedReflection`. The [constructive alternative](formal/P15/Witness.lean)
-proves that every βη-inequivalent pair has a separator. Given an
-inequivalence proof, [`Searching.separator`](formal/P15/Searching.lean)
-returns the type assignment and closing context as data.
-The [main paper](paper/maximum.pdf) now contains the end-to-end proof.
-Section 3 shows exactly how Scherer’s Corollary 6 implies the full
-maximum. Sections 4–6 and the appendices prove the needed inclusion
-independently of that corollary. Section 7 gives the positive separation
-argument. Section 8 treats the closed convention and weakening. The
-source requires only [the article](paper/maximum.tex), [the shared
-style](paper/tlca15.sty) and a standard installation of the pinned TeX
-tools. The other papers are optional reading.
-The [verification log](results/verification.txt) records both kernel replays.
+**Both maxima are proved.** [Closed terms](formal/P15/ClosedMaximum.lean)
+need only compatibility with applying a fixed closed function.
+[Open terms](formal/P15/Simpson.lean) use constructor compatibility
+and weakening. Both theorems quantify over consistent equivalences
+containing β and stable under type substitution, at every type order.
+The [main paper](paper/maximum.pdf) gives two proofs.
 
-## Publication tasks
+- **Independent.** In sections 4–6 and appendices A–D,
+  [one finite model per simple judgment and rank](formal/P15/DiagramModel.lean)
+  suffices to compare long forms of any length. [One induction](formal/P15/Witness.lean)
+  gives finite completeness and the equation-or-separator alternative.
+  The [closed bound and abstraction](formal/P15/ClosedTerms.lean)
+  then give [both syntactic maxima](formal/P15/Solution.lean).
+  Categorical soundness and the theory of a non-preorder identify
+  the maximum with Simpson’s equality.
+- **Conditional.** Sections 1–3 use just the closed implication from
+  contextual equivalence to βη in [Scherer’s Corollary 6](https://arxiv.org/pdf/1610.01213v3#page=12).
+  [FromReflection](formal/P15/FromReflection.lean) derives both
+  categorical maxima under this hypothesis. The module does not
+  import the diagram construction. Neither independent proof uses
+  the conditional theorem.
+
+Section 7 explains [executable separation](formal/P15/Searching.lean)
+given inequivalence. Section 8 isolates single substitutions and
+the precise use of weakening. Section 9 lists the Lean declarations.
+The [verification log](results/verification.txt) records the clean
+build, dependency checks and both kernel replays. See the
+[review and open implementation question](reviews/2026-12-14.md)
+and [issue 1](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/issues/1).
+This revision is local on `codex/tlca-15-20261214`, based on `4628f9d`.
+
+## Publication history through 13 December
 
 - [x] Published the four [working papers](README.md#working-papers) on public
   `main` at [5efb6ca](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/5efb6caedcbeb0420398d85f4dbead65e4d0c1dd).
@@ -145,8 +151,8 @@ The [verification log](results/verification.txt) records both kernel replays.
   publication commit. Only `main` existed, with no open issues, pull
   requests or GitHub Actions workflows. All builds ran locally.
 - [x] Published [the self-contained proof](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/commit/6c0ffe0512dacba01cb04c52a0c4965252f4410a)
-  at `6c0ffe0512dacba01cb04c52a0c4965252f4410a`. The [45-page article](paper/maximum.pdf)
-  and [LaTeX](paper/maximum.tex) give both the short deduction from
+  at `6c0ffe0512dacba01cb04c52a0c4965252f4410a`. The [45-page article](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/blob/6c0ffe0512dacba01cb04c52a0c4965252f4410a/paper/maximum.pdf)
+  and [LaTeX](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/blob/6c0ffe0512dacba01cb04c52a0c4965252f4410a/paper/maximum.tex) give both the short deduction from
   Scherer’s Corollary 6 and the independent proof of the required
   implication. The other four articles and Lean sources are unchanged.
   Two fresh AI readers reviewed the appendices. Their questions led
@@ -156,7 +162,7 @@ The [verification log](results/verification.txt) records both kernel replays.
   No external peer review took place.
 
   A clean check of the unchanged proof reproduced the
-  [verification log](results/verification.txt) byte for byte, including
+  [verification log](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/blob/6c0ffe0512dacba01cb04c52a0c4965252f4410a/results/verification.txt) byte for byte, including
   121 modules, 1712 exact axiom checks and both kernel replays.
   All 74 executable guards passed. We inspected the main article,
   validated its 158 internal links and checked 512 Lean citations
@@ -180,8 +186,6 @@ The [verification log](results/verification.txt) records both kernel replays.
 
 ## Repository and proof guide
 
-The only branch at the publication review was `main`. There were no open
-issues or pull requests. No branch, issue or pull request needed action.
 The five LaTeX files are the editable sources. The PDFs keep their original
 paths. The [previous Markdown editions](https://github.com/mhenglein/TLCA-15-maximum-consistency-finite-sums/tree/3c65fa449dd31802296832b8a932ebddd3831004/paper)
 remain available in Git history. The proof guide below preserves the
@@ -206,7 +210,9 @@ of the same type. See [the checked example](formal/P15/Examples.lean).
 | Ordinary β is generated by exactly the five contractions. Local compatibility without weakening suffices if some closed pair is unrelated. Non-totality only at open judgments allows a proper extension. | [β audit](formal/P15/Reduction.lean), [open variants](formal/P15/LocalRules.lean) |
 | Candidate equations survive closing tests. The candidate needs no η rules. | [Bridge](formal/P15/Bridge.lean), [canonicity](formal/P15/Canonicity.lean), [maximum](formal/P15/Maximum.lean) |
 | Finite equality is greatest. Maximum and maximality of βη are equivalent here. | [Separation](formal/P15/Separation.lean), [characterization](formal/P15/Characterization.lean) |
-| Ground types are complete. The final theorem implies `JointReflection`. | [Ground](formal/P15/Ground.lean) |
+| One ground interpretation works for every long form at a fixed simple judgment and rank. Equality of ranked forms is decidable by comparing diagram reads. | [Rank model and decision](formal/P15/DiagramModel.lean) |
+| Ground completeness and the same induction give `Witness.joint`, `Witness.finite` and `Witness.alternative`. | [Ground](formal/P15/Ground.lean), [reflection and separation](formal/P15/Witness.lean) |
+| Closed contextual reflection alone implies both categorical maxima. | [Conditional deduction](formal/P15/FromReflection.lean) |
 | One common nonempty size per model suffices. The proof splits into two statements. | [Splitting](formal/P15/Split.lean), [transfer](formal/P15/Transfer.lean), [common size](formal/P15/Uniform.lean), [fixed signs](formal/P15/Fixed.lean) |
 | A βη equation after type substitution can be recovered given suitable maps for interface atoms. | [Tests](formal/P15/Observations.lean), [logical relation](formal/P15/Parametricity.lean), [syntactic transfer](formal/P15/ChangeTypes.lean) |
 | The two branch premises are exactly βη at X replaced by 1 + X and 0. | [Branch equations](formal/P15/BranchInstances.lean) |
@@ -256,8 +262,8 @@ greatest among candidates. Consequently the following claims are equivalent.
 - C ⊆ E.
 - G ⊆ E.
 
-All five statements hold. For `P15.JointReflection`, apply
-`P15.maximum_iff_joint.mp P15.Diagrams.fullMaximum`. The early bridge
+All five statements hold. [`P15.Witness.joint`](formal/P15/Witness.lean)
+proves `P15.JointReflection` directly. The early bridge
 `P15.maximum` has an explicit input `P15.Reflection`. The final theorem
 `P15.Diagrams.fullMaximum` has no such hypothesis. It uses the ordinary
 strong sum and empty-type equations. [`P15.identification`](formal/P15/Simpson.lean)
@@ -595,17 +601,20 @@ the chosen bound plus one. The finite alphabet must supply the requested
 types. The test cases cover the empty old world and one common rank-one
 diagram for all assignments to a two-variable context.
 
-## Realizing a positive read
+## Comparing two reads in one model
 
-[Paper 5, section 11](paper/finite-traces.pdf) takes a ranked Boolean
-long form in a simple context with distinct names. It can start with
-rank zero and needs no point in the context. The [solution](formal/P15/Solution.lean)
-raises the rank once to N. Take s to be the context length plus the
-node count. Let H bound one plus the heights of all arrow subexpressions
-of context types, taking zero for an empty list. Use 2s + H as the
-extension bound. Interpret Z by an inhabited carrier with one
-distinct code per rank N atomic key of the large world. Any point
-can be the default, even one used by a code.
+The main proof uses [`Diagrams.realize_rank`](formal/P15/DiagramModel.lean).
+Fix a simple context Γ, simple result A and rank n, including zero.
+One ground assignment M suffices. Each diagram b has a valuation
+at which equal semantic values imply equal reads at b for **all**
+forms with rank witnesses at n. A valuation can depend on b.
+
+First take rank N = n + 1 and impose a cost bound r on the forms.
+Put s = |Γ| + r. Include subexpressions of **both Γ and A** in
+the alphabet so that we can test arrow results even at the empty
+context. Let H bound one plus their heights. Use 2s + H as the
+extension bound. Interpret Z by a nonempty finite type with distinct
+codes for the rank N atomic keys of the large world.
 
 1. A [match](formal/P15/Matching.lean) tests a semantic function at
    every fresh extension of its small context. The function's result
@@ -625,25 +634,36 @@ can be the default, even one used by a code.
    node count. Raising an argument witness leaves the count unchanged.
    The argument is smaller than the application. At a binder the
    extra name consumes one unit while the body is smaller by one.
-   Hence one valuation reproduces the accepting bit. Full tables
-   then give a trace by [`trace_of_model`](formal/P15/TraceCriterion.lean).
+   Both terms match at the same valuation. Uniqueness of a matching
+   table for a given value gives `realize_bounded`.
 
-This proves `DiagramAcceptance` and discharges `FixedReflection`.
-[Paper 4](paper/support-reduction.pdf) and the finite maximum now
-give `Diagrams.fullMaximum`. The older proposal to assemble rows
-directly at several ranks is preserved in section 11.4 of paper 5.
-It remains unverified and is unnecessary for either proof.
+To drop the cost bound, use [representation](formal/P15/Representation.lean)
+at rank n. There are finitely many functions from diagrams to tables.
+Take a common cost bound for representatives by induction on that
+finite list. Replacing a term preserves its reads, hence its βη class
+by `reflect_all`. Extend b to rank N and raise both representatives.
+Their costs are unchanged. The higher comparison and injectivity of
+rank extension give the original comparison. Consequently agreement
+at all valuations for M implies βη by `Diagrams.bounded_complete`.
+
+Conversely βη implies equality of reads at every diagram by soundness
+at these valuations. `Diagrams.decideRanked` compares the two functions
+on diagrams directly. It needs neither a cost bound nor a model as
+input. [Paper 5, section 11](paper/finite-traces.pdf) treats the earlier
+Boolean case. The [trace consequence](formal/P15/Solution.lean) gives
+`DiagramAcceptance` and `FixedReflection` separately. The proposal in
+section 11.4 of paper 5 remains unverified and is unnecessary here.
 
 ## Constructive separation
 
-The [second argument](formal/P15/Witness.lean) carries a fixed
-proposition P through the reductions. Require that for each ground
-substitution, either the instance has a βη proof or P holds. This
-relation is a congruence preserved by type substitution. In the
-simple Boolean case normalize the negation of the test. A βη refutation
-proves the test. A positive diagram gives a finite model. At that
-particular model only P can hold. Propagate this disjunction through
-fresh predicate cancellation, local retractions and the atom case rule.
+[`Witness.reflect`](formal/P15/Witness.lean) carries a fixed proposition
+P through the reductions. For each ground substitution require either
+a βη equation at that instance or P. In the simple case normalize the
+two terms and choose a common rank. Apply the hypothesis at the single
+model above. A ground equation there gives equality of the long forms.
+Otherwise we have P. Local retractions, abstraction, signed recovery
+and the atom case rule extend this alternative to every judgment.
+Taking P false gives joint reflection and hence finite completeness.
 
 Take P to be the existence of a separator for the original pair.
 At each ground substitution, the finite search either gives that
@@ -698,8 +718,8 @@ example at every pair of universe levels. This suffices to identify
 universal validity. The separate [finite-set category](formal/P15/FiniteSets.lean)
 allows arbitrary small types admitting a bijection with some `Fin n`.
 `finiteSets_ground` identifies its theory with `FiniteEq` by comparing
-both to strong βη. The direct transport of each valuation along a
-chosen bijection is a different argument given in the paper.
+both to strong βη. The model permits arbitrary finite sets, including
+the empty set.
 
 For an unequal pair, `uniform_separation` gives a ground substitution M
 that works simultaneously in all non-preorders. If the two arrows
@@ -718,14 +738,19 @@ some closed pair is unrelated. The proof uses the two Boolean tags
 and β alone. For a relation on closed terms, `Closed.nontotal_iff`
 proves the same equivalence without any context rules.
 
-The closed upper bound does not suppose an extension to open terms.
-At a ground result type, a closed function can distinguish any two
-different values by β. At other result types, `Closed.descend`
-performs one ground replacement at a time. Only atoms still in the
-result type need to be selected. Each replacement acts everywhere in
-the terms. The final ground assignment absorbs the earlier steps,
-including all annotations, by `Closed.absorb`. The proof then uses
-the already established finite completeness result.
+[`Closed.maximum_of_finite`](formal/P15/ClosedTerms.lean) applies
+the type substitution directly to a closed equation. A closed
+function can distinguish different ground values by β, so related
+terms agree at every ground instance. The closed competitor never
+has to relate open terms. `Local.abstract_all` binds variables in
+the open competitor. Only βη has to undo those abstractions.
+
+[`Closed.descend`](formal/P15/ClosedMaximum.lean) also gives a stronger
+upper bound with just one replacement at a time. Only atoms still
+in the result type need to be selected. Each replacement acts
+everywhere in the terms. The final ground assignment absorbs the
+earlier steps, including all annotations, by `Closed.absorb`.
+This variant reuses `Closed.agree` and `Witness.finite`.
 
 With local constructor rules alone, abstract all free variables.
 An unrelated closed pair still suffices. Without that requirement,
@@ -739,12 +764,16 @@ No Lean obligation remains for Simpson’s categorical maximum under
 either of the stated conventions on typed congruences. Lean uses
 natural numbers as atom names and works at each pair of object and
 arrow universe levels with chosen structure.
-A general executable decision procedure returning syntax as data
-would require more work. The [size bound](formal/P15/Many.lean)
-rules out a single fixed finite size for all terms. The alternative
-construction of the category of term classes and the reading of the
-published focusing rules remain on paper. Neither is needed by
-`P15.simpson`. We have no external peer review.
+
+**Open implementation question.** Can [`LongForms.normalize`](formal/P15/LongForms.lean)
+return an equivalent term, a rank bound and [`Ranked`](formal/P15/Ranked.lean)
+data at every simple interface? This would let `decideRanked` accept
+unnormalized inputs there. A general executable procedure would
+also have to implement the reductions to such interfaces. The
+[size bound](formal/P15/Many.lean) rules out a single fixed finite
+size for all terms. The correspondence of the focused example to
+the full published rules remains a manual question, independent of
+both maxima. We have no external peer review.
 
 The source search is bounded. See the [search record](sources/README.md).
 The later categorical notes repeat the finite completeness result.

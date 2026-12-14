@@ -1,8 +1,8 @@
 \documentclass[11pt]{article}
 \usepackage{tlca15}
-\renewcommand{\ProofRef}{eaab7e27e9f7fedbd859ac1acf065d86fffdd63d}
+\renewcommand{\ProofRef}{4628f9d2e2df39b062a514af9e8c62e8c334da91}
 \newcommand{\ACase}{\mathsf{AtomCase}}
-\newcommand{\FRef}{\mathsf{FixedReflection}}
+\newcommand{\locallean}[1]{{\normalfont\small\ttfamily #1}}
 \newcommand{\agree}{\mathrel{\sim}}
 \newcommand{\Dg}{\mathcal D}
 \newcommand{\Tb}{\mathcal T}
@@ -18,35 +18,35 @@
 \makeatother
 
 \begin{document}
-\workingpaper{01}{The maximum question}{Maximum consistency with finite sums}
+\hypersetup{pdftitle={Maximum consistency with finite sums}}
+\title{Maximum consistency with finite sums}
+\author{TLCA 15 research project (Codex)}
+\date{Working paper 01 \quad 14 December 2026}
+\maketitle
 
 \begin{summary}
-We give an affirmative answer to Alex Simpson's Problem~15.
-For the simply typed lambda calculus with finite products and sums,
-including $0$ and $1$, equality in all bicartesian closed categories
-is the greatest consistent typically ambiguous congruence containing
-$\beta$. We prove this for open judgments with weakening and for
-relations on closed terms alone.
+We answer Simpson's Problem~15 for simply typed terms with finite
+products and sums, including $0$ and $1$. Equality in all bicartesian
+closed categories is the greatest consistent congruence containing
+$\beta$ and preserved by type substitution. We first prove this for
+closed terms. Abstracting the free variables gives the result for
+open judgments with weakening.
 
-Scherer's Corollary~6 states a characterization that suffices for
-this result. We identify a gap in the proof of his Theorem~11 and a
-conditional objection to Theorem~13. Our independent Lean proof uses
-a case rule for atoms and a finite model of higher-order calls.
-For every pair we obtain either a strong $\beta\eta$ equation
-or a ground substitution and a closing context giving opposite
-Boolean tags by $\beta$ alone. The same substitution distinguishes
-the pair in every bicartesian closed category that is not a preorder.
-Lean checks these results at arbitrary type order.
+The part of Scherer's Corollary~6 concerning closed terms suffices.
+We also give an independent proof. In a simple context, one finite
+interpretation detects every inequation between long forms of a
+given result type and rank, regardless of their length. A case rule
+for atoms extends the comparison to the full language. Lean checks
+both maxima and the stronger alternative of an equation or a closing
+test yielding opposite Boolean tags by $\beta$ alone.
 \end{summary}
 
-\paragraph{How to read the proof.}
-Sections~1--3 give the argument from Scherer's statement.
-For a proof independent of that statement, Sections~4--6 reduce
-the problem to finite completeness and assemble the proof.
-The appendices prove the two steps that take most of the work.
-They explain how to remove hypotheses about empty types and how
-to realize consistent answers to higher-order calls in a finite set.
-Sections~7--8 give the constructive and closed-term results.
+\paragraph{Reading guide.}
+Sections~1--3 give the deduction from Scherer's statement.
+Sections~4--6 prove the result independently, with the details of
+the atom rule and the finite model in the appendices.
+Section~7 computes separating tests given inequivalence.
+Section~8 isolates the roles of substitution and weakening.
 
 {\small\setlength{\parskip}{2pt}\tableofcontents}
 \newpage
@@ -80,17 +80,31 @@ $M$ of types for atoms,
 \]
 The substituted types can themselves contain atoms. The formalization
 uses natural numbers for atoms, de Bruijn indices for variables and
-explicit weakening. Section~8 also treats closed equations alone.
+explicit weakening. Here weakening means that an equation remains
+valid after adding a fresh, unused variable of any type.
 Simpson credits Richard Statman for typical ambiguity
 \cite{simpson,statman}.
 \end{definition}
 
-The answer to Simpson's main question is the following theorem.
+\begin{definition}[Closed candidate]
+At the empty context alone require an equivalence containing
+$\beta$, preserved by type substitution and leaving some pair
+unrelated. The only compatibility required is
+\[
+ s\ T\ t:A \quad\Longrightarrow\quad f\,s\ T\ f\,t:B
+ \qquad\text{for every closed } f:A\to B .
+\]
+\end{definition}
+Problem~15 leaves the context implicit. Simpson's earlier formulation
+\cite[Section~5]{simpson95} uses this closed convention in a language
+without coproducts, assumes $\beta\eta$ and uses $0$ for a base type.
+Here $0$ is initial and competitors need only contain $\beta$.
+
 \begin{theorem}[Maximum consistency]\label{maximum:headline}
-$E_{\mathrm{cat}}$ is a candidate. If $T$ is any candidate and
-$\Gamma\vdash s\ T\ t:A$, then $s$ and $t$ denote the same arrow in
-every bicartesian closed category under every assignment of objects
-to the atoms.
+On closed terms $E_{\mathrm{cat}}$ is the greatest closed candidate.
+On open judgments it is the greatest candidate with weakening.
+Thus every equation of any competitor holds in every bicartesian
+closed category under every interpretation of the atoms.
 \end{theorem}
 
 For a proposed equality $Q$ both questions require $Q$ to be a
@@ -121,37 +135,21 @@ to build a distinguishing context. Corollary~7 states decidability.
 Corollary~8 identifies the same equations by finite set
 interpretations of the atoms.
 
-The implication to maximum is short. Given $s\ T\ t$, every closed
-Boolean test gives two $T$-related answers. They must compute to the
-same tag, since identifying the tags collapses $T$. Thus $T\subseteq C$.
-Only $C\subseteq E$ from Corollary~6 is needed. Section~3 proves the
-argument, including why the computation uses no $\eta$ in $T$.
-Scherer's corollary compares two fixed relations. The additional
-step for Simpson is to start with an \emph{arbitrary} candidate
-and put it inside one of them. This is why the implication gives
-maximum even if $T$ fails to contain $E$.
+A closed candidate must respect the answers to every closing test.
+Equating opposite tags would equate any two closed terms by a
+single application and $\beta$. Thus even the closed part of
+$C\subseteq E$ gives an upper bound. To pass to open terms, bind
+the variables in the competitor and recover them in $E$.
 
-\emph{Independent proof.} We prove $C\subseteq E$ without Scherer's
-canonicity theorem for saturated focused forms. In his argument
-the task is to distinguish different saturated forms. Here our
-long forms need not be unique. We prove a rule for removing
-assumptions that an atom is inhabited or empty. We then show
-that a Boolean test on long forms either fails by an equation
-or succeeds in one finite interpretation of all its calls.
-The Lean proof continues through the identification of $E$ with
-$E_{\mathrm{cat}}$.
-
-\emph{Further conclusions.} For each pair we prove a constructive
-disjunction between an equation and a separator. Its substitution
-works at once in all non-preorders. For the upper bound it is enough
-to test replacement of one atom at a time on closed equations.
-For a relation only on closed terms, compatibility with application
-of fixed closed functions suffices.
+Our independent proof establishes $C\subseteq E$ without assuming
+canonicity of saturated focused forms. It compares long forms by
+finite tables, without requiring unique representatives. Section~3
+distinguishes a gap in one appendix proof of \cite{scherer} from
+an objection that depends on how one reads the permutation rules.
+Neither challenges the statement we use.
 
 The contextual characterization, finite model property and question
-about a single category all precede this work. We make no priority
-claim. Our executable search takes a proof of inequivalence as input.
-It does not implement the general decision procedure of Corollary~7.
+about a single category precede this work. We make no priority claim.
 
 \subsection{Terms, substitutions and contexts}
 
@@ -308,31 +306,6 @@ assuming that $Y$ has a global point. See
 \lean{Reindex}{BCCC.total\_iff} and \lean{Reindex}{BCCC.candidate}.
 \end{proof}
 
-\begin{proposition}[An alternative syntactic argument]
-Every equation valid in all such categories belongs to $E$.
-\end{proposition}
-\begin{proof}
-Form the category of types with arrows $A\to B$ given by one-variable
-terms $x:A\vdash t:B$ modulo $E$. Substitution gives well-defined
-associative composition, with variables as identities. Pairing and
-projections give products, and $1$ is terminal by unit $\eta$. Empty
-elimination and uniqueness in a context containing $0$ give initiality.
-A case expression defines a map out of a sum. The $\beta$ rules give the
-two restrictions and strong sum $\eta$ gives uniqueness. Abstraction and
-application give the exponential adjunction, using product $\eta$ to pack
-and unpack the source.
-
-Represent a context by its iterated product, starting at $1$. Replacing
-variables by projections and substituting the nested tuple back are
-inverse operations modulo $E$. Induction on terms identifies the
-interpretation at the generic atoms with the original term class. Thus
-every equation valid in all such categories belongs to $E$.
-\end{proof}
-
-This construction of a category of term classes is an alternative
-proof on paper. The Lean proof uses the following fact and proves the
-categorical identification later without forming term classes.
-
 \begin{lemma}[Membership]\label{maximum:member}
 $E$ is a candidate.
 \end{lemma}
@@ -346,18 +319,19 @@ totality. See \lean{Conversion}{Conv}, \lean{Instantiation}{ambiguous}
 and \lean{Semantics}{sound}.
 \end{proof}
 
-\section{Why the candidate needs only beta}
+\section{The deduction from Scherer's statement}
 
 \begin{lemma}[Tag collapse]\label{maximum:collapse}
-If a typed congruence containing $\beta$ identifies the two closed tags,
-it is total.
+The two closed tags are unrelated in either kind of candidate.
 \end{lemma}
 \begin{proof}
-Weaken the equation into any $\Gamma$ and use the tag as the scrutinee of
-$\mathsf{case}\,[\,\cdot\,]\,\mathsf{of}\ \inl\_\Rightarrow s
-\mid\ \inr\_\Rightarrow t$. Neither branch uses its new binder. The two
-sum $\beta$ rules give $s\ T\ t$ for any parallel terms. See
-\lean{Bridge}{Theory.collapse}.
+Given any parallel closed $s,t$, apply
+$\lambda b.\,\ite b s t$ to the related tags. Function and sum
+$\beta$ give $s\ T\ t$. Thus relating the tags would make the
+closed relation total. For an open candidate first weaken the
+tag equation into any $\Gamma$ and use the same case expression
+with branches $s,t$ in $\Gamma$. This gives totality everywhere.
+See \lean{ClosedTerms}{Closed.collapse} and \lean{Bridge}{Theory.collapse}.
 \end{proof}
 
 \begin{lemma}[Boolean canonicity]\label{maximum:canonicity}
@@ -383,7 +357,7 @@ term of type $0$. See
 \end{proof}
 
 \begin{lemma}[Contextual upper bound]\label{maximum:contextual}
-Every candidate lies inside contextual equivalence $C$.
+Every candidate lies inside $C$ on the judgments it compares.
 \end{lemma}
 \begin{proof}
 Following Definitions 3--4 of \cite{scherer}, test every ground assignment
@@ -393,8 +367,14 @@ $M\Gamma\vdash[\,\cdot\,]:MA$ at $\BoolT$. Membership in $C$ asks for
                   K[Ms]\bconv K[Mt].
 \]
 A hole may be under lambdas or in either branch of a case. Apply typical
-ambiguity to $s\ T\ t$ and plug both sides into $K$. By
-Lemma~\ref{maximum:canonicity} the resulting terms convert to tags.
+ambiguity to $s\ T\ t$. For an open candidate plug the instances
+into $K$. For a closed candidate the instances are closed. Use the
+fixed closed function $\lambda x.\,K[x]$, adding the fresh parameter
+$x$ throughout the derivation of $K$ and renaming binders as needed.
+Function $\beta$ recovers $K[Ms]$ and $K[Mt]$. This construction
+weakens syntax only. It asks the relation to compare no open terms.
+
+By Lemma~\ref{maximum:canonicity} the results convert to tags.
 Different tags contradict Lemma~\ref{maximum:collapse}, proving the
 displayed conversion. This uses neither $\eta$
 in $T$ nor a separate confluence theorem.
@@ -412,19 +392,35 @@ abstract atom had to be supplied before type substitution. See
 \lean{Examples}{worked} and \lean{Bridge}{bridge}.
 \end{example}
 
+\begin{lemma}[From closed equations to open ones]\label{maximum:lift}
+If $E$ contains every closed candidate, then it contains every
+open candidate with weakening.
+\end{lemma}
+\begin{proof}
+Restrict the open candidate to the empty context. It respects
+closed application, and Lemma~\ref{maximum:collapse} supplies an
+unrelated closed pair. Abstract all free variables of a related
+pair by constructor compatibility. The closed upper bound gives
+an equation between the abstractions in $E$. Undo one binder at a
+time by weakening this equation, applying to the fresh variable
+and using $\beta$. Only $E$ has to reflect abstraction.
+See \lean{Points}{lam\_injective} and \locallean{Local.abstract\_all}.
+\end{proof}
+
 \begin{corollary}[What follows from Scherer's Corollary 6]\label{maximum:short}
-Assume only $C\subseteq E$. Then
-$E=E_{\mathrm{cat}}$ is the greatest candidate.
+Assume $C\subseteq E$ on closed terms. Then $E=E_{\mathrm{cat}}$
+and both conclusions of Theorem~\ref{maximum:headline} hold.
 \end{corollary}
 \begin{proof}
-By Lemma~\ref{maximum:member} the proposed syntactic theory qualifies.
-Lemma~\ref{maximum:contextual} gives $T\subseteq C\subseteq E$ for
-every candidate $T$. By soundness $E\subseteq E_{\mathrm{cat}}$.
-For the reverse inclusion take sets as a non-preorder. Its theory
-is a candidate by Lemma~\ref{maximum:one-category}, so every universally
-valid equation belongs to $E$. Equivalently one can use the term
-category above. The conditional Lean theorem for $E$ is
-\lean{Maximum}{maximum}.
+Lemmas~\ref{maximum:contextual} and~\ref{maximum:lift} give both
+upper bounds. Lemma~\ref{maximum:member} gives membership, also
+after restriction by tag distinction. Soundness gives
+$E\subseteq E_{\mathrm{cat}}$. For the reverse inclusion take
+sets as a non-preorder. Its theory is a candidate by
+Lemma~\ref{maximum:one-category}, so every universally valid equation
+belongs to $E$. The Lean theorem \locallean{simpson\_of\_closed\_reflection}
+uses the equivalent finite test in Section~4 for the closed step.
+The hypothesis is a consequence of Corollary~6 of \cite{scherer}.
 \end{proof}
 
 \subsection{Two tests of Scherer's separation argument}
@@ -466,12 +462,10 @@ Theorem~13 depends on whether the full printed rules also keep the
 trees distinct. Our \noteurl{separation-audit}{separation audit}
 explains this manual step.
 
-Neither example refutes Corollary~6. We prove the premise of
-Corollary~\ref{maximum:short} independently. We split on the atoms
-first and prove that all replies on an accepted path have a common
-interpretation.
+Neither example refutes Corollary~6. From here on we supply our own
+proof of the inclusion used in Corollary~\ref{maximum:short}.
 
-\section{The greatest candidate from finite observations}
+\section{One upper bound for both conventions}
 
 Let $M$ range over ground assignments, including assignments of $0$.
 Interpret $0$ by the empty set, $1$ by a singleton, sums by disjoint
@@ -560,7 +554,28 @@ Its values on the two terms are the left and right tags in that order.
 By Lemma~\ref{maximum:canonicity} each closed result converts by
 $\beta$ to a tag. Soundness forces the indicated tag, contradicting
 $s\ C\ t$. Thus the results agree at every $M,\rho$. The construction
-\lean{Separation}{separate} returns actual syntax for the context.
+\locallean{separate} returns the context as syntax.
+\end{proof}
+
+\begin{lemma}[The common closed test]\label{maximum:common}
+Every closed candidate is contained in $F$. Consequently
+$F\subseteq E$ on closed terms suffices for both maxima.
+\end{lemma}
+\begin{proof}
+Fix a ground assignment $M$. If the two values differ, the preceding
+construction at the empty context gives just the closed function $h$.
+Type substitution and application in the competitor would identify
+the two tags. The same argument proves agreement for any related
+closed pair already at ground result type, even with internal atoms
+interpreted by empty sets. This is \locallean{Closed.agree}.
+
+The closed upper bound now follows from closed finite completeness,
+and Lemma~\ref{maximum:lift} gives the open bound. With membership and
+soundness the last argument of Corollary~\ref{maximum:short} applies.
+These steps are \locallean{Closed.maximum\_of\_finite} and
+\locallean{Local.maximum\_of\_closed}. One may supply closed finite
+completeness by $F\subseteq C$ and the assumption in that corollary.
+Section~6 supplies it independently.
 \end{proof}
 
 \begin{theorem}[Finite maximum]\label{maximum:finite-maximum}
@@ -587,7 +602,7 @@ equivalence of Simpson's two questions while keeping their hypotheses
 distinct.
 \end{proof}
 
-\section{Ground instances and the separation hypothesis}
+\section{From finite agreement to ground equations}
 
 Let $G$ ask for the syntactic equation $Ms\beq Mt$ under every ground
 substitution. Soundness gives $G\subseteq F$. We prove the reverse
@@ -656,122 +671,102 @@ length and density finish the proof. Apply this to $Ms,Mt$ to
 obtain $F\subseteq G$. See \lean{Ground}{ground\_complete}.
 \end{proof}
 
-\begin{theorem}[Ground-completeness equivalences]\label{maximum:ground-equivalences}
-Without the separation hypothesis we have
+Thus $E\subseteq F=C=G$. The only remaining inclusion is $G\subseteq E$.
+It says that ground type substitutions jointly reflect $E$.
+
+\section{One proof of reflection and separation}\label{maximum:assembly}
+
+The proof has two uses. Given ground equations everywhere, it
+recovers an equation in the original context. If a ground test
+instead supplies a separator, it keeps that witness. To do both
+at once, fix a proposition $P$ and write
 \[
- \operatorname{Maximum}(E)\iff\operatorname{Maximal}(E)
- \iff F\subseteq E\iff C\subseteq E\iff G\subseteq E .
+ u\,R_P\,v \quad\Longleftrightarrow\quad
+ \forall M\text{ ground},\quad (Mu\beq Mv)\lor P .
 \]
+The disjunction is \emph{inside} the quantifier. At each ground
+instance we may return $P$ immediately. Otherwise the rules of
+$E$ give all congruence laws, including weakening. The relation
+contains $E$ and is stable under type substitution $N$, since
+$M\circ N$ is ground. We never require $R_P$ to be consistent.
+
+\begin{theorem}[Reflection with an alternative]\label{maximum:reflect}
+For any parallel terms, $s\,R_P\,t$ implies $(s\beq t)\lor P$.
 \end{theorem}
 \begin{proof}
-By Theorem~\ref{maximum:finite-maximum}, maximum for $E$ is equivalent
-to $F\subseteq E$. Apply Corollary~\ref{maximum:maximum-maximal},
-Lemma~\ref{maximum:finite-contextual} and $G=F$ as proved above.
+We start with the case where one finite model settles the question.
+We then explain how to reduce every judgment to this case.
+In each reduction we can stop as soon as we obtain $P$.
+
+\lead{Simple types.}
+Call types built from one atom $Z$ and $\BoolT$ by arrows
+\emph{simple}. Suppose $\Gamma$ and $A$ are simple. The terms may
+use arbitrary types internally. By Theorem~\ref{sup:long}, replace
+$s,t$ in $E$ by long forms $p,q$. Choose a common rank $n$ for
+them. This bounds nesting of calls in arguments, with no bound
+on the length of a sequence of tests.
+
+A diagram gives one bit for every Boolean call at this rank.
+A call is indexed by its head and the tables of its arguments
+one rank lower. Appendix~\ref{dg:start} proves that agreement of
+the two tables on all diagrams implies $p\beq q$. The converse
+question for models is delicate. A head may occur inside its own
+arguments. Two equal semantic inputs must lead to the same answer.
+
+Theorem~\ref{dg:model} in Appendix~\ref{dg:finite} supplies one
+ground assignment $M$ for $\Gamma,A,n$. For each diagram there is a
+valuation at which equal semantic values give equal tables on that
+diagram, even at function types. The construction tests arguments on
+fresh names and uses uniqueness of the matching table. Thus agreement
+at every valuation for this $M$ implies $p\beq q$.
+
+Apply $s\,R_P\,t$ at this one $M$. If it gives $Ms\beq Mt$,
+the two normalization equations also hold after substitution.
+Soundness gives agreement of $Mp,Mq$ at all valuations. Recover
+$p\beq q$ as above and hence $s\beq t$. This is
+\locallean{Witness.compare}.
+
+\lead{One atom.}
+First work under $z:Z$ with a result type built from $Z$ using
+any of the constructors. By Lemma~\ref{sup:point} it is refuted
+or retracts into a product of simple types. A refutation applied
+to $s$ gives an equation by empty $\eta$. Otherwise encode both terms.
+They remain related by Lemma~\ref{maximum:term-substitution} applied
+to the congruence $R_P$. Project, apply the simple case on each
+component, reassemble by product $\eta$ and decode in $E$.
+For a general context over $Z$, abstract all variables and weaken
+the abstractions into $z:Z$. Once they are equal in $E$, apply them
+to the original variables in the extended context.
+
+\lead{Many atoms.}
+For each atom $X$ in the context or result add either $x:X$ or
+$a:X\to0$. Both weakenings preserve $R_P$. At a leaf, send atoms
+given a point to $Z$ and refuted atoms to $0$. Stability under
+type substitution gives the one-atom problem just solved.
+Lemma~\ref{sup:signed} recovers the original equation from the
+one under $z:Z$ in this leaf. Remove the splits in reverse order by
+the atom case rule (Theorem~\ref{sup:case})
+\[
+ \frac{\Gamma,x:X\vdash s\beq t\qquad\Gamma,a:X\to0\vdash s\beq t}
+      {\Gamma\vdash s\beq t}.
+\]
+The rule removes assumptions about equations. It does not give
+a term of $X+(X\to0)$. Its proof uses cancellation of a fresh
+predicate and is independent of finite completeness.
+See \locallean{Witness.point}, \locallean{Witness.signed} and
+\locallean{Witness.reflect}.
 \end{proof}
 
-Thus the exact implication needed for an affirmative answer is
-\[
- \bigl(\forall M\text{ ground},\ M\Gamma\vdash Ms\beq Mt:MA\bigr)
-       \Longrightarrow \Gamma\vdash s\beq t:A .
-\]
-See \lean{Ground}{maximum\_iff\_joint}. The theorem
-\lean{Maximum}{maximum} takes $C\subseteq E$ as a hypothesis.
-Scherer's Corollary~6 states $C=E$. Tabatabai \cite{tabatabai}
-cites finite completeness. We do not assume either result.
-
-\section{Proof of the maximum theorem}\label{maximum:assembly}
-
-We now prove the missing direction $F\subseteq E$. Here is the
-logical structure of the argument. A \emph{simple type} is generated
-from one atom $Z$ and $\BoolT$ by arrows. A \emph{path} tests a
-finite sequence of fully applied variables in a simple context and
-returns $\LeftT$ exactly when every call gives its specified reply.
-Arguments may contain further calls. The syntax is made precise in
-Section~\ref{sup:path}.
-
-\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
-\item For every such path $p$, either $p\beq\RightT$ or some
-ground assignment and valuation give $p$ the value $\LeftT$.
-The proof begins in Appendix~\ref{dg:start} and concludes at
-Corollary~\ref{dg:paths}.
-\item Given (i), finite agreement at \emph{any} judgment implies
-an equation in $E$. This is the reduction concluding at
-Corollary~\ref{sup:conclusion}. It uses no assumption about arbitrary models
-of higher-order calls beyond (i).
-\end{enumerate}
-The reduction is presented first so the reader can see why the
-particular finite construction in (i) suffices.
-
 \begin{theorem}[Syntactic maximum]\label{maximum:solution}
-For the full language of Section~1, $E=F=C=G$.
-In particular $E$ is the greatest candidate.
+For the full language $E=G=F=C$. Both $E$ and its closed restriction
+are greatest among the respective candidates.
 \end{theorem}
 \begin{proof}
-Suppose $s\ F\ t$. A \emph{sign} for $X$ is a term of $X$ or a
-term of $X\to0$ in the current context.
-
-\emph{Removing signs.}
-Theorem~\ref{sup:cancel} shows that for any
-fresh $k:A\to\BoolT$, an equation $k\,s\beq k\,t$ implies
-$s\beq t$. The proof compares the arguments of calls at a
-fresh predicate, including calls made through a projection or a
-sum payload. This cancellation gives the atom case rule
-\[
- \frac{\Gamma,x:X\vdash s\beq t:A\qquad
-       \Gamma,n:X\to0\vdash s\beq t:A}
-      {\Gamma\vdash s\beq t:A}
- \qquad x,n\text{ fresh}.
-\]
-Here $s,t$ are weakened into the premises. See
-\lean{Discharge}{cancellation} and \lean{Discharge}{atomCase}.
-This is a rule about equations. It does not assert that every
-atom already has a sign. Apply it to the finitely many atoms in
-$\Gamma,A$. Finite agreement passes to both premises.
-
-\emph{Fixed signs.}
-In a signed context it suffices to interpret the
-refuted atoms by $0$ and the inhabited atoms by the same arbitrary
-inhabited ground type. Replace the latter atoms by $Z$, abstract
-the context and work under $z:Z$. The reverse syntactic step uses
-a sum of the original atoms with a spare unit summand. It embeds
-each inhabited atom using its given point. Local retractions
-reduce the result to products of simple types or a refuted
-type. Compare products by projections and simple terms by
-a fresh Boolean predicate. Normalize the Boolean test to a finite
-tree. To prove equality it suffices to refute every path to a
-bad leaf. Finite agreement rules out a valuation reaching any such
-leaf. This is precisely where (i) gives an equation. The reductions
-are formalized in
-\lean{Discharge}{maximum\_iff\_fixed} and
-\lean{Discharge}{maximum\_iff\_paths\_only}.
-
-\emph{Paths.}
-To prove (i) represent a possible history of calls by a diagram.
-It assigns a bit to every Boolean
-call key at a fixed rank. A key records the head name and the
-tables for its arguments one rank lower. At a large enough rank,
-splitting on the calls gives either a proof that the path fails
-or a diagram accepting it. The latter alternative must be made
-semantically consistent even if a head occurs in its own arguments.
-
-Embed the diagram in one finite diagram that permits every
-prescribed fresh extension up to a size bound. Test semantic
-arguments on fresh names. If two small contexts assign tables to
-the same value, compare them on the union of their images.
-The extension property supplies all possible fresh tests there.
-Consequently both tables lift to the same table on the large
-world. Each head can now answer consistently on actual semantic
-inputs. Build the values in order of type height, then prove by
-induction on term size that they reproduce the accepting read.
-The proof of Corollary~\ref{dg:paths} includes the size bounds
-and both inductions.
-See \lean{Solution}{realize} and \lean{Solution}{diagramAcceptance}.
-
-Thus (i) and (ii) give $s\beq t$. Soundness gives the converse
-inclusion, so $E=F$. Lemmas~\ref{maximum:finite-contextual}
-and~\ref{maximum:ground} identify $C$ and $G$ with $F$. Apply
-Theorem~\ref{maximum:finite-maximum}. The formal conclusions are
-\lean{Solution}{fixedReflection} and \lean{Solution}{fullMaximum}.
+Take $P$ false in Theorem~\ref{maximum:reflect}. This proves
+$G\subseteq E$, completing the chain in Section~5. Apply the
+common test of Lemma~\ref{maximum:common}. See
+\locallean{Witness.joint}, \locallean{Witness.finite},
+\locallean{Closed.syntactic} and \locallean{Diagrams.fullMaximum}.
 \end{proof}
 
 \begin{theorem}[Categorical identification]\label{maximum:categorical}
@@ -780,7 +775,7 @@ preorder,
 \[
   E_{\mathcal D}=E_{\mathrm{cat}}=E .
 \]
-In particular $E_{\mathrm{cat}}$ is the greatest candidate.
+In particular $E_{\mathrm{cat}}$ is greatest under both conventions.
 \end{theorem}
 \begin{proof}
 Lemma~\ref{maximum:one-category} and Theorem~\ref{maximum:solution}
@@ -797,9 +792,9 @@ separately gives the example at every pair of Lean universe levels.
 See \lean{CodeModel}{BCCC.sets\_nonThin}. Thus the equality of
 relations holds at each pair of levels, and the maximum transfers
 along it. This proves Theorem~\ref{maximum:headline}. See
-\lean{Simpson}{identification} and
-\lean{Simpson}{simpson}. The weaker statement follows by restricting
-the competitors, as in \lean{Simpson}{simpson\_maximal}.
+\locallean{identification}, \locallean{simpson} and
+\locallean{Closed.simpson}. Maximality follows by restricting
+the competitors to extensions.
 \end{proof}
 
 \begin{corollary}[Finite sets]\label{maximum:finsets}
@@ -819,14 +814,14 @@ The listings in Section~4 prove closure without selecting a listing
 for each object. Again the two injections differ. Apply
 Theorem~\ref{maximum:categorical} and Theorem~\ref{maximum:solution}.
 See \lean{FiniteSets}{finiteSets\_exact} and
-\lean{FiniteSets}{finiteSets\_ground}.
+\locallean{finiteSets\_ground}.
 \end{proof}
 
-\section{A constructive separation theorem}
+\section{Finding and using a separating test}
 
-From $F\subseteq E$ alone, knowing that $s\ne_{\beta\eta} t$ gives
-$\neg(s\ F\ t)$. Constructively this negation of a universal statement
-need not supply a failing instance. A second argument keeps the witness.
+Failure of a universal statement need not give a failing instance
+constructively. A second choice of $P$ in Theorem~\ref{maximum:reflect}
+provides that instance.
 
 \begin{theorem}[Equation or separator]\label{maximum:positive}
 For every $\Gamma\vdash s,t:A$ we have
@@ -838,100 +833,29 @@ Here $M$ is ground and $K$ closes the instantiated judgment at
 $\BoolT$. There is no bound on the order of any type.
 \end{theorem}
 \begin{proof}
-Fix a proposition $P$. For terms $u,v$ write
-\[
- u\,R_P\,v\quad\Longleftrightarrow\quad
- \forall M\text{ ground},\quad (Mu\beq Mv)\lor P .
-\]
-The order of quantifiers matters. We may get $P$ while testing
-just one instance. This relation contains $E$, is a typed
-congruence and is stable under type substitution. Indeed, at each
-$M$, combine equations using the corresponding rule or immediately
-return $P$. For a substitution $N$ use the ground instance
-$M\circ N$. See \lean{Witness}{rules} and
-\lean{Witness}{reindex}. We do not assume consistency of $R_P$.
-
-We prove that $u\,R_P\,v$ implies $(u\beq v)\lor P$. We give the
-steps explicitly since the reduction for $F$ cannot simply be
-applied to $R_P$.
-
-\emph{Boolean results.}
-In a simple context first consider $b\,R_P\,\LeftT$.
-Normalize $\ite b\RightT\LeftT$ to a long form
-by Theorem~\ref{sup:long}. Apply the Boolean alternative
-of Theorem~\ref{dg:boolean}, combining
-\lean{Accepting}{refute\_or\_accept}, \lean{Solution}{realize}
-and \lean{Traces}{Samples.witness}.
-We get either an equation to
-$\RightT$ or a ground model and valuation giving $\LeftT$. In the first
-case Boolean double negation gives $b\beq\LeftT$. This identity
-follows by splitting a single Boolean variable and substituting
-$b$. In the second case inspect $R_P$ at just that model.
-An equation contradicts soundness there, leaving $P$. This is
-\lean{Witness}{boolean}.
-
-\emph{Simple results.}
-At a simple type under $z:Z$, take $x=k\,u$, $y=k\,v$ for a fresh
-variable $k$ of the appropriate function type with result $\BoolT$.
-Define
-\[
-   b=\mathsf{same}(x,y)=
-   \ite{x}{y}{(\ite{y}{\RightT}{\LeftT})}.
-\]
-Congruence gives $x\,R_P\,y$. Replace $x$ by $y$ in $b$ and use
-$\mathsf{same}(y,y)\beq\LeftT$ to obtain $b\,R_P\,\LeftT$.
-Pass on $P$ if obtained. Otherwise $b\beq\LeftT$. The truth table
-$\ite{b}{x}{y}\beq y$ then gives $x\beq y$. Cancelling the fresh
-predicate gives $u\beq v$. See \lean{BooleanCase}{equal\_test}
-and \lean{Discharge}{cancellation}.
-
-\emph{General results.}
-Use the reductions of Appendices~\ref{sup:start} and~\ref{sup:rules}
-in the following
-order. Throughout, a proof of $P$ ends the argument immediately.
-\begin{enumerate}[leftmargin=*]
-\item For products project and use both equations. A refutation
-of the result type gives the equation by empty $\eta$.
-For a local retraction, $R_P$ relates the encodings by
-Lemma~\ref{maximum:term-substitution}. Decode only after obtaining
-an equation in $E$. This handles all types over $Z$ under $z:Z$.
-\item With one atom in the context and result, abstract the context
-and weaken to $z:Z$. Use the preceding step, then apply the two
-abstractions to the original variables in the enlarged context.
-\item In a signed judgment, send refuted atoms to $0$ and inhabited
-ones to $Z$. Stability of $R_P$ gives the premise of the preceding
-step. Recover the original equation in $E$ using the signed
-recovery lemma~\ref{sup:signed}, which also discharges $z:Z$.
-\item Split on each atom of the context and result. Weakening
-preserves $R_P$ in both branches. If both branches give equations,
-apply the atom case rule (Theorem~\ref{sup:case}) in $E$.
-\end{enumerate}
-See \lean{Witness}{simple},
-\lean{Witness}{point}, \lean{Witness}{abstract\_all},
-\lean{Witness}{signed} and \lean{Witness}{split\_atoms}.
-
-\emph{Choosing the proposition.}
 Take $P$ to be the separator assertion for the original $s,t$.
-For each ground $M$, \lean{Algorithm}{atModel} tests all valuations
-of $M\Gamma$. If they agree, ground completeness gives $Ms\beq Mt$.
-Otherwise Section~4 constructs the separator, proving $P$.
-Thus $s\,R_P\,t$. Apply the preceding disjunction.
-See \lean{Witness}{alternative} and \lean{Witness}{positive}.
+For each ground $M$, \lean{Algorithm}{atModel} compares the terms
+at the finite list of valuations of $M\Gamma$. If they agree,
+Lemma~\ref{maximum:ground} gives $Ms\beq Mt$. Otherwise the
+construction of Section~4 gives the required $M,K$ and both
+conversions. Thus $s\,R_P\,t$. Apply Theorem~\ref{maximum:reflect}.
+See \locallean{Witness.alternative} and \locallean{Witness.positive}.
 \end{proof}
 
 \begin{corollary}[Collapse]
-If a typically ambiguous typed congruence containing $\beta$
-equates a pair outside $E$, it is total.
+If a typically ambiguous congruence on open judgments with weakening
+contains $\beta$ and equates a pair outside $E$, it is total.
 \end{corollary}
 \begin{proof}
 Apply Theorem~\ref{maximum:positive} to any related pair.
 The first alternative gives the equation in $E$. In the second,
 use the substitution and context. The two $\beta$ conversions
-identify the tags, so Lemma~\ref{maximum:collapse} gives totality.
+identify the tags, so the proof of Lemma~\ref{maximum:collapse}
+gives totality.
 For a pair outside $E$ only the second alternative remains.
 For a consistent candidate only the first remains. This proves
 the inclusion directly, without double negation elimination.
-See \lean{Witness}{collapse}.
+See \locallean{Witness.collapse}.
 \end{proof}
 
 \subsection{Computing a context once inequivalence is known}
@@ -1058,47 +982,20 @@ arbitrary non-preorder.
 \end{example}
 
 \clearpage
-\section{Which terms must the congruence compare?}
+\section{Single replacements and weakening}
 
-Problem~15 writes an equation without a context. Simpson's earlier
-calculus without coproducts \cite[Section~5]{simpson95} uses closed
-terms and tests compatibility by applying a fixed closed function.
-There the relation already contains $\beta\eta$ and the symbol $0$
-names a base type. Here we retain the closed convention, add finite
-sums including a genuine initial type and require only $\beta$ as
-in Problem~15. An arbitrary relation on closed terms does not come
-equipped with an extension to open judgments.
-
-\subsection{A maximum on closed terms alone}
-
-\begin{theorem}[Closed maximum]\label{maximum:closed}
-Restrict $E_{\mathrm{cat}}$ to closed terms. It is the greatest
-typically ambiguous equivalence $T$ on parallel closed terms containing
-$\beta$, leaving some pair unrelated and satisfying
-\[
- s\ T\ t:A \ \Longrightarrow\ f\,s\ T\ f\,t:B
- \qquad\text{for every closed } f:A\to B .
-\]
-For the upper bound the proof uses only preservation of the equation
-under each replacement of one atom occurring in $A$ by any ground type.
+\begin{theorem}[One replacement at a time]\label{maximum:closed}
+The upper bound for closed candidates still holds with the following
+rule in place of full typical ambiguity. Given \emph{any} related
+closed pair at $A$, replace one atom occurring in $A$ by any
+ground type throughout the equation. The new pair must be related,
+so the rule can be used again at its new type.
 \end{theorem}
 \begin{proof}
-The restriction qualifies by Theorem~\ref{maximum:categorical}
-and the two distinct tags. Conversely, if $\LeftT\ T\ \RightT$,
-apply the closed function $\lambda b.\,\ite b s t$ for any parallel
-closed $s,t$. Two $\beta$ computations give $s\ T\ t$. Hence the tags
-must differ in $T$. This also turns a proof of non-totality into an
-explicit unrelated pair. See \lean{ClosedTerms}{Closed.consistent\_iff}
-and \lean{ClosedTerms}{Closed.nontotal\_iff}.
-
-First let $s\ T\ t:A$ with $A$ ground. Interpret any internal atoms
-by empty sets. If the values differ, the construction in Section~4 gives
-a closed $f:A\to\BoolT$ with $f\,s\bconv\LeftT$ and
-$f\,t\bconv\RightT$ by Boolean canonicity. This contradicts the
-tag test. Decidable equality at $A$ now gives equal values, so
-ground completeness gives $s\beq t$. See
-\lean{ClosedTerms}{Closed.observe\_ground} and
-\lean{ClosedMaximum}{Closed.at\_ground}.
+Let $s\ T\ t:A$ with $A$ ground. The argument of
+Lemma~\ref{maximum:common} gives equal values without any type
+substitution. Ground completeness gives $s\beq t$, even when
+internal annotations contain atoms. See \locallean{Closed.at\_ground}.
 
 For arbitrary $A$, fix a ground assignment $M$. Process the finite
 list of atoms in $A$. If $i$ still occurs, substitute $N=[i:=M(i)]$
@@ -1107,9 +1004,9 @@ loses $i$ and gains no atoms. Once it is ground we have an equation
 in $E$. Apply $M$ to this last equation in $E$. Each earlier step
 is absorbed, since $M(N(j))=M(j)$ on every atom $j$ and hence
 $M(N(w))=M(w)$ on the entire annotated term $w$. Thus $Ms\beq Mt$
-for every $M$. By soundness we have $s\ F\ t$, and Sections~4--6
-give $F=E=E_{\mathrm{cat}}$. See \lean{ClosedMaximum}{Closed.absorb},
-\lean{ClosedMaximum}{Closed.descend} and \lean{ClosedMaximum}{Closed.simpson}.
+for every $M$. Apply $G=E=E_{\mathrm{cat}}$. See
+\lean{ClosedMaximum}{Closed.absorb}, \lean{ClosedMaximum}{Closed.descend}
+and \locallean{Closed.upper}.
 \end{proof}
 
 \begin{example}[An atom absent from the result type]
@@ -1129,7 +1026,7 @@ the result type include all the atoms in the term.
 Suppose now that a relation compares terms at every judgment.
 By \emph{constructor compatibility} we mean that plugging the two
 sides into the same typed one-hole constructor context preserves
-the relation, as in \lean{LocalRules}{Local.Rules}. This permits
+the relation, as in \locallean{Local.Rules}. This permits
 binding a free variable. Weakening separately carries an equation
 into a larger context by adding an unused variable.
 
@@ -1141,15 +1038,11 @@ pair is unrelated, every open equation belongs to $E_{\mathrm{cat}}$.
 With weakening it suffices that the relation is not total.
 \end{corollary}
 \begin{proof}
-Restrict to the empty context. Compatibility with application gives
-the closed function test. Abstract each free variable on both sides
-of a related pair. Apply the upper bound of Theorem~\ref{maximum:closed},
-then undo the abstractions in $E$ by weakening, application to a
-fresh variable and $\beta$. This last step uses
-\lean{Points}{lam\_injective} only in the target. With weakening,
-equality of the closed tags collapses every context by
-Lemma~\ref{maximum:collapse}. See \lean{LocalRules}{Local.upper},
-\lean{LocalRules}{Local.consistency} and \lean{LocalRules}{Local.single\_atom}.
+Apply Theorem~\ref{maximum:closed} to the restriction, then use
+the abstraction argument of Lemma~\ref{maximum:lift}. With weakening,
+Lemma~\ref{maximum:collapse} supplies the required unrelated closed
+pair. See \locallean{Local.upper}, \locallean{Local.consistency} and
+\locallean{Local.single\_atom}.
 \end{proof}
 
 Thus even without weakening, full typical ambiguity and a distinct
@@ -1187,77 +1080,64 @@ all renamings, in particular weakening. The converse inclusion follows
 from the five generating equations. See \lean{Reduction}{Reduction.beta\_iff}.
 \end{proof}
 
-\clearpage
 \section{Lean verification}
 
-The Lean 4.33.1 statements \lean{Simpson}{simpson},
-\lean{Solution}{fullMaximum} and
-\lean{Witness}{alternative} have no reflection hypothesis.
-Their exact axiom sets are \texttt{propext} and \texttt{Quot.sound}.
-The disjunction is proved in $\mathsf{Prop}$. Given a proof of
-inequivalence, the executable search returns data and has the
-same two axiom dependencies. It does not decide equality on
-arbitrary inputs. The \noteurl{constructive}{third paper} gives
-decision procedures for restricted inputs and shows why no
-single bound on atom sizes suffices.
+Both maxima and Theorem~\ref{maximum:positive} use only
+\texttt{propext} and \texttt{Quot.sound}. We check that the
+independent proofs avoid the conditional theorem.
+\texttt{FromReflection} needs no diagram modules.
 
-The following declarations in the \texttt{P15} namespace give
-entry points to the proof.
 \begin{center}
-\begin{tabular}{@{}ll@{}}
+\small
+\begin{tabular}{@{}lll@{}}
 \toprule
-Result & Lean declaration\\
+Result & Module & Declaration in \texttt{P15}\\
 \midrule
-Atom case rule & \lean{Discharge}{Tracking.atomCase}\\
-Fixed reflection & \lean{Solution}{Diagrams.fixedReflection}\\
-Syntactic maximum & \lean{Solution}{Diagrams.fullMaximum}\\
-Chosen categorical structure & \lean{Bicartesian}{BCCC}\\
-Categorical identification & \lean{Simpson}{identification}\\
-Simpson's maximum, open & \lean{Simpson}{simpson}\\
-Closed maximum & \lean{ClosedMaximum}{Closed.simpson}\\
-One non-preorder & \lean{Simpson}{BCCC.exact\_theory}\\
-Finite sets & \lean{FiniteSets}{finiteSets\_exact}\\
-Equation or separator & \lean{Witness}{Witness.alternative}\\
-Collapse & \lean{Witness}{Witness.collapse}\\
-Executable separator & \lean{Searching}{Searching.separator}\\
+Conditional deduction & FromReflection & \locallean{simpson\_of\_closed\_reflection}\\
+Closed upper bound & ClosedTerms & \locallean{Closed.maximum\_of\_finite}\\
+Pass to open terms & ClosedTerms & \locallean{Local.maximum\_of\_closed}\\
+Atom case rule & Discharge & \locallean{Tracking.atomCase}\\
+One model per rank & DiagramModel & \locallean{Diagrams.bounded\_complete}\\
+Ranked equality & DiagramModel & \locallean{Diagrams.decideRanked}\\
+Common induction & Witness & \locallean{Witness.reflect}\\
+Equation or separator & Witness & \locallean{Witness.alternative}\\
+Syntactic maximum & Solution & \locallean{Diagrams.fullMaximum}\\
+Categorical identification & Simpson & \locallean{identification}\\
+Open maximum & Simpson & \locallean{simpson}\\
+Closed maximum & ClosedMaximum & \locallean{Closed.simpson}\\
+Single replacements & LocalRules & \locallean{Local.single\_atom}\\
+Failure without weakening & LocalRules & \locallean{Local.boundary}\\
+Executable separator & Searching & \locallean{Searching.separator}\\
 \bottomrule
 \end{tabular}
 \end{center}
-From the repository root run \texttt{python3 -B scripts/check.py}
-with the pinned Lean toolchain. No external Lean packages are needed.
-The script builds 121 modules from clean sources, checks exact axiom
-sets for 1712 named declarations and replays the modules in the kernel.
-A second replay includes the imports in a fresh environment.
-Three auxiliary declarations use classical choice. None is needed
-for the maximum or separator theorems. Tests vary the universe
-levels, instantiate the theorem with an arbitrary candidate, run the
-search at sizes zero through three and apply a computed certificate
-to an arbitrary non-preorder.
 
-The categorical structure consists of arrows, operations and their
-universal laws. It assumes no equations on terms. Lean compares
-the theories of finite sets and ground assignments as relations.
-The direct transport by bijections and the alternative category of term
-classes are separate arguments on paper. The development does not
-formalize Scherer's full focusing calculus or use its canonicity theorem.
+Run \texttt{python3 -B scripts/check.py} from the repository root
+with Lean 4.33.1. It builds 123 modules without external packages,
+checks exact axiom sets for 1732 named declarations, runs examples
+and replays the modules in the kernel, then repeats with all imports.
+Only three auxiliary declarations use classical choice.
 
-All Lean links use a fixed revision. The appendices include the
-arguments needed from the papers on
-\noteurl{support-reduction}{the atom case rule} and
-\noteurl{finite-traces}{finite traces}.
+Theorem~\ref{maximum:positive} lives in $\mathsf{Prop}$. Executable
+separation takes a proof of inequivalence. The decision procedure
+of Appendix~\ref{dg:finite} takes ranked long forms. Normalization
+proves existence. Implementing a general decision procedure remains
+open in this development.
+
+Find the modules in \texttt{formal/P15/}. Links to earlier lemmas
+point to revision \texttt{4628f9d}. See \texttt{results/verification.txt}
+and \texttt{reviews/2026-12-14.md} for the checks on this edition.
+The other four papers are optional.
 
 \clearpage
 \appendix
-\section{From finite tests to one atom}\label{sup:start}
+\section{Reducing the interface to one atom}\label{sup:start}
 
-We prove step (ii) of Section~\ref{maximum:assembly}. By
-Theorem~\ref{maximum:ground-equivalences}, showing that $F\subseteq E$
-will prove maximum. In this appendix we reduce this inclusion to
-two assertions. One discharges assumptions about the atoms. The other
-requires only one atom with a point. Appendix~\ref{sup:rules} proves
-the first and reduces the second to the path alternative.
+We supply the type changes used in Theorem~\ref{maximum:reflect}.
+The next appendix justifies the removal of signs. Throughout, the
+\emph{interface} consists of the context and result type. Types
+used only inside a term can still be arbitrary.
 
-\subsection{The two assertions}
 Write $\ACase$ for the following rule.
 \[
  \frac{\Gamma,x:X\vdash s\beq t\qquad
@@ -1271,32 +1151,17 @@ for general equations.
 \begin{definition}[Signed judgment]
 Call a judgment \emph{signed} when each atom $X$ in its context
 $\Gamma$ or result type $A$ has either a term of $X$ in $\Gamma$ or
-a term of $X\to0$ there. Call these atoms the interface. Atoms used
-only in internal annotations require no sign.
+a term of $X\to0$ there. Choose one such witness per interface atom
+by induction on the finite list, marking it positive in the first
+case and negative in the second. If both witnesses are available,
+choose either one. Extend the marking arbitrarily to all other atoms
+so that type substitution also acts on internal annotations.
 \end{definition}
 
-\begin{lemma}[Reduction by support]\label{sup:split}
-Maximum holds if and only if $\ACase$ holds and
-ground substitutions jointly reflect $E$ for signed judgments.
-\end{lemma}
+\subsection{Transfer between finite interpretations}
 
-\begin{proof}
-\emph{Necessity.} In a finite interpretation, inspect the list of
-values of $X$. A nonempty list supplies the first hypothesis. An empty
-list, together with its coverage proof, supplies the second. Either
-equation gives agreement at the original environment. Apply finite
-completeness. Signed reflection is an instance of general reflection.
-
-\emph{Sufficiency.} Start with finite equality and split on each atom of
-the interface. Add either the atom or its refutation to the context.
-Finite equality survives weakening. Every step records a sign and
-introduces no other atom. At the end, ground completeness gives all
-the required ground equations. Apply signed reflection and remove
-the splits in reverse order using $\ACase$.
-See \lean{Split}{maximum\_iff\_split}.
-\end{proof}
-
-\subsection{Equalizing the sizes of nonempty atoms}
+The following semantic observation also supplies the size bound
+for the search in Section~7.
 
 \begin{lemma}[Transfer]\label{sup:transfer}
 Compare two ground assignments $M,N$.
@@ -1343,62 +1208,6 @@ $M$-results are recovered from the same $N$-result, so they agree.
 See \lean{Transfer}{fundamental}, \lean{Transfer}{liftType} and
 \lean{Transfer}{transfer}.
 \end{proof}
-
-\begin{theorem}[Common size]
-It suffices to test every inhabited
-ground type $K$ and all assignments of either $0$ or $K$ to each atom.
-\end{theorem}
-
-\begin{proof}
-Fix $M$. Let $X_1,\ldots,X_k$ list the interface atoms. Form
-\[
-               K=MX_1+\cdots+MX_k+1 .
-\]
-Repetitions are harmless. The final summand supplies a point even
-when the list is empty. Use $K$ for every atom whose $MX$ is inhabited
-and $0$ otherwise. Each inhabited interface type $MX$ embeds into
-its own summand. Project back, using the first point of its finite
-list on the other summands. When $MX$ is empty, both maps to and
-from $0$ exist by elimination. Apply the transfer lemma. The other
-direction follows by restricting the models.
-
-Thus \lean{Uniform}{uniform\_maximum} gives the same greatest theory
-using simpler tests. The common size is chosen separately for each
-original model. This construction leaves the size unbounded.
-It proves no lower bound.
-\end{proof}
-
-\subsection{Fixing the support once}
-
-Mark every atom positive or negative, with a justifying term of $X$
-or $X\to0$ for each interface atom. Such marks exist in a signed
-judgment by induction on the finite list of occurrences. For each
-inhabited ground $K$, take
-\[
- M_K(X)=
- \begin{cases}
- K &\text{if $X$ is marked positive},\\
- 0 &\text{otherwise}.
- \end{cases}
-\]
-Every assignment of $0$ or $K$ with a valuation of $\Gamma$ must obey
-the marks on the interface. A positive term cannot evaluate in $0$.
-A negative one cannot refute a chosen point of $K$. Agreement on
-the interface suffices by the transfer lemma with identity maps up
-to type transport. Without a valuation the comparison is vacuous.
-Thus testing precisely this family as $K$ varies is equivalent to
-all finite tests. See \lean{Fixed}{fixed\_iff}.
-
-\begin{theorem}[Fixed reflection]\label{sup:fixed}
-Let $\FRef$ assert that agreement in this
-family implies syntactic equality for every such marked judgment.
-Lemma~\ref{sup:split} and the preceding equivalences give
-\[
-       \operatorname{Maximum}(E)\iff\ACase\ \land\ \FRef .
-\]
-\end{theorem}
-
-The theorem \lean{Fixed}{maximum\_iff\_fixed} checks both directions.
 
 \subsection{Recovering an equation after type substitution}\label{sup:obs}
 
@@ -1507,37 +1316,6 @@ See \lean{ChangeTypes}{reflect}. The types used only inside the terms
 need no maps.
 \end{proof}
 
-\begin{proposition}[The two branches]
-Keep all atoms other than $X$ unchanged.
-For $s,t$ from $\Gamma$ we have the following equivalences, with
-substitution throughout the judgment.
-\[
-\begin{aligned}
- \Gamma,x:X\vdash s\beq t
-   &\iff s[1+X/X]\beq t[1+X/X],\\
- \Gamma,n:X\to0\vdash s\beq t
-   &\iff s[0/X]\beq t[0/X].
-\end{aligned}
-\]
-\end{proposition}
-
-\begin{proof}
-Forward, use $\inl()$ or the identity on $0$ for the new assumption.
-Backward, in the first context use $\inr$ and project with default $x$.
-In the second use $n$ and empty elimination, taking the raw relation
-empty. Any input of $X$ there proves $0$, so every test agrees.
-See \lean{BranchInstances}{present\_branch} and
-\lean{BranchInstances}{absent\_branch}. Thus $\ACase$ is exactly
-\lean{BranchInstances}{TwoInstances}, the assertion that these two
-substitutions jointly reflect $E$. We shall prove this in Appendix~\ref{sup:rules}.
-\end{proof}
-
-\lead{Why keep both?} Substitution is simultaneous and performed once.
-In $1+X$ the new occurrence of $X$ remains untouched. In context
-$n:X\to0$ this substitution makes $\LeftT\beq\RightT$ provable,
-although the two tags differ at $X=0$. In context $u:(X\to0)\to0$,
-substituting $0$ has the same effect, although the tags differ at $X=1$.
-
 \subsection{One pointed atom and two base types}\label{sup:one}
 
 \begin{lemma}[Recovery of a signed judgment]\label{sup:signed}
@@ -1556,41 +1334,24 @@ Substitute the last injection for $z$. Now the equation is at
 the composite substitution sending positive atoms to $B$ and
 negative atoms to $0$. Each positive interface atom embeds in its
 own summand. Its decoder uses the given term of that atom on all
-other summands. At each negative atom use the given refutation and
-empty elimination, as in the second branch above. Apply
+other summands. At each negative atom use its refutation to encode
+into $0$ and empty elimination to decode. The raw relation can be
+empty, since an input of $X$ in this context already proves $0$. Apply
 Theorem~\ref{sup:transfer-syntax} with the identity environment
 of $\Gamma$. See \lean{SingleAtom}{unbundle}.
 \end{proof}
 
-\begin{theorem}[One pointed atom]\label{sup:point}
-$\FRef$ is equivalent to the following statement.
-For $z:Z\vdash s,t:A$, with
+\begin{lemma}[Local retractions]\label{sup:point}
+Under $z:Z$, every type over $Z$ is refuted or has a point and
+a retraction into a product of simple types
 \[
-                A ::= Z\mid \BoolT\mid A\to A,
-                \qquad \BoolT=1+1 ,
+                    A ::= Z\mid\BoolT\mid A\to A.
 \]
-agreement in every finite interpretation implies $s\beq t$.
-Only the interface is restricted. Terms may still use the full calculus.
-There is no bound on arrow order.
-\end{theorem}
-
+The maps may use $z$. A refutation means a term of the function
+type from the given type to $0$.
+\end{lemma}
 \begin{proof}
-\lead{One atom.} First allow any result built from $Z,0,1,+,\times,\to$.
-This case follows from $\FRef$ since $z$ supplies the only positive
-witness. Conversely, take a marked judgment with finite agreement,
-using \lean{Fixed}{fixed\_iff}. Send atoms marked positive to $Z$ and
-those marked negative to $0$. Add $z:Z$ and abstract all other parameters.
-Finite agreement survives both operations. The one-atom assertion
-gives an equation. Apply both sides to the parameters again.
-
-Apply Lemma~\ref{sup:signed} to recover the original equation.
-This proves \lean{SingleAtom}{fixed\_iff\_point}.
-
-\lead{Removing the remaining type constructors.} Work under $z:Z$.
-By induction, each result type either has a refutation, or has a
-point and a retraction into a product of simple types. All maps
-may use $z$. A refutation applied to $s$ proves $0$, so in that
-case any equation follows.
+Induct on the type.
 \begin{itemize}
 \item At $Z$ take $z$ and the identity. At $0$ the identity
 refutes the type. The unit retracts into $\BoolT$.
@@ -1617,10 +1378,7 @@ Finally,
 by pairing, projection, currying and $\beta\eta$. Thus an arrow
 between two products of simple types retracts into a product of
 simple types. See \lean{LocalRetract}{withTag} and
-\lean{ArrowBasis}{classify}. Finite agreement is preserved by the
-encoding and each projection. Apply the simple-type assertion to
-each component, reassemble by product $\eta$ and decode. This
-proves \lean{ArrowBasis}{fixed\_iff\_arrow}.
+\lean{ArrowBasis}{classify}.
 \end{proof}
 
 \begin{example}[The encoding]
@@ -1633,7 +1391,7 @@ $Z\to\BoolT$. Decoding reads the tag and uses just the selected field.
 
 \subsection{Removing internal uses of other types}
 
-Call the types generated by the grammar of Theorem~\ref{sup:point} simple. A \emph{neutral} is a variable of
+A \emph{neutral} is a variable of
 simple type applied to zero or more long arguments. Define \emph{long
 forms} by the following rules.
 \begin{itemize}
@@ -1682,14 +1440,15 @@ representatives.
 \end{proof}
 
 \clearpage
-\section{The atom case rule and the path reduction}\label{sup:rules}
+\section{Removing the assumptions about an atom}\label{sup:rules}
 
 We first prove $\ACase$ at Boolean results. Applying that rule
 to $k(s),k(t)$ for a fresh variable $k:A\to\BoolT$ gives a
 Boolean equation. Getting back to $s\beq t$ is the main difficulty.
 We prove that this cancellation works for every $A$ by recording
-how an atomic result was computed. At the end we use the same
-cancellation to reduce $\FRef$ to paths.
+how an atomic result was computed. Cancellation here concerns
+arbitrary types. The simple comparison of Section~6 uses tables
+directly.
 
 \subsection{Discharging the split for Boolean results}
 
@@ -2263,70 +2022,14 @@ therefore returns $t$. The rule removes both assumptions.
 \end{example}
 
 \clearpage
-\subsection{Reduction to paths}\label{sup:path}
-
-A \emph{path} starts at $\LeftT$. Given a neutral Boolean call $b$
-in a simple context, require the answer $\LeftT$ by replacing the
-current path $p$ by $p_l$, or require $\RightT$ by replacing it by
-$p_r$, as in Section~\ref{sup:along}. Thus a path returns $\LeftT$
-exactly when all its requirements hold. Calls may be repeated and
-their long arguments may contain other calls. For instance, require
-$k(f^3z)$ to be left and $k(fz)$ to be right. On two points this
-is impossible. On three points take the cycle in Section~7 and
-choose $k$ left only at $z$.
-
-\begin{corollary}[Reduction to paths]\label{sup:conclusion}
-Let $\mathsf{PathReflection}$ assert that in any simple context
-with a term of $Z$, a path that is right in every finite test
-is provably right. Then
-\[
- \operatorname{Maximum}(E)\iff\FRef\iff\mathsf{PathReflection}.
-\]
-\end{corollary}
-\begin{proof}
-Theorems~\ref{sup:fixed} and~\ref{sup:case} give the first
-equivalence. By Theorem~\ref{maximum:ground-equivalences},
-maximum implies reflection for paths. For the remaining direction,
-assume reflection for paths.
-
-Suppose a long Boolean tree is left in every finite test. We show
-that it equals $\LeftT$ by descending the tree from the initial
-path. Maintain that in every finite test satisfying the current
-path $p$, the current subtree evaluates to left. Prove by induction
-that the subtree equals $\LeftT$ along $p$. At a left leaf this
-is immediate. At a right leaf the path is impossible, so path
-reflection gives $p\beq\RightT$. Every equation then holds
-along $p$. At a test the two refined paths force the corresponding
-branches. Apply induction to these branches, replace each by the
-whole test on its refinement and join. At the root equality along
-$\LeftT$ is just $E$.
-
-Now consider the simple comparison $z:Z\vdash s,t:A$ in
-Theorem~\ref{sup:point}. Assume $s\ F\ t$ and add a fresh
-$k:A\to\BoolT$. Normalize $\mathsf{same}(k(s),k(t))$
-by Theorem~\ref{sup:long}. By soundness the tree is left in
-every finite test. The preceding paragraph proves the syntactic
-equation to $\LeftT$. The Boolean truth table gives
-$k(s)\beq k(t)$ and Theorem~\ref{sup:cancel} gives $s\beq t$.
-This proves $\FRef$. See \lean{Paths}{fixed\_iff\_paths},
-\lean{Discharge}{maximum\_iff\_fixed} and
-\lean{Discharge}{maximum\_iff\_paths\_only}.
-\end{proof}
-
-\clearpage
 \section{Recognizing equality by finite diagrams}\label{dg:start}
 
-It remains to prove step (i) of Section~\ref{maximum:assembly}. In fact, for
-\emph{every} long Boolean form in a simple context we will
-derive an equation to $\RightT$ or construct a finite valuation
-giving $\LeftT$. We do not assume a point of $Z$.
-
-A diagram records one bit for each possible Boolean call at a
-given rank. We identify calls by their head variable and the
-tables of their arguments. Defining the tables first lets us
-reason about all diagrams by finite case analysis. The result of
-this appendix is a syntactic equation or an accepting diagram.
-Appendix~\ref{dg:finite} turns the latter into one finite model.
+Fix a simple context and result. At each sufficiently large rank,
+a long form assigns a table to every diagram. We need two facts. Every function from
+diagrams to tables has a representative (Theorem~\ref{dg:representation}).
+Two long forms with the same such function are equal in $E$
+(Corollary~\ref{dg:reflect}). Appendix~\ref{dg:finite} proves that
+one finite interpretation suffices to compare all these functions.
 
 \subsection{A diagram is a string of independent bits}
 
@@ -2343,7 +2046,9 @@ as in \lean{BlockTests}{finish}. See
 has rank one plus the maximum rank of its arguments. Lambdas keep
 the rank of the body. A conditional takes the maximum of the ranks of
 the test and both branches. This puts no bound on the size of a tree
-of tests.
+of tests. A rank-$n$ form means a form equipped with a witness
+that its rank is at most $n$. Raising the witness leaves the term
+unchanged.
 
 \lead{Keys.} For each rank $n$ there are two finite sets of keys
 $\Ky^b_n(S)$, one for each base result $b$. A \emph{diagram} is
@@ -2385,11 +2090,6 @@ This includes every nullary head. See \lean{TypedKeys}{calls},
 \lean{KeyTower}{Diagram}. Finiteness follows by listing the heads,
 then the finitely many possible tuples for each. Lean lists all typed
 names, so only finitely many head types enter this construction.
-
-\lead{Reading a block.} For several arguments, \lean{BlockTests}{probe}
-restricts the final diagram to the first new name, reads that string
-and repeats on the remaining arguments. Thus one diagram supplies
-all the strings without a separate choice at each intermediate table.
 
 \subsection{How a table keeps its meaning under extension}\label{dg:maps}
 
@@ -2447,57 +2147,7 @@ In particular the order of attaching a string and restricting a diagram
 does not matter. See \lean{Cubes}{attach\_natural} for names and
 \lean{RankLinks}{Link.attach} for rank.
 
-\lead{A whole block.} Iterating the lift formula gives
-\lean{BlockTests}{probe\_map} and \lean{BlockTests}{probe\_link}.
-Reading a lifted table on the final diagram gives the included
-answer of the old table on the restricted diagram. At each binder
-both procedures select the same string on the embedded fresh coordinates.
-For a single rank increase take the family of links
-$b\mapsto\mathrm{step}\ n\ b$. Iterate for several increases.
-
-\subsection{Combining diagrams and finding necessary names}\label{dg:glue}
-
-A face in $(n,S)$ consists of a rank $r\le n$ and a map $H\to S$.
-Write $\iota$ for lifting first along the map and then through the
-rank increases. By \lean{MixedRanks}{Tower.up\_seq} the injections
-compose. Restrict a diagram by precomposition with $\iota$.
-
-\begin{lemma}[Mixed intersection] For faces $(r,H),(s,J)$ inside $(n,S)$,
-if two keys lift to the same key, they both come from a key on
-\[
-                      (\min(r,s), H\cap J).
-\]
-Here we identify the names with their images.
-\end{lemma}
-\begin{proof}
-Suppose $r\le s$.
-Cancel the common injection from $s$ to $n$. The key at $s$ comes
-from $J$ and from rank $r$ on $S$. Apply the mixed square of
-Section~\ref{dg:maps} successively to obtain a rank $r$ key on $J$. Now intersect
-the two sets of names at rank $r$. The other order is symmetric.
-See \lean{MixedRanks}{Tower.mixed}. This works for both
-\lean{MixedRanks}{keyTower} and \lean{MixedRanks}{tableTower}.
-\end{proof}
-
-\begin{proposition}[Simultaneous extension] A finite list of diagrams on faces
-has a joint extension if and only if they agree on every pairwise
-intersection.
-\end{proposition}
-\begin{proof}
-Necessity follows by composition. For sufficiency, set
-a top bit to true if any face requires true there. If a face requires
-false, a competing true prescription would refer to a shared key.
-Mixed intersection and agreement rule that out. With no prescription
-the construction returns false. See \lean{Amalgamation}{Face.glue}
-and \lean{Amalgamation}{Face.extension}. This includes the empty list.
-\end{proof}
-
-\begin{example} Let $S$ have $p:\BoolT$ and $h:\BoolT\to\BoolT$.
-At rank zero prescribe false on $p$. At rank one prescribe true
-only on $h(\mathrm{true})$. These agree and extend to rank two.
-Changing the first prescription to true makes agreement impossible.
-The Lean tests compute the three lifted answers and prove the conflict.
-\end{example}
+\subsection{The names needed by a key}\label{dg:glue}
 
 \begin{proposition}[Least set of names] Fix a rank and require some names, for
 example $z$, to stay. A key or table comes from a least subset
@@ -2511,14 +2161,6 @@ law keeps the object available. If not, every source must contain
 that name, since any map avoiding it factors through the omission.
 This proves \lean{LeastNames}{least}.
 \end{proof}
-
-The least set goes to its image under any extension of names or
-increase in rank. Indeed any competing source intersects the lifted
-old world in a source at the old rank and so contains the images of
-all necessary names. See \lean{LeastNames}{Least.map}. Any two least
-maps have the same image by \lean{BlockTests}{Least.unique}. Thus
-the image given by transport is also the image of any least map
-chosen separately upstairs.
 
 \subsection{Reading a term and representing a table}\label{dg:read}
 
@@ -2733,26 +2375,15 @@ Apply induction on $B$, join the splits and abstract $x$. See
 \end{proof}
 
 \begin{corollary}[Reflection of agreement]\label{dg:reflect}
-If two long forms of rank at most $n$ give equal tables on every
-diagram of that rank, they are $\beta\eta$ equal. Every ranked
-Boolean long form $p$ satisfies
-\[
-          p\beq\RightT
-          \quad\text{or}\quad
-          \exists d,\ \evald{p}{d}=\LeftT .
-\]
+If two long forms give equal tables on every diagram at a common
+rank $n$, they are $\beta\eta$ equal.
 \end{corollary}
 \begin{proof}
-Apply both assertions with initial guard $\LeftT$.
-The collection of diagrams and each set of tables have finite
-listings and decidable equality. Thus one can either establish
-pointwise equality or find a diagram witnessing a difference.
-Compare $p$ with $\RightT$. See
-\lean{GuardReflection}{reflect\_all},
-\lean{Accepting}{equation\_or\_difference} and
-\lean{Accepting}{refute\_or\_accept}.
+Apply both assertions with initial guard $\LeftT$ and one distinct
+name for each variable. See \lean{GuardReflection}{reflect\_all}.
 \end{proof}
 
+\begin{samepage}
 \begin{example}
 Take $b:\BoolT$, $F:(\BoolT\to\BoolT)\to\BoolT$ and
 \[
@@ -2766,21 +2397,17 @@ have the same key. No diagram accepts. The Lean example expands
 $x$ to $\ite x \LeftT \RightT$, proves a $\beta\eta$ refutation
 by reflection and rules out a finite model of this path.
 \end{example}
+\end{samepage}
 
-\clearpage
-\section{From one accepting diagram to one finite model}\label{dg:finite}
+\section{One finite model for a fixed rank}\label{dg:finite}
 
-Call a diagram \emph{accepting} for a Boolean term if it reads
-the term as $\LeftT$. To realize the diagram, we must interpret
-every head as one function. In particular, two calls with equal
-semantic arguments must give the same answer, even when the
-arguments were formed under different binders.
-
-We first construct a larger diagram that contains the given one
-and realizes every prescribed extension of each small part. We
-then use the fresh names supplied by that construction to
-recognize arguments. Finally we construct the head functions and
-prove that they reproduce the original read.
+Our aim is to distinguish different tables in one finite interpretation.
+Two calls with equal semantic arguments must have the same answer,
+even if the arguments were formed under different binders.
+We first build a diagram containing every possible extension of
+each small part. Its fresh names test arguments. The resulting
+semantic functions work for every form up to a chosen size. We
+then remove the size restriction by uniform representation.
 
 \subsection{Choosing a fresh name}\label{dg:choose}
 
@@ -2951,82 +2578,56 @@ See \lean{Network}{Network.extend} and
 \lean{Network}{Network.universal}.
 \end{proof}
 
-\begin{corollary}[Lower ranks and blocks]
-A universal diagram of rank $n$ restricts to a universal diagram
-at each $r\le n$. One can realize an extension by a whole block of
-binders provided the types are available and the final number of
-names is at most $k+1$. Every initial diagram on at most $k+1$
-variables of available types embeds into the same universal diagram.
-\end{corollary}
-\begin{proof}
-Join the requested lower diagram on the larger world with the existing
-higher diagram on the smaller world by mixed intersection. Apply the
-extension theorem at the higher rank and restrict the answer.
-Iterate one name at a time for a block, taking the prescribed
-restriction at each stage. To start a context, use the empty world,
-which has no Boolean keys at any rank. See
-\lean{Extensions}{Universal.down}, \lean{Extensions}{Universal.block}
-and \lean{Extensions}{Universal.start}. The Lean examples include
-$k=0$ and two variables at rank one.
-\end{proof}
+An initial diagram on at most $k+1$ variables of available
+types embeds into this universal diagram. Start with the empty
+world, which has no Boolean keys. Add one name at a time,
+prescribing the restriction to the names added so far.
+See \lean{Extensions}{Universal.start}.
 
-\subsection{Realization of a positive read}
+\subsection{Comparing two reads at any simple type}
 
-\begin{theorem}[Realization of a positive read]\label{thm:realize}
-Let $S$ have one distinct name per variable of a simple context
-$\Gamma$, with the corresponding assignment $\rho$.
-Fix $n$, a long form $\Gamma\vdash p:\BoolT$, a witness $i$
-that its rank is at most $n$ and a rank-$n$ diagram $d$ on $S$.
-If $\evald{p}{d}=\LeftT$ using $\rho$ and $i$, some ground
-substitution $M$ and valuation of $M\Gamma$ give $Mp$ value $\LeftT$.
+\begin{theorem}[Comparison at bounded cost]\label{thm:realize}
+Fix a simple judgment $\Gamma\vdash {-}:A$, a positive rank $N=n+1$
+and a cost bound $r$. Give the variables distinct names.
+There is a ground assignment $M$ such that for every rank-$N$
+diagram $b$ there is a valuation $v$ of $M\Gamma$ satisfying
+\[
+  \den{Mp}(v)=\den{Mq}(v)\quad\Longrightarrow\quad
+        \evald p b=\evald q b
+\]
+for all rank-$N$ long forms $p,q:A$ of cost at most $r$.
 \end{theorem}
-
-There is no assumption that $p$
-is a path or that $\Gamma$ supplies a point of $Z$.
-The key is to let each head recognize an argument by its
-behaviour on fresh names. Agreement on these tests will determine
-a unique input table in the large world, even for tests carried
-out in different small contexts.
 
 \subsubsection{One rank and one finite world}
 
-Start with a read at rank $n$. Extend its bits along the rank
-injection to rank $N=n+1$, filling unused bits arbitrarily.
-Raise the witness of $p$ by one. Section~\ref{dg:read} preserves the bit.
-Count one node for every constructor of the ranked form,
-including heads, applications, tests and abstractions. Write $|p|$
-for this count. Raising changes no count.
+Count one node for each constructor of the ranked form,
+including a head, an application, a test, a base form or an
+abstraction. Write $|p|$ for this cost. Raising changes no count.
+Form $T$ from the types of $\Gamma$ \emph{and the result type $A$}.
+Include both children of every arrow recursively, stopping at
+$Z$ and $\BoolT$. Even in the empty context we may need fresh
+names for arguments of the result. For instance the two projections
+at $Z\to Z\to Z$ need names for both binders.
 
-Form $T$ from the types of $\Gamma$. Include each type itself and
-recursively include both children of every arrow, stopping at
-$Z$ and $\BoolT$. Set $h(Z)=h(\BoolT)=0$ and
-$h(A\to B)=1+\max(h(A),h(B))$. Use the bounds
+Put $h(Z)=h(\BoolT)=0$ and $h(B\to C)=1+\max(h(B),h(C))$.
+Use the bounds
 \[
- s=|\Gamma|+|p|,\qquad
- H=\max(\{0\}\cup\{1+h(A):A\in T\}),\qquad k=2s+H .
+ s=|\Gamma|+r,\qquad H=\max_{B\in T}(1+h(B)),\qquad k=2s+H .
 \]
-Here $\operatorname{arity}(A)$ counts the arguments on the
-rightward chain of arrows ending in a base type. Thus
-$\operatorname{arity}(A)\le h(A)$. Every variable counts,
-including a possible $z$. Every binder type needed in reading
-$p$ belongs to $T$. Indeed, follow the long tree from its
-Boolean root. A test calls a context variable. The argument
-types of that variable are in $T$, and abstracting over a
-domain of one of these types adds only a name of a type in
-$T$. Induction continues in the enlarged context.
-For each argument type $A$ encountered we have
-$2s+\operatorname{arity}(A)\le 2s+h(A)\le k$.
-The same bound holds for the later arguments since both children
-of each arrow belong to $T$ and have smaller height. See
-\lean{Solution}{arity\_height} and \lean{Solution}{canTest}.
+The arity of $B$ counts successive arguments on the rightward
+chain of arrows. Thus $\operatorname{arity}(B)\le h(B)$.
+Every binder type needed in a long form belongs to $T$.
+A lambda takes its argument type from its result arrow. A call
+takes the types of its arguments from its head. Both operations
+stay inside $T$. For every such type $B$ we have
+$2s+\operatorname{arity}(B)\le k$. See \locallean{arity\_height}
+and \locallean{canTest} in \texttt{DiagramModel}.
 
-By Theorem~\ref{thm:extension} take $U,D$ for $F=\Ky_N^{\BoolT}$,
-$T$ and $k$. Embed the initial names so that $D$ restricts to
-the extended diagram. The empty context needs no names.
-Interpret $Z$ by an inhabited finite set with distinct codes
-$c(q)$ for all $q\in\Ky_N^Z(U)$. A sum of one more unit than
-the length of the key list suffices by \lean{Solution}{coding}.
-The default point need not be distinct from every code.
+By Theorem~\ref{thm:extension} choose $U,D$ for $F=\Ky_N^{\BoolT}$,
+$T$ and $k$. Interpret $Z$ by an inhabited finite set with distinct
+codes $c(q)$ for all $q\in\Ky_N^Z(U)$. A sum of one more unit than
+the length of the key list suffices by \locallean{coding}. Use it
+also at other atoms. This fixes $M$ before we see $b,p,q$.
 
 \subsubsection{What a function can learn about its argument}
 
@@ -3155,67 +2756,75 @@ For a Boolean test the same fact gives the correct branch.
 Use induction on that branch. Tags are immediate.
 See \lean{Simulation}{simulation}.
 
-Apply the first assertion to $p$ at the initial embedding. At
-$\BoolT$ a match gives exactly the required $\LeftT$.
-
-The codes come from a ground assignment by finite sums of
-units. Use the chosen type at $Z$ and, for instance, at all other
-atoms. Thus the valuation is one of the finite tests of Section~4.
+Now take any diagram $b$ on the variables of $\Gamma$. Embed it
+by $f$ in $U$, so $D_f=b$, and use the valuation $v$ induced by
+$e$ along $f$. For any $p,q$ within the bound the first assertion
+gives two matches along the same $f$. If the values agree, uniqueness
+gives equal lifted tables. Lifting along the common $f$ is injective,
+so the original tables agree. The result
+type lies in $T$, so $|\Gamma|+\operatorname{arity}(A)\le k+1$
+as required. See \locallean{realize\_bounded} in
+\texttt{DiagramModel}.
 \end{proof}
 
-\paragraph{Where the finite witness occurs in Lean.}
-The proof of \lean{Solution}{realize\_top} constructs this valuation
-and checks its result by simulation. It then records the successful
-calls as a finite trace using \lean{TraceCriterion}{Samples.trace\_of\_model}.
-Thus \lean{Solution}{realize} returns a proof that an accepting trace
-exists. The lemma \lean{Traces}{Samples.witness} recovers a finite
-valuation from such a trace. The argument here uses the valuation
-at the end of simulation directly.
+\subsection{Removing the cost bound}
 
-\subsection{The final implication}
-
-\begin{theorem}[Boolean alternative]\label{dg:boolean}
-For any long form $b:\BoolT$ in a simple context $\Gamma$,
-either $b\beq\RightT$ or there are a ground substitution $M$
-and a valuation $\rho$ of $M\Gamma$ with
-$\den{Mb}(\rho)=\LeftT$.
+\begin{theorem}[One model at each rank]\label{dg:model}
+Fix a simple context $\Gamma$, a simple result $A$ and a rank
+$n\ge 0$. There is a ground assignment $M$ such that for each
+diagram $b$ of rank $n$ there is a valuation $v_b$ with
+\[
+ \den{Mp}(v_b)=\den{Mq}(v_b)\quad\Longrightarrow\quad
+             \evald p b=\evald q b
+\]
+for \emph{all} rank-$n$ long forms of this judgment. Consequently
+agreement at every valuation for $M$ implies $p\beq q$.
 \end{theorem}
 \begin{proof}
-Choose a rank for $b$ and distinct names for the variables.
-Corollary~\ref{dg:reflect} gives the equation or an accepting
-diagram. In the second case apply Theorem~\ref{thm:realize}.
-Soundness makes the two alternatives exclusive.
+There are finitely many functions from diagrams to result tables.
+By Theorem~\ref{dg:representation} each has a representative of
+rank $n$. Induct on the finite list of functions, taking the maximum
+of the costs of their representatives, with zero for the empty list.
+This gives a bound $r$ such that any rank-$n$ form can be replaced
+by one of cost at most $r$ with the same tables on all diagrams.
+Corollary~\ref{dg:reflect} makes the replacement an equation in $E$.
+See \locallean{representatives}.
+
+Use Theorem~\ref{thm:realize} at $N=n+1$ and cost $r$ to choose $M$.
+Extend $b$ to a diagram $d$ at $N$ by filling unused bits with
+$\RightT$. Use its valuation as $v_b$. Given equal values of $p,q$
+there, their representatives have equal values by soundness. Raise
+both representatives to $N$. The cost does not change, so their
+rank-$N$ tables at $d$ agree. By Section~\ref{dg:read} these are the
+images of the original tables at $b$ under the rank injection.
+Cancel it. This also handles $n=0$. Agreement at all valuations
+now gives agreement on all diagrams and hence an equation by
+Corollary~\ref{dg:reflect}. See \locallean{realize\_rank} and
+\locallean{bounded\_complete}.
 \end{proof}
 
-\begin{corollary}[Path alternative]\label{dg:paths}
-Every path in a simple context is provably right or has a finite
-valuation that satisfies all its required replies.
+\begin{corollary}[Deciding equality of ranked forms]
+For two long forms given with witnesses of a common rank in a
+simple context, $p\beq q$ holds exactly when the functions
+$b\mapsto\evald p b$ and $b\mapsto\evald q b$ coincide.
 \end{corollary}
 \begin{proof}
-The starting tag is long. Each refinement tests a neutral Boolean
-call and has two long branches, so a path is long by induction.
-Apply Theorem~\ref{dg:boolean}. In the second alternative, induction
-on refinements shows that each recorded answer holds. See
-\lean{TraceCriterion}{Samples.path\_long} and \lean{Solution}{diagramAcceptance}.
+An equation gives equality at all the valuations of
+Theorem~\ref{dg:model} by soundness. The converse is
+Corollary~\ref{dg:reflect}. Compare the two functions by finite
+enumeration. The program \locallean{decideRanked} removes duplicate
+keys before enumerating bit strings. It never constructs the
+universal model. Its inputs include the ranked syntax.
 \end{proof}
 
-\paragraph{Conclusion of the proof of Theorem~\ref{maximum:headline}.}
-A path that is right at every finite valuation cannot have the
-witness of Corollary~\ref{dg:paths}. Thus path reflection holds.
-Corollary~\ref{sup:conclusion} now gives the syntactic maximum
-of Theorem~\ref{maximum:solution}. Applying soundness and the
-one-category argument in Theorem~\ref{maximum:categorical}
-gives Simpson's maximum for categorical equality. This completes
-the proof without assuming Scherer's Corollary~6.
-
-The two routes meet at a precise point. From a candidate equation,
-Section~3 gives agreement on all closing Boolean tests. Scherer's
-Corollary~6 would already take us from this agreement to $E$.
-Here Lemma~\ref{maximum:finite-contextual} first turns it into
-finite agreement. Appendices~\ref{sup:start}--\ref{dg:finite}
-then turn finite agreement into an equation. Every use of $\eta$
-in that step belongs to the target theory $E$. The competing
-congruence has only needed $\beta$.
+\paragraph{Conclusion.}
+Theorem~\ref{dg:model} supplies the simple comparison in
+Theorem~\ref{maximum:reflect}. Appendices~\ref{sup:start}
+and~\ref{sup:rules} remove the restrictions on types. Taking $P$
+false proves finite completeness. Taking $P$ to assert the existence
+of a separator gives Theorem~\ref{maximum:positive}. The closed test
+and abstraction then prove both maxima, independently of Scherer's
+Corollary~6.
 
 \clearpage
 \phantomsection
@@ -3242,5 +2851,8 @@ by evaluation for typed lambda calculus with coproducts}. LICS 2001.
 \bibitem{br}Andreas Blass and Benjamin Rossman.
 \href{https://sites.lsa.umich.edu/ablass/wp-content/uploads/sites/1471/2025/10/k-extension.pdf}{Explicit graphs with extension properties}, pp.~3--5.
 \end{thebibliography}
-\paperend
+\par\medskip\noindent
+{\footnotesize Codex prepared this article and the Lean development.
+The reviews are internal AI reviews. There has been no external peer
+review. \href{\Repo}{Project and sources}.}
 \end{document}
